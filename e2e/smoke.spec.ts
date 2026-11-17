@@ -1,44 +1,9 @@
 import fs from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { openReady, prepare, ROUTES } from "./helpers";
 
-const ROUTES = [
-  "/",
-  "/gks",
-  "/study",
-  "/study/english",
-  "/study/korean",
-  "/study/interviews",
-  "/study/written-simulator",
-  "/study/review",
-  "/study/hangul",
-  "/study/writing-lab",
-  "/study/level-test",
-  "/tests/en",
-  "/tests/ko",
-  "/checklist",
-  "/profile",
-] as const;
-
-const TOURS = ["home", "scholarship", "study", "english-space", "korean-space", "interviews", "written", "test-path", "practice", "documents", "profile"];
 const WIDTHS = [320, 390, 1280] as const;
-
-/** Seeds preferences before any app script runs; marks guided tours as seen so they do not cover the page. */
-async function prepare(page: Page, { locale = "es", theme = "light" }: { locale?: string; theme?: string } = {}) {
-  await page.addInitScript(({ locale, theme, tours }) => {
-    localStorage.setItem("learnv-locale-v1", locale);
-    localStorage.setItem("learnv-theme-v1", theme);
-    localStorage.setItem("learnv-section-tours-v1", JSON.stringify(Object.fromEntries(tours.map((key) => [key, true]))));
-  }, { locale, theme, tours: TOURS });
-}
-
-async function openReady(page: Page, route: string) {
-  // Relative to baseURL so the same suite checks direct opening under /LearnV/ in CI.
-  await page.goto(route === "/" ? "./" : `.${route}`);
-  await expect(page.locator("#main-content")).toBeVisible();
-  await expect(page.locator("#learnv-bootstrap-loader")).toHaveCount(0, { timeout: 15_000 });
-  await expect(page.locator("[data-visual-pending]")).toHaveCount(0, { timeout: 15_000 });
-}
 
 for (const width of WIDTHS) {
   test.describe(`${width}px`, () => {

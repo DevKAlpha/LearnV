@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-17T12:00:00.000Z",
+  "title": "Design System: LearnV",
+  "extensions": {
+    "colorMeta": {
+      "paper-cream": { "role": "neutral", "displayName": "Paper Cream", "canonical": "#fffaf1", "tonalRamp": ["#4a3a2c", "#6b5644", "#8d7660", "#b09a82", "#d1c0a8", "#eadfcc", "#f6eedf", "#fffaf1"] },
+      "journal-ink": { "role": "neutral", "displayName": "Journal Ink", "canonical": "#33241f", "tonalRamp": ["#1a120f", "#33241f", "#4d3830", "#685046", "#85695e", "#a68c80", "#c9b3a8", "#e9ddd6"] },
+      "honey-sticker": { "role": "secondary", "displayName": "Honey Sticker", "canonical": "#ffd35e", "tonalRamp": ["#5c4400", "#7d5d00", "#a07a0a", "#c99a1c", "#ebb83a", "#ffd35e", "#ffe49a", "#fff4d6"] },
+      "terracotta-stamp": { "role": "primary", "displayName": "Terracotta Stamp", "canonical": "#a6411e", "tonalRamp": ["#3d1407", "#5e200d", "#7f2c13", "#a6411e", "#c45f3a", "#dd8664", "#efb29a", "#fadfd3"] },
+      "coral-tulip": { "role": "tertiary", "displayName": "Coral Tulip", "canonical": "#df3343", "tonalRamp": ["#4d0a12", "#73101c", "#9c1827", "#c42433", "#df3343", "#ec6e78", "#f5a8ae", "#fcdfe1"] },
+      "plum-night": { "role": "neutral", "displayName": "Plum Night", "canonical": "#140b19", "tonalRamp": ["#140b19", "#27152f", "#3b2147", "#523063", "#6d4683", "#8e65a4", "#b393c6", "#ddcce8"] },
+      "ink-plum-card": { "role": "neutral", "displayName": "Ink-Plum Card", "canonical": "#27152f" },
+      "orchid-tulip": { "role": "tertiary", "displayName": "Orchid Tulip", "canonical": "#bd75cf", "tonalRamp": ["#3a1446", "#55206a", "#742f8f", "#9b4caf", "#bd75cf", "#d29ddf", "#e6c6ee", "#f7ecfa"] },
+      "orchid-action": { "role": "primary", "displayName": "Orchid Action", "canonical": "#9b4caf" },
+      "lantern-gold": { "role": "secondary", "displayName": "Lantern Gold", "canonical": "#f4cc62" },
+      "peony-pink": { "role": "tertiary", "displayName": "Peony Pink", "canonical": "#e6539c" },
+      "leaf-green": { "role": "tertiary", "displayName": "Leaf Green", "canonical": "#66834d" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Títulos de página y portada; 900, tracking negativo, text-wrap balance." },
+      "headline": { "displayName": "Headline", "purpose": "Cabeceras de sección." },
+      "title": { "displayName": "Title", "purpose": "Títulos de tarjeta y panel." },
+      "body": { "displayName": "Body", "purpose": "Lectura y contenido de práctica." },
+      "body-strong": { "displayName": "Body strong", "purpose": "Entradillas y textos de apoyo en negrita." },
+      "label": { "displayName": "Label", "purpose": "Eyebrows, folios y pegatinas, en mayúsculas espaciadas." }
+    },
+    "shadows": [
+      { "name": "ink-pop", "value": "7px 8px 0 #0c0610", "purpose": "Portadas y tarjetas destacadas de noche; de día 4px 5px 0 rgba(88, 48, 27, 0.18)." },
+      { "name": "story-edge", "value": "4px 5px 0 color-mix(in srgb, var(--story-ink) 32%, transparent)", "purpose": "Paneles del libro y escenas ilustradas." },
+      { "name": "hover-lift", "value": "3px 4px 0 var(--ink)", "purpose": "Tarjetas interactivas al pasar el ratón (solo con hover: hover)." },
+      { "name": "sticker", "value": "2px 2px 0 var(--ink)", "purpose": "Pegatinas y fichas pequeñas." },
+      { "name": "floating-glass", "value": "backdrop-filter: blur(24px) saturate(1.35)", "purpose": "Solo chrome flotante pequeño: navegación inferior, disparadores y diálogos." }
+    ],
+    "motion": [
+      { "name": "press", "value": "transform: scale(0.97)", "purpose": "Respuesta táctil al pulsar cualquier control." },
+      { "name": "lift", "value": "180ms ease (transform, box-shadow)", "purpose": "Elevación al pasar el ratón." },
+      { "name": "arrive", "value": "220ms cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Entrada del chrome y de los paneles." },
+      { "name": "route", "value": "160ms opacity desde 0.94", "purpose": "Transición entre rutas sin retrasar el LCP." }
+    ],
+    "breakpoints": [
+      { "name": "nav-desktop", "value": "900px" },
+      { "name": "shell-max", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal de la pantalla (empezar, continuar, abrir tarea).",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">Comenzar sesión <span aria-hidden=\"true\">→</span></a>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 16px; min-height: 48px; padding: 12px 17px; border: 1.5px solid #8d321c; border-radius: 16px; background: linear-gradient(145deg, #a6411e, #8d321c); color: #fffdf8; font: 900 0.85rem/1 'Manrope Variable', system-ui, sans-serif; text-decoration: none; box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 5px 12px rgba(139,55,25,0.16); transition: transform 180ms ease, filter 180ms ease; } .ds-btn-primary span { color: #ffe2a1; font-size: 1.1rem; } .ds-btn-primary:hover { transform: translateY(-2px); filter: brightness(1.025); } .ds-btn-primary:active { transform: scale(0.97); } .ds-btn-primary:focus-visible { outline: 3px solid #9a431c; outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Acción secundaria junto a la principal.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Repasar ahora</button>",
+      "css": ".ds-btn-secondary { min-height: 44px; padding: 0 16px; border: 2px solid #33241f; border-radius: 999px; background: #fffdf8; color: #33241f; font: 800 0.95rem/1 'Manrope Variable', system-ui, sans-serif; cursor: pointer; } .ds-btn-secondary:hover { box-shadow: 3px 4px 0 #33241f; transform: translateY(-2px); } .ds-btn-secondary:active { transform: scale(0.97); } .ds-btn-secondary:focus-visible { outline: 3px solid #9a431c; outline-offset: 3px; }"
+    },
+    {
+      "name": "Sticker",
+      "kind": "chip",
+      "refersTo": "sticker",
+      "description": "Etiqueta de sección, estado o premio, pegada a mano.",
+      "html": "<span class=\"ds-sticker\">GKS-U · España</span>",
+      "css": ".ds-sticker { display: inline-flex; align-items: center; min-height: 30px; padding: 5px 12px; border: 1.5px solid #33241f; border-radius: 999px 700px 999px 800px; background: #ffd35e; color: #33241f; box-shadow: 2px 2px 0 #33241f; font: 950 0.75rem/1 'Manrope Variable', system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; transform: rotate(-1.5deg); }"
+    },
+    {
+      "name": "Task Card",
+      "kind": "card",
+      "refersTo": "task-card",
+      "description": "Paso del plan de hoy: número, título, metadato, duración y acción.",
+      "html": "<article class=\"ds-task\"><span class=\"ds-task__num\">01</span><span class=\"ds-task__body\"><strong>Repasa 10 tarjetas</strong><small>Repetición espaciada</small></span><span class=\"ds-task__min\">6 min</span></article>",
+      "css": ".ds-task { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px; min-height: 76px; padding: 6px 12px 6px 6px; border: 1.5px solid #33241f; border-radius: 21px; background: #fffdf8; color: #33241f; font-family: 'Manrope Variable', system-ui, sans-serif; transition: transform 180ms ease, box-shadow 180ms ease; } .ds-task:hover { transform: translateY(-2px); box-shadow: 3px 4px 0 #33241f; } .ds-task__num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; background: #ffd35e; font-weight: 900; } .ds-task__body { display: grid; gap: 2px; } .ds-task__body small { color: #695347; font-size: 0.75rem; } .ds-task__min { font-size: 0.75rem; font-weight: 800; }"
+    },
+    {
+      "name": "Section Heading",
+      "kind": "custom",
+      "description": "Eyebrow en mayúsculas sobre un titular pesado, con contador opcional.",
+      "html": "<div class=\"ds-heading\"><div><span class=\"ds-eyebrow\">Tu foco</span><h2>Plan de hoy</h2></div><span class=\"ds-pill\">0/3</span></div>",
+      "css": ".ds-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; font-family: 'Manrope Variable', system-ui, sans-serif; color: #33241f; } .ds-eyebrow { display: block; margin-bottom: 5px; color: #695347; font-size: 0.75rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; } .ds-heading h2 { margin: 0; font-size: 2.2rem; font-weight: 950; letter-spacing: -0.055em; line-height: 1; } .ds-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 32px; padding: 5px 10px; border-radius: 999px; background: #33241f; color: #fffdf8; font-size: 0.75rem; font-weight: 900; }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Contenedor de sección (palabra del día, recordatorios, pegatinas).",
+      "html": "<section class=\"ds-panel\"><span class=\"ds-eyebrow\">Palabra del día</span><h3>Dos palabras para hoy</h3><p>목표 · objetivo, meta</p></section>",
+      "css": ".ds-panel { display: grid; gap: 12px; padding: clamp(16px, 4vw, 28px); border: 2px solid #33241f; border-radius: 24px; background: #fffdf8; color: #33241f; font-family: 'Manrope Variable', system-ui, sans-serif; } .ds-panel h3 { margin: 0; font-size: 1.375rem; font-weight: 800; letter-spacing: -0.045em; } .ds-panel p { margin: 0; line-height: 1.55; } .ds-panel .ds-eyebrow { color: #695347; font-size: 0.75rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo de texto y fecha de formularios (perfil, tablero, recordatorios).",
+      "html": "<label class=\"ds-field\">Hora<input class=\"ds-input\" type=\"time\" value=\"19:00\"></label>",
+      "css": ".ds-field { display: grid; gap: 4px; width: fit-content; color: #33241f; font: 800 0.95rem/1.3 'Manrope Variable', system-ui, sans-serif; } .ds-input { min-height: 44px; padding: 0 12px; border: 2px solid #33241f; border-radius: 12px; background: #fffdf8; color: #33241f; font: 500 1rem 'Manrope Variable', system-ui, sans-serif; } .ds-input:focus-visible { outline: 3px solid #9a431c; outline-offset: 2px; }"
+    },
+    {
+      "name": "Bottom Navigation",
+      "kind": "nav",
+      "description": "Barra inferior flotante en móvil, con elemento activo relleno.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Principal\"><a class=\"is-active\" href=\"#\">Inicio</a><a href=\"#\">Beca</a><a href=\"#\">Estudiar</a><a href=\"#\">Perfil</a></nav>",
+      "css": ".ds-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; max-width: 560px; min-height: 64px; padding: 8px; border: 1px solid rgba(111,46,145,0.28); border-radius: 26px; background: linear-gradient(145deg, rgba(255,251,253,0.95), rgba(255,240,204,0.9)); box-shadow: 0 16px 36px rgba(85,46,101,0.18); font: 800 0.75rem/1 'Manrope Variable', system-ui, sans-serif; } .ds-nav a { display: grid; place-items: center; min-height: 48px; border-radius: 18px; color: #33241f; text-decoration: none; } .ds-nav a.is-active { background: linear-gradient(145deg, #a6411e, #8d321c); color: #fffdf8; } .ds-nav a:focus-visible { outline: 3px solid #9a431c; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Tulip Travel Journal",
+    "overview": "LearnV es el diario de viaje que el estudiante lleva de camino a Corea: cada pantalla es una página de su propia historia, con folios de capítulo, tomos que se desbloquean, escenas planas ilustradas con contorno de tinta sobre papel punteado, pegatinas ligeramente torcidas y sellos de color. La paleta sale del tulipán del logo: de día, un cuaderno crema con miel, terracota y coral; de noche, papel ciruela con orquídea, oro de farol y peonía. Las dos versiones son el mismo diario, no dos marcas.",
+    "keyCharacteristics": [
+      "Papel crema (día) o ciruela (noche) con una trama de puntos de 7 px.",
+      "Bordes de tinta de 1,5–2 px y sombras desplazadas duras en lugar de sombras difusas.",
+      "Escenas SVG planas, originales y con contorno de tinta. Sin bitmaps, sin fotos, sin filtros.",
+      "Titulares Manrope muy pesados (900–950) con tracking negativo y etiquetas en versalitas espaciadas.",
+      "Pegatinas, folios de capítulo y tomos numerados como gramática del diario."
+    ],
+    "rules": [
+      { "name": "The Tulip Family Rule", "body": "Todo color nuevo sale de la paleta de su tema; un componente nuevo no introduce tonos propios.", "section": "colors" },
+      { "name": "The Ink-On-Honey Rule", "body": "Sobre miel, oro o melocotón el texto es siempre Journal Ink, también de noche.", "section": "colors" },
+      { "name": "The 12px Floor Rule", "body": "Ningún texto baja de 0,75rem (12 px), tampoco dentro de clamp() ni del shorthand font:.", "section": "typography" },
+      { "name": "The Right Lang Rule", "body": "El texto en inglés o coreano lleva su lang, para que voz, fuente y separación de palabras sean correctas.", "section": "typography" },
+      { "name": "The Ink Shadows Lead Rule", "body": "La profundidad se dibuja con sombras desplazadas y bordes de tinta; el desenfoque queda reservado a piezas pequeñas y fijas.", "section": "elevation" },
+      { "name": "The Press Rule", "body": "Todo lo pulsable se hunde al tocarlo y se eleva al pasar el ratón solo en dispositivos con hover.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do usar los alias semánticos (--color-*, --fg, --edge) y las utilidades text-fg y border-edge para que ambos temas funcionen sin overrides.",
+      "Do dibujar la profundidad con bordes de tinta y sombras desplazadas (Ink pop, Story edge, Hover lift).",
+      "Do mantener las ilustraciones como SVG planos, originales y con contorno de tinta, con viewBox, sin texto, imágenes ni filtros, y por debajo de 3 KB por escena de ruta.",
+      "Do usar un único sistema de iconos (AppIcon: rejilla de 24, trazo 1,9) para la interfaz, con aria-hidden en todo glifo decorativo.",
+      "Do respetar el movimiento reducido con alternativas que conserven el cambio de estado."
+    ],
+    "donts": [
+      "Don't introducir colores, fuentes ni familias de forma ajenas a la paleta de tulipán y a Manrope.",
+      "Don't usar cristal esmerilado en tarjetas, paneles grandes o superficies que se desplazan.",
+      "Don't bajar ningún texto de 12 px ni poner emoji dentro de etiquetas accesibles.",
+      "Don't añadir fotos, bitmaps, texturas remotas o filtros SVG a las ilustraciones.",
+      "Don't inventar testimonios, cifras o afirmaciones oficiales en ninguna pantalla."
+    ]
+  }
+}

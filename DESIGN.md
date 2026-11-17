@@ -1,0 +1,283 @@
+---
+name: LearnV
+description: Diario de viaje ilustrado hacia la beca GKS-U, con práctica diaria de inglés y coreano.
+colors:
+  paper-cream: "#fffaf1"
+  journal-page: "#fffdf8"
+  journal-ink: "#33241f"
+  journal-muted: "#695347"
+  honey-sticker: "#ffd35e"
+  honey-soft: "#ffe0a3"
+  terracotta-stamp: "#a6411e"
+  terracotta-deep: "#8d321c"
+  terracotta-ink: "#9a431c"
+  coral-tulip: "#df3343"
+  peach-petal: "#ffc4b0"
+  marigold-tulip: "#e98631"
+  leaf-green: "#66834d"
+  plum-night: "#140b19"
+  ink-plum-card: "#27152f"
+  night-text: "#fff8f2"
+  night-muted: "#dfcde3"
+  orchid-tulip: "#bd75cf"
+  orchid-action: "#9b4caf"
+  orchid-action-deep: "#743389"
+  lantern-gold: "#f4cc62"
+  peony-pink: "#e6539c"
+  night-leaf: "#89aa73"
+typography:
+  display:
+    fontFamily: "Manrope Variable, Noto Sans KR Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(2.25rem, 5.5vw, 3.8rem)"
+    fontWeight: 900
+    lineHeight: 1
+    letterSpacing: "-0.05em"
+  headline:
+    fontFamily: "Manrope Variable, Noto Sans KR Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(1.55rem, 7vw, 2.2rem)"
+    fontWeight: 950
+    lineHeight: 1
+    letterSpacing: "-0.055em"
+  title:
+    fontFamily: "Manrope Variable, Noto Sans KR Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 800
+    lineHeight: 1.03
+    letterSpacing: "-0.045em"
+  body:
+    fontFamily: "Manrope Variable, Noto Sans KR Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 500
+    lineHeight: 1.55
+  body-strong:
+    fontFamily: "Manrope Variable, Noto Sans KR Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.95rem"
+    fontWeight: 700
+    lineHeight: 1.55
+  label:
+    fontFamily: "Manrope Variable, Noto Sans KR Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 900
+    letterSpacing: "0.12em"
+rounded:
+  sm: "10px"
+  md: "16px"
+  card: "21px"
+  lg: "24px"
+  xl: "28px"
+  pill: "999px"
+spacing:
+  "1": "4px"
+  "2": "8px"
+  "3": "12px"
+  "4": "16px"
+  "6": "24px"
+components:
+  button-primary:
+    backgroundColor: "{colors.terracotta-stamp}"
+    textColor: "{colors.journal-page}"
+    rounded: "{rounded.md}"
+    padding: "12px 17px"
+    height: "48px"
+  button-primary-night:
+    backgroundColor: "{colors.orchid-action}"
+    textColor: "{colors.night-text}"
+    rounded: "{rounded.md}"
+    padding: "12px 17px"
+    height: "48px"
+  button-secondary:
+    backgroundColor: "{colors.journal-page}"
+    textColor: "{colors.journal-ink}"
+    rounded: "{rounded.pill}"
+    padding: "0 16px"
+    height: "44px"
+  sticker:
+    backgroundColor: "{colors.honey-sticker}"
+    textColor: "{colors.journal-ink}"
+    rounded: "{rounded.pill}"
+    padding: "5px 12px"
+    height: "30px"
+  card:
+    backgroundColor: "{colors.journal-page}"
+    textColor: "{colors.journal-ink}"
+    rounded: "{rounded.lg}"
+    padding: "clamp(16px, 4vw, 28px)"
+  task-card:
+    backgroundColor: "{colors.journal-page}"
+    textColor: "{colors.journal-ink}"
+    rounded: "{rounded.card}"
+    padding: "6px"
+    height: "76px"
+  count-pill:
+    backgroundColor: "{colors.journal-ink}"
+    textColor: "{colors.journal-page}"
+    rounded: "{rounded.pill}"
+    padding: "5px 10px"
+    height: "32px"
+  input:
+    backgroundColor: "{colors.journal-page}"
+    textColor: "{colors.journal-ink}"
+    rounded: "{rounded.md}"
+    padding: "0 12px"
+    height: "44px"
+---
+
+# Design System: LearnV
+
+## Overview
+
+**Creative North Star: "The Tulip Travel Journal"**
+
+LearnV es el diario de viaje que el estudiante lleva de camino a Corea. Cada pantalla es una página de su propia historia:
+- folios de capítulo y tomos que se desbloquean;
+- escenas planas ilustradas con contorno de tinta sobre papel punteado;
+- pegatinas ligeramente torcidas y sellos de color.
+
+La paleta sale del tulipán del logo. De día es un cuaderno crema con miel, terracota y coral. De noche es papel ciruela con orquídea, oro de farol y peonía. Las dos versiones son el mismo diario, no dos marcas.
+
+La densidad es de app de práctica diaria. Hay una tarea principal por pantalla, con jerarquía clara y bloques táctiles generosos. El carácter va en los detalles: tinta, sombras desplazadas, pegatinas y destellos ✦. La interfaz no compite con el contenido de estudio: en las sesiones de práctica la decoración se retira y la página vuelve a la tarea.
+
+La Fase 9 pule este sistema y no lo sustituye. Los colores, Manrope, el concepto de diario y libro ilustrado y la marca del tulipán son invariantes.
+
+**Key Characteristics:**
+- Papel crema (día) o ciruela (noche) con una trama de puntos de 7 px.
+- Bordes de tinta de 1,5–2 px y sombras desplazadas duras en lugar de sombras difusas.
+- Escenas SVG planas, originales y con contorno de tinta. Sin bitmaps, sin fotos, sin filtros.
+- Titulares Manrope muy pesados (900–950) con tracking negativo y etiquetas en versalitas espaciadas.
+- Pegatinas, folios de capítulo y tomos numerados como gramática del diario.
+
+## Colors
+
+Paleta de tulipán en dos luces. Los colores de acento son pocos y siempre de la familia del tulipán.
+
+### Primary
+- **Terracotta Stamp** (#a6411e → #8d321c en degradado): acciones principales de día (botón primario, abrir tarea, siguiente paso). Va con texto Journal Page.
+- **Orchid Action** (#9b4caf → #743389): la misma acción de noche, con texto Night Text.
+
+### Secondary
+- **Honey Sticker** (#ffd35e) y **Honey Soft** (#ffe0a3): pegatinas, resaltes, números de tarea y fichas de acento. Sobre miel el texto es siempre Journal Ink.
+- **Lantern Gold** (#f4cc62): el mismo papel de noche.
+
+### Tertiary
+- **Coral Tulip** (#df3343) / **Peony Pink** (#e6539c): avisos, errores, urgencia y algún destello decorativo.
+- **Marigold Tulip** (#e98631) / **Orchid Tulip** (#bd75cf): color de marca en emblemas, enlaces de énfasis y el foco del tema (`--purple`).
+- **Peach Petal** (#ffc4b0): pegatina suave de día.
+- **Leaf Green** (#66834d) / **Night Leaf** (#89aa73): éxito, hecho y superado.
+
+### Neutral
+- **Paper Cream** (#fffaf1) / **Plum Night** (#140b19): fondo de página.
+- **Journal Page** (#fffdf8) / **Ink-Plum Card** (#27152f): superficies de tarjeta y panel.
+- **Journal Ink** (#33241f) / **Night Text** (#fff8f2): texto y bordes fuertes. De noche el borde fuerte es Night Text al 42 %.
+- **Journal Muted** (#695347) / **Night Muted** (#dfcde3): texto secundario, eyebrows y metadatos.
+
+### Named Rules
+**The Tulip Family Rule.** Todo color nuevo sale de la paleta de su tema; un componente nuevo no introduce tonos propios. Los nombres heredados son engañosos (`--blue` es miel de día y lila de noche; `--cobalt` es terracota de día). Se usan los alias semánticos de `tokens.css` (`--color-*`, `--fg`, `--edge`).
+
+**The Ink-On-Honey Rule.** Sobre miel, oro o melocotón el texto es siempre Journal Ink, también de noche. `--ink` no cambia entre temas precisamente para eso.
+
+## Typography
+
+**Display Font:** Manrope Variable (con Noto Sans KR Variable para hangul, después ui-sans-serif y system-ui)
+**Body Font:** Manrope Variable (la misma pila)
+
+**Character:** una sola familia geométrica y amable que grita en los titulares (900–950, tracking negativo, interlineado cerrado) y habla claro en el cuerpo. El coreano usa Noto Sans KR con el mismo peso visual.
+
+### Hierarchy
+- **Display** (900, clamp(2,25rem, 5,5vw, 3,8rem), 1): títulos de página y portada de Home. `text-wrap: balance`.
+- **Headline** (950, clamp(1,55rem, 7vw, 2,2rem), 1, −0,055em): cabeceras de sección.
+- **Title** (800, ~1,375rem, 1,03, −0,045em): títulos de tarjeta y panel.
+- **Body** (500–700, 1rem; 0,95rem en textos de apoyo, 1,55): lectura con una medida máxima de unos 36rem en entradillas y 65–75 caracteres en guías.
+- **Label** (900, 0,75rem, 0,12em, mayúsculas): eyebrows, folios y pegatinas (las pegatinas usan 950 y 0,04em).
+
+### Named Rules
+**The 12px Floor Rule.** Ningún texto baja de 0,75rem (12 px), tampoco dentro de `clamp()` ni del shorthand `font:`. Lo vigila `typography-floor.test.ts`.
+
+**The Right Lang Rule.** El texto en inglés o coreano lleva su `lang`, para que voz, fuente y separación de palabras sean correctas.
+
+## Layout
+
+- **Mobile-first, con app shell centrado** (máximo 1280 px hoy), navegación inferior flotante en móvil y chrome superior desde 900 px.
+- **Ritmo de espaciado** en múltiplos de 4 (4, 8, 12, 16, 24). Los paneles respiran con `clamp(16px, 4vw, 28px)`.
+- **Una columna en móvil.** Las rejillas de tarjetas (tomos, pegatinas, plan) pasan a 2–3 columnas cuando caben.
+- **Herramientas flotantes** (tablero, biblioteca, chat) en una pila a la derecha.
+- **Safe areas** con `max(14px, env(safe-area-inset-*))` en todo lo que es fijo.
+- **Fase 9:** los breakpoints se reducen a un conjunto canónico mobile-first, las piezas que viven en columnas variables usan container queries, y las pantallas grandes aprovechan el ancho sin estirar la medida de lectura.
+
+## Elevation & Depth
+
+La profundidad viene de la tinta, no de la luz.
+- Las superficies son planas en reposo, con borde de tinta.
+- Al elevarse, ganan una sombra desplazada dura (copia sólida desplazada, sin desenfoque).
+- El cristal esmerilado existe, pero solo en el chrome flotante pequeño: navegación inferior, disparadores flotantes y diálogos. Nunca en tarjetas ni en superficies grandes que se desplazan.
+
+### Shadow Vocabulary
+- **Ink pop** (`box-shadow: 7px 8px 0 #0c0610` de noche, `4px 5px 0 rgba(88, 48, 27, 0.18)` de día): portadas, tarjetas destacadas y el tomo activo.
+- **Story edge** (`box-shadow: 4px 5px 0 color-mix(in srgb, var(--story-ink) 32%, transparent)`): paneles del libro y escenas.
+- **Hover lift** (`box-shadow: 3px 4px 0 var(--ink)` con `translateY(-2px)`): tarjetas de tarea y enlaces de acción, solo con `hover: hover`.
+- **Sticker** (`box-shadow: 2px 2px 0 var(--ink)`): pegatinas y fichas pequeñas.
+- **Floating glass** (`backdrop-filter: blur(24px) saturate(1.35)`; noche 16px, día 12px): solo en el chrome flotante.
+
+### Named Rules
+**The Ink Shadows Lead Rule.** La profundidad se dibuja con sombras desplazadas y bordes de tinta. El desenfoque queda reservado a piezas pequeñas y fijas; si una superficie se desplaza o es grande, lleva un relleno sólido o translúcido sin blur.
+
+**The Press Rule.** Todo lo pulsable se hunde al tocarlo (`scale(0.97)`) y se eleva al pasar el ratón solo en dispositivos con `hover`.
+
+## Shapes
+
+Formas grandes, redondas y algo artesanas:
+- Tarjetas con radio de 21–24 px (hasta 28 px en portadas) y botones de 16 px.
+- Píldoras completas para chips, contadores y botones secundarios.
+- Las pegatinas tienen un radio irregular (`999px 700px 999px 800px`) y giran −1,5°, como pegadas a mano.
+- Los paneles del libro alternan esquinas (`3px 22px 3px 3px`), como páginas.
+- Los bordes son de tinta de 1–2 px. De noche, el borde fuerte es Night Text translúcido.
+
+## Components
+
+### Buttons
+- **Shape:** píldora o rectángulo suave (16 px) con altura mínima de 48 px en la acción principal y de 44 px en las secundarias.
+- **Primary:** degradado Terracotta Stamp de día y Orchid Action de noche, con texto claro de 900 a 0,85rem. Una flecha o icono de acompañamiento lleva el acento miel (`#ffe2a1` de día).
+- **Hover / Focus:** se eleva 2 px con un brillo leve (solo con `hover: hover`); al pulsar, `scale(0.97)`. Foco visible con `outline: 3px solid var(--cobalt)` y 3 px de separación.
+- **Secondary:** píldora con fondo de página, borde de tinta de 2 px y texto de tinta.
+
+### Chips
+- **Style:** píldora con borde de tinta. La seleccionada se rellena de miel o de marca; la no seleccionada, con fondo de página.
+- **State:** `aria-pressed` y `aria-checked` reflejan la selección; el texto nunca baja de 12 px.
+
+### Cards / Containers
+- **Corner Style:** 21–24 px.
+- **Background:** Journal Page o Ink-Plum Card.
+- **Shadow Strategy:** plana en reposo y Hover lift en tarjetas interactivas (ver Elevation).
+- **Border:** tinta de 1,5–2 px.
+- **Internal Padding:** `clamp(16px, 4vw, 28px)` en paneles y 6–12 px en filas de tarea.
+
+### Inputs / Fields
+- **Style:** borde de tinta de 2 px, radio de 12–16 px, fondo de página, altura de 44 px o más.
+- **Focus:** contorno de 3 px en el color de foco del tema.
+- **Error / Disabled:** mensaje en `role="alert"` bajo el campo; los deshabilitados al 50–60 % de opacidad con cursor `not-allowed`.
+
+### Navigation
+- **Móvil:** barra inferior flotante (radio de 26 px, cristal, iconos con etiqueta y elemento activo relleno), por encima de la safe area.
+- **Escritorio** (desde 900 px): chrome superior con la marca del tulipán, enlaces con etiqueta y selector de idioma y tema.
+- **Folio de capítulo** («01 · Capítulo · Inicio») bajo el chrome en todas las páginas, salvo las sesiones de práctica.
+
+### Sticker (signature)
+Pegatina de etiqueta en mayúsculas sobre miel, melocotón, lila o verde, con borde de tinta de 1,5 px, sombra de 2 px, radio irregular y giro de −1,5°. Marca secciones, estados y premios; también existe como colección de pegatinas culturales en Perfil.
+
+### Story Volume (signature)
+Tarjeta de tomo con una escena ilustrada arriba (8:5), el número de tomo y el título. Los tomos bloqueados aparecen con borde discontinuo, candado y la pista para abrirlos.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** usar los alias semánticos (`--color-*`, `--fg`, `--edge`) y las utilidades `text-fg` y `border-edge` para que ambos temas funcionen sin overrides.
+- **Do** dibujar la profundidad con bordes de tinta y sombras desplazadas (Ink pop, Story edge, Hover lift).
+- **Do** mantener las ilustraciones como SVG planos, originales y con contorno de tinta, con `viewBox`, sin texto, imágenes ni filtros, y por debajo de 3 KB por escena de ruta.
+- **Do** usar un único sistema de iconos (`AppIcon`: rejilla de 24, trazo 1,9) para la interfaz, con `aria-hidden` en todo glifo decorativo.
+- **Do** respetar el movimiento reducido con alternativas que conserven el cambio de estado.
+
+### Don't:
+- **Don't** introducir colores, fuentes ni familias de forma ajenas a la paleta de tulipán y a Manrope.
+- **Don't** usar cristal esmerilado en tarjetas, paneles grandes o superficies que se desplazan.
+- **Don't** bajar ningún texto de 12 px ni poner emoji dentro de etiquetas accesibles.
+- **Don't** añadir fotos, bitmaps, texturas remotas o filtros SVG a las ilustraciones.
+- **Don't** inventar testimonios, cifras o afirmaciones oficiales en ninguna pantalla.
