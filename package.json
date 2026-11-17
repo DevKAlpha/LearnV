@@ -58,7 +58,7 @@
     "jsdom": "^31.0.0",
     "svgo": "4.1.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.2",
+    "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.2",
     "vite": "^7.1.4",
     "vitest": "^3.2.4"
