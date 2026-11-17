@@ -4614,7 +4614,7 @@ html[data-theme="dark"] .document-stage > summary > i { border-color: rgba(255,2
 }
 
 @media (min-width: 900px) {
-  body { min-height: 100dvh; background-color: #dfd0d8; background-attachment: fixed; }
+  body { min-height: 100dvh; background-color: #dfd0d8; }
   #root { min-height: 100dvh; padding: 20px 0; box-sizing: border-box; }
   .app-shell {
     --desktop-gutter: clamp(18px, 2.4vw, 34px);
@@ -5930,12 +5930,16 @@ body :is(
 
 /*
  * Performance: frosted glass (backdrop-filter) re-blurs the page on every scroll frame,
- * which is the main source of jank on mid-range phones. Content cards drop it on small or
- * touch screens and when the person asks for reduced transparency; fixed chrome and modal
- * backdrops keep it because content scrolls underneath them.
+ * which is the main source of jank on mid-range phones. Content cards never use it (DESIGN.md:
+ * "The Ink Shadows Lead Rule"); fixed chrome and modal backdrops keep it because content
+ * scrolls underneath them. People who ask for reduced transparency lose it everywhere.
  */
-@media (max-width: 899px), (pointer: coarse), (prefers-reduced-transparency: reduce) {
-  :where(*):not(.bottom-nav, .app-chrome, .app-chrome *, [class*="backdrop"], [class*="-layer"], [class*="-modal"], [role="dialog"]) {
+:where(*):not(.bottom-nav, .app-chrome, .app-chrome *, [class*="backdrop"], [class*="-layer"], [class*="-modal"], [role="dialog"]) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :where(*) {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
