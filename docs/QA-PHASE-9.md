@@ -152,3 +152,36 @@ Ya estaban en su última versión: tailwindcss y @tailwindcss/vite 4.3.5, svgo 4
 - 99 pruebas e2e en Chromium y 150 comprobaciones de dispositivo.
 - 981 pruebas web y 34 de la API.
 - Lint, `tsc` y presupuestos: JS de arranque 392.195 B, CSS 373.186 B.
+
+## 9.2 · Rendimiento y recursos (2026-11-17)
+
+| Cambio | Efecto |
+| --- | --- |
+| Noto Sans KR fuera del CSS de arranque (`src/app/korean-font.ts`). Se enlaza desde el HTML en páginas coreanas y se carga en *idle* en el resto. | CSS de arranque de 373.186 a 292.750 B (gzip de 80,9 a 55,2 KB). |
+| Precarga del woff2 latino de Manrope desde `index.html`. | La fuente principal empieza a bajar con el HTML. |
+| Hojas de una sola pantalla (`learning-path`, `learning-audio`, `spiral-learning`, `advanced-path`) cargadas con su pantalla. | CSS de arranque de 292.750 a 278.772 B (gzip 52.609). |
+| Cristal (`backdrop-filter`) solo en chrome fijo, fondos de modal y diálogos, en todas las pantallas. Sin `background-attachment: fixed`. | Menos repintado al desplazarse; 0 diferencias visuales. |
+| Service worker: precache del camino diario; el resto se guarda en caché al abrirlo. | De 90 ficheros (unos 2,14 MB) a 75 (unos 1,56 MB). |
+| `IntersectionObserver` en el espacio de idioma; resize de `SectionTour` coalescido por frame. | Sin lecturas de layout en cada scroll. |
+| Presupuesto de CSS bajado (ratchet). | De 380.000 / 82.000 a 287.000 / 54.500 B gzip. |
+
+**Lighthouse móvil**, mediana de 3, tras 9.2:
+
+| Ruta | Puntuación | FCP | LCP | CLS |
+| --- | --- | --- | --- | --- |
+| `/` | 63 | 2.29 s (antes 3.50) | 3.28 s (antes 4.08) | 0 |
+| `/study/korean` | 74 | 3.24 s | 4.19 s | 0 |
+| `/tests/en/en-reading-01` | 81 | 2.90 s | 4.12 s | 0 |
+| `/profile` | 87 | 2.59 s | 3.49 s | 0 |
+
+**Lectura de las cifras:**
+- **Ruido de medición:** en esta máquina Lighthouse registra una tarea «Unattributable» de 2–3,5 s que no aparece en una traza real de Chrome con CPU ×4. Con el mismo build el TBT de Home va de 160 a 1.900 ms y el LCP varía unos ±0,4 s, también con el build de Vite 7. Por eso:
+  - el TBT no se usa como criterio;
+  - las comparaciones se hacen A/B con 5 ejecuciones, como en el commit 9a8800b: en Home el FCP baja de 3,50 a 2,44 s y el LCP de 4,26 a 3,42 s;
+  - en `/study/korean` la diferencia entra en el ruido.
+- **LCP < 2,5 s no alcanzado:** el primer render depende del JS de React (`react-dom` ocupa 178 KB del chunk de entrada). Llegar ahí exigiría prerenderizar el HTML, un cambio de arquitectura que queda fuera de esta fase.
+- **Objetivo de precache de 900 KB no alcanzable** sin dejar fuera de línea pantallas del camino diario: el JS y el CSS de arranque ya suman unos 668 KB.
+
+**Pasa a 9.5 la división de `app.css` por ruta** (264 KB de origen). Se hará al migrar cada pantalla legada a primitivas y Tailwind, borrando su CSS componente a componente. Mover reglas en bloque cambiaría la cascada en estados que la red visual no cubre, como sesiones, resultados y diálogos.
+
+**Diferencia visual revisada y aceptada:** la tarjeta del radar GKS en Home mide 1 px más a 1024 px, en ambos temas, por el orden en que se registran las `@font-face`. Las demás 298 capturas son idénticas.
