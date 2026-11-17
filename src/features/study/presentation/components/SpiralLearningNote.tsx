@@ -1,3 +1,4 @@
+import "@/styles/spiral-learning.css";
 import { useI18n } from "@/application/i18n/I18nContext";
 import type { TestStage } from "@/domain/models/language-test";
 

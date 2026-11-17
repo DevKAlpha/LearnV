@@ -1,3 +1,5 @@
+import "@/styles/advanced-path.css";
+import "@/styles/spiral-learning.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useModal } from "@/shared/ui/useModal";
 import { Link, Navigate, useParams } from "react-router-dom";

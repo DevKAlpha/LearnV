@@ -1,3 +1,4 @@
+import "@/styles/advanced-path.css";
 import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLanguageTestProgress } from "@/application/controllers/useLanguageTestProgress";

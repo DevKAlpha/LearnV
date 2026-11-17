@@ -1,3 +1,4 @@
+import "@/styles/advanced-path.css";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "@/application/i18n/I18nContext";

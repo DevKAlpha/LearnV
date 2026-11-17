@@ -1,3 +1,4 @@
+import "@/styles/learning-audio.css";
 import { useEffect, useId, useRef, useState } from "react";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { useLearningVoice } from "@/application/controllers/useLearningVoice";

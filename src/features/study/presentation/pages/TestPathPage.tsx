@@ -1,3 +1,5 @@
+import "@/styles/advanced-path.css";
+import "@/styles/learning-path.css";
 import { useEffect, useRef } from "react";
 import { placementCopy } from "@/infrastructure/i18n/placement-copy";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
