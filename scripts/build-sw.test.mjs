@@ -1,10 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { cacheVersion, selectPrecache, serviceWorkerSource } from "./build-sw.mjs";
+import { cacheVersion, selectFromManifest, selectPrecache, serviceWorkerSource } from "./build-sw.mjs";
 
 describe("service worker build", () => {
   it("precaches the shell, every chunk, the manifest and the icons, but not fonts or art", () => {
     const files = ["index.html", "404.html", "sw.js", "manifest.webmanifest", "favicon.svg", "icons/icon-192.png", "assets/index-a1.js", "assets/ReviewPage-b2.js", "assets/app-c3.css", "assets/noto-kr-0.woff2", "illustrations/storybook/seoul.svg", "data/gks-radar.json"];
     expect(selectPrecache(files)).toEqual(["assets/ReviewPage-b2.js", "assets/app-c3.css", "assets/index-a1.js", "favicon.svg", "icons/icon-192.png", "index.html", "manifest.webmanifest"]);
+  });
+
+  it("precaches the entry and the core screens with their imports, not optional screens", () => {
+    const manifest = {
+      "index.html": { file: "assets/index-a1.js", isEntry: true, css: ["assets/index-a1.css"], imports: ["_shared"], dynamicImports: ["src/ReviewPage.tsx", "src/WrittenSimulatorPage.tsx", "src/en.ts"] },
+      _shared: { file: "assets/shared-b2.js" },
+      "src/ReviewPage.tsx": { file: "assets/ReviewPage-c3.js", name: "ReviewPage", imports: ["_deck"], dynamicImports: ["src/AccountSyncPanel.tsx"] },
+      _deck: { file: "assets/review-deck-d4.js", css: ["assets/deck-d4.css"] },
+      "src/WrittenSimulatorPage.tsx": { file: "assets/WrittenSimulatorPage-e5.js", name: "WrittenSimulatorPage" },
+      "src/en.ts": { file: "assets/en-f6.js", name: "en" },
+      "src/AccountSyncPanel.tsx": { file: "assets/AccountSyncPanel-g7.js", name: "AccountSyncPanel" },
+    };
+    expect(selectFromManifest(manifest)).toEqual(["assets/ReviewPage-c3.js", "assets/deck-d4.css", "assets/index-a1.css", "assets/index-a1.js", "assets/review-deck-d4.js", "assets/shared-b2.js"]);
   });
 
   it("changes the cache version when any precached file changes", () => {

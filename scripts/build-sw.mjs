@@ -6,8 +6,9 @@ import { pathToFileURL } from "node:url";
 /**
  * Generates `sw.js` for the static build: LearnV installs as an app and opens offline.
  *
- * - Precache: the app shell (index.html), every JS/CSS chunk (lazy screens included, so a
- *   screen never visited online still opens offline), the manifest and the icons.
+ * - Precache: the app shell (index.html), the startup chunks, the core daily-path screens
+ *   (CORE_CHUNKS, with their imports), the manifest and the icons. Other screens are cached
+ *   the first time they are opened, then work offline too.
  * - Fonts and illustrations are cached the first time they are used, not up front: the
  *   Korean font alone ships more than a hundred subsets.
  * - The cache name carries a hash of the precached files, so each deploy replaces it and
@@ -15,11 +16,43 @@ import { pathToFileURL } from "node:url";
  */
 const PRECACHE = [/^index\.html$/, /^manifest\.webmanifest$/, /^favicon\.svg$/, /^icons\/.+\.png$/, /^assets\/.+\.(?:js|css)$/];
 
+/**
+ * Screens precached up front, with everything they import: the daily path (Home and its
+ * cards, study, review, Hangul, tests, documents, profile, board, library). Other chunks
+ * (long guides, simulators, the account client, other interface languages) are cached the
+ * first time they are used, so a first visit no longer downloads every screen.
+ */
+export const CORE_CHUNKS = [
+  "DailyPlanCard", "GksCycleCard", "WordOfDayCard", "CulturalCalendarCard", "MilestoneVolumes", "ContextualPageHelp",
+  "SectionTour", "celebration", "GksPage", "StudyPage", "LearningAnalysisPanel", "AdaptiveRecommendationCenter",
+  "LanguageStudyPage", "ReviewPage", "HangulPage", "TestPathPage", "TestSessionPage", "ChecklistPage", "ProfilePage",
+  "TaskBoardPanel", "LibraryPanel",
+];
+
 export function selectPrecache(files) {
   return files
     .map((file) => file.split(sep).join("/"))
     .filter((file) => PRECACHE.some((pattern) => pattern.test(file)))
     .sort();
+}
+
+const chunkName = (item) => item.name ?? item.file.split("/").pop().replace(/-[\w-]{8}\.\w+$/, "");
+
+/** Assets of the entry and of the core screens, following static imports (Vite manifest). */
+export function selectFromManifest(manifest, core = CORE_CHUNKS) {
+  const files = new Set();
+  const seen = new Set();
+  const visit = (key) => {
+    const item = manifest[key];
+    if (!item || seen.has(key)) return;
+    seen.add(key);
+    if (/\.(?:js|css)$/.test(item.file)) files.add(item.file);
+    for (const css of item.css ?? []) files.add(css);
+    for (const dependency of item.imports ?? []) visit(dependency);
+    for (const lazy of item.dynamicImports ?? []) if (manifest[lazy] && core.includes(chunkName(manifest[lazy]))) visit(lazy);
+  };
+  for (const [key, item] of Object.entries(manifest)) if (item.isEntry) visit(key);
+  return [...files].sort();
 }
 
 export function cacheVersion(entries) {
@@ -134,7 +167,12 @@ async function listFiles(directory, root = directory) {
 
 export async function buildServiceWorker(directory) {
   const root = resolve(directory);
-  const precache = selectPrecache(await listFiles(root));
+  let precache = selectPrecache(await listFiles(root));
+  const manifest = await readFile(join(root, ".vite", "manifest.json"), "utf8").then(JSON.parse, () => null);
+  if (manifest) {
+    const assets = new Set(selectFromManifest(manifest));
+    precache = precache.filter((file) => !file.startsWith("assets/") || assets.has(file));
+  }
   const entries = await Promise.all(precache.map(async (path) => ({ path, content: await readFile(join(root, path)) })));
   const version = cacheVersion(entries);
   await writeFile(join(root, "sw.js"), serviceWorkerSource({ version, precache }));
