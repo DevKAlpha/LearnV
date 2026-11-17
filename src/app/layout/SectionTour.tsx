@@ -284,11 +284,17 @@ export function SectionTour() {
     };
 
     void waitForVisualTarget();
-    const handleResize = () => { void positionTarget(); };
+    // Resize fires many times per drag: reposition at most once per frame.
+    let resizeFrame = 0;
+    const handleResize = () => {
+      window.cancelAnimationFrame(resizeFrame);
+      resizeFrame = window.requestAnimationFrame(() => { void positionTarget(); });
+    };
     window.addEventListener("resize", handleResize);
     return () => {
       cancelled = true;
       window.clearTimeout(settleTimer);
+      window.cancelAnimationFrame(resizeFrame);
       window.removeEventListener("resize", handleResize);
       forcedElements.forEach((element) => element.classList.remove("section-tour-active-target"));
     };

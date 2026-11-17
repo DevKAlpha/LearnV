@@ -32,23 +32,24 @@ export function LanguageStudyPage({ language }: LanguageStudyPageProps) {
     document.getElementById(id)?.scrollIntoView({ behavior: getMotionScrollBehavior(), block: "start" });
   };
 
+  // The materials tab is active once the section's top reaches 190 px from the top of the
+  // viewport. An observer on a band [0, 190 px] reports that without reading layout on scroll.
   useEffect(() => {
-    let frame = 0;
-    const updateActiveSection = () => {
-      window.cancelAnimationFrame(frame);
-      frame = window.requestAnimationFrame(() => {
-        const materials = document.getElementById("language-materials");
-        if (!materials) return;
-        setActiveSection(materials.getBoundingClientRect().top <= 190 ? "materials" : "tests");
-      });
+    const materials = document.getElementById("language-materials");
+    if (!materials || typeof IntersectionObserver === "undefined") return;
+    let observer: IntersectionObserver | null = null;
+    const observe = () => {
+      observer?.disconnect();
+      observer = new IntersectionObserver(([entry]) => {
+        if (entry) setActiveSection(entry.boundingClientRect.top <= 190 ? "materials" : "tests");
+      }, { rootMargin: `0px 0px ${Math.min(0, 190 - window.innerHeight)}px 0px` });
+      observer.observe(materials);
     };
-    updateActiveSection();
-    window.addEventListener("scroll", updateActiveSection, { passive: true });
-    window.addEventListener("resize", updateActiveSection);
+    observe();
+    window.addEventListener("resize", observe);
     return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", updateActiveSection);
-      window.removeEventListener("resize", updateActiveSection);
+      observer?.disconnect();
+      window.removeEventListener("resize", observe);
     };
   }, [language]);
 

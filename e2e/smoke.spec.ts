@@ -375,3 +375,16 @@ test.describe("Immersion, celebrations and easter eggs", () => {
     await expect(page.locator(".celebration-confetti")).toHaveCount(0);
   });
 });
+
+test("the language space marks the materials tab once the library reaches the top", async ({ page }) => {
+  // The English space switches the interface to English (full immersion by default).
+  await prepare(page);
+  await openReady(page, "/study/english");
+  const tests = page.getByRole("button", { name: "Go to tests" });
+  const materials = page.getByRole("button", { name: "View materials" });
+  await expect(tests).toHaveAttribute("aria-pressed", "true");
+  await page.locator("#language-materials").evaluate((element) => window.scrollTo(0, window.scrollY + element.getBoundingClientRect().top - 120));
+  await expect(materials).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(tests).toHaveAttribute("aria-pressed", "true");
+});
