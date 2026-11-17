@@ -10,7 +10,7 @@ import { chromium } from "@playwright/test";
 const LIGHTHOUSE = "lighthouse@13.5.0";
 const PORT = 4174;
 const RUNS = Number(process.env.PERF_RUNS ?? 3);
-const ROUTES = ["/", "/study/korean", "/tests/en/en-reading-01", "/profile"];
+const ROUTES = process.env.PERF_ROUTES?.split(",").filter(Boolean) ?? ["/", "/study/korean", "/tests/en/en-reading-01", "/profile"];
 const label = process.argv[2] ?? "current";
 
 const preview = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });

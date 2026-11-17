@@ -24,12 +24,24 @@ export default defineConfig(({ mode }) => {
   return {
     define: { "import.meta.env.VITE_APP_SCOPE": JSON.stringify(scope), "import.meta.env.VITE_BUILD_SHA": JSON.stringify(revision) },
     plugins: [react(), tailwindcss(), {
-      // Manrope's Latin subset paints almost every first screen: fetch it with the HTML, not after the CSS.
-      name: "learnv-preload-latin-font",
+      // Fonts start with the HTML instead of after the JS:
+      // - Manrope's Latin subset paints almost every first screen, so it is preloaded;
+      // - Noto Sans KR's stylesheet (lazy, see src/app/korean-font.ts) is linked at once when the
+      //   page is Korean (Korean interface or a Korean practice route), before the app boots.
+      name: "learnv-early-fonts",
       apply: "build",
       transformIndexHtml(_html, context) {
-        const font = Object.keys(context.bundle ?? {}).find((file) => /manrope-latin-wght-normal-[\w-]+\.woff2$/.test(file));
-        return font ? [{ tag: "link", attrs: { rel: "preload", href: `${base}${font}`, as: "font", type: "font/woff2", crossorigin: "" }, injectTo: "head" }] : [];
+        const bundle = context.bundle ?? {};
+        const latin = Object.keys(bundle).find((file) => /manrope-latin-wght-normal-[\w-]+\.woff2$/.test(file));
+        // A dynamically imported stylesheet becomes its own CSS asset; find it by its source file.
+        const korean = Object.entries(bundle).find(([, output]) => output.type === "asset"
+          && output.originalFileNames.some((name) => name.includes("noto-sans-kr") && name.endsWith("wght.css")))?.[0];
+        // Same routes as isKoreanRoute() in src/app/korean-font.ts.
+        const routes = String.raw`/\/(?:tests\/ko|study\/korean|study\/hangul)(?:\/|$)/`;
+        return [
+          ...(latin ? [{ tag: "link", attrs: { rel: "preload", href: `${base}${latin}`, as: "font", type: "font/woff2", crossorigin: "" }, injectTo: "head" as const }] : []),
+          ...(korean ? [{ tag: "script", children: `(()=>{if(document.documentElement.lang==="ko"||${routes}.test(location.pathname)){const l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(`${base}${korean}`)};document.head.appendChild(l)}})()`, injectTo: "body" as const }] : []),
+        ];
       },
     }, {
       name: "learnv-deployment-identity",
