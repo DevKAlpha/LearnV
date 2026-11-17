@@ -39,6 +39,9 @@ for (const theme of ["light", "dark"] as const) {
       test(`${theme} ${size.label} ${route}`, async ({ page }) => {
         await page.setViewportSize({ width: size.width, height: size.height });
         await page.addInitScript(([tours, chosenTheme]) => {
+          // A fixed Math.random: quizzes and shuffles render the same on every capture, however
+          // many calls happen before them. No app code loops on Math.random, so this cannot hang.
+          Math.random = () => 0.42;
           localStorage.setItem("learnv-locale-v1", "es");
           localStorage.setItem("learnv-theme-v1", chosenTheme as string);
           localStorage.setItem("learnv-section-tours-v1", JSON.stringify(Object.fromEntries((tours as string[]).map((key) => [key, true]))));
