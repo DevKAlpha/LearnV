@@ -54,6 +54,10 @@ for (const theme of ["light", "dark"] as const) {
         await page.goto(route === "/" ? "./" : `.${route}`);
         await expect(page.locator("#learnv-bootstrap-loader")).toHaveCount(0, { timeout: 15_000 });
         await expect(page.locator("[data-visual-pending]")).toHaveCount(0, { timeout: 15_000 });
+        // Noto Sans KR loads after the first render: wait until Korean text uses it.
+        await page.waitForFunction(() => !/[가-힣]/.test(document.body.innerText)
+          || [...document.fonts].some((face) => face.family.includes("Noto Sans KR") && face.status === "loaded"), null, { timeout: 15_000 });
+        await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(600);
         await expect(page).toHaveScreenshot(`${theme}-${size.label}-${routeSlug(route)}.png`, {
           fullPage: true,

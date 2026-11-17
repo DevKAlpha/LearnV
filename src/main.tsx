@@ -1,8 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/manrope/wght.css";
-import "@fontsource-variable/noto-sans-kr/wght.css";
 import { App } from "@/app/App";
+import { isKoreanRoute, scheduleKoreanFont } from "@/app/korean-font";
 import { AppProviders } from "@/app/providers/AppProviders";
 import "@/styles/tokens.css";
 import "@/styles/tailwind.css";
@@ -33,6 +33,7 @@ void preloadInitialLocale().then(() => {
       </AppProviders>
     </StrictMode>,
   );
+  scheduleKoreanFont({ urgent: document.documentElement.lang === "ko" || isKoreanRoute(window.location.pathname) });
 });
 
 // Installable and usable offline (production builds only).
