@@ -38,6 +38,8 @@ for (const theme of ["light", "dark"] as const) {
     for (const route of routes) {
       test(`${theme} ${size.label} ${route}`, async ({ page }) => {
         await page.setViewportSize({ width: size.width, height: size.height });
+        // Remote content (YouTube thumbnails) loads at its own pace: captures use only local assets.
+        await page.route(/^https?:\/\/(?!localhost[:/]|127\.0\.0\.1[:/])/, (route) => route.abort());
         await page.addInitScript(([tours, chosenTheme]) => {
           // A fixed Math.random: quizzes and shuffles render the same on every capture, however
           // many calls happen before them. No app code loops on Math.random, so this cannot hang.
