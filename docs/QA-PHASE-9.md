@@ -99,3 +99,56 @@ Rama `feature/phase9-visual-polish`, sobre `feature/phase8-ai-feedback` (539c4f1
   - 244 `design-system-font-size`;
   - 41 `side-tab`: una parte es intencionada (lomo del libro en `.study-language-space`, citas de enunciado) y se clasifica en 9.3/9.5;
   - 1 `border-accent-on-rounded` (`task-board.css:10`).
+
+## 9.1 · Dependencias al día (2026-11-17)
+
+Cada paquete se revisó antes en context7 (`ctx7 library` y `ctx7 docs` con la versión concreta) y se subió en su propio commit con la puerta completa.
+
+**Prueba de «sin cambio visual»:**
+- Para TypeScript se usaron los hashes de `dist/`: todos los JS y CSS salieron idénticos.
+- Para el resto se usaron las 300 capturas. Cuando cambió el navegador (Chromium 159), la línea base se volvió a capturar desde el build anterior, en un worktree, antes de comparar.
+
+| Paquete | Desde | Hasta | Notas |
+| --- | --- | --- | --- |
+| typescript | 5.9.3 | **6.0.3** | Sin `baseUrl` (deprecado). `types`, `strict`, `target` y `lib` explícitos en `tsconfig.node.json`, que ahora también comprueba `e2e/` y `playwright.config.ts`. `scripts/pages-paths.d.mts`. |
+| vite | 7.3.6 | **8.3.8** | Rolldown, minificado con Oxc y Lightning CSS. Build de 3,7 s a unos 1 s. CSS de arranque de 377.826 a 373.186 B. |
+| @vitejs/plugin-react | 5.2.0 | **6.3.0** | Requiere Vite 8; sin cambios de configuración. |
+| vitest | 3.2.7 | **5.1.0** | Vitest 3 traía sus propios tipos de Vite 7. Las 981 pruebas pasan sin cambios. `tsconfig.app.json` declara `types: ["node"]`. |
+| react, react-dom | 19.2.8 | 19.2.9 (`~`) | **Fijado en 19.2:** React DOM 19.3.1 añade unos 30 KB al arranque (421.409 B, por encima de los 400.000). Se revisa tras 9.2. |
+| react-router-dom | 7.18.2 | 7.18.5 | |
+| @types/react / @types/react-dom | 19.2.x | 19.2.18 / 19.2.7 (`~`) | Van con React 19.2. |
+| typescript-eslint | 8.72.2 | 8.73.0 | |
+| eslint, @eslint/js | 9.39.5 | 9.39.5 | **Fijado en 9:** `eslint-plugin-jsx-a11y` 6.10.2, su última versión, admite ESLint hasta 9. |
+| TypeScript 7 | — | — | **Fuera:** typescript-eslint 8.73 admite `<6.1`, y el compilador nativo que necesita (7.1) está en beta. |
+| @playwright/test | 1.65.0 | 1.65.1 | Chromium 159 y WebKit 27.2. |
+| jsdom | 31.0.0 | 31.0.1 | |
+| @types/node | 24.13.3 | 24.19.2 | Se queda en 24.x, a juego con el runtime de Node 24 (la 26 describiría APIs que no existen). |
+| @fontsource-variable/noto-sans-kr | 5.3.0 | 5.3.1 | |
+| @anthropic-ai/sdk (API) | 1.8.0 | 1.9.0 | |
+| nodemailer (API) | 10.5.0 | 10.6.0 | |
+| pnpm (`packageManager` y workflows) | 11.19.0 | **12.21.0** | Instala con el mismo lockfile; añade al lockfile la entrada de pnpm (`packageManagerDependencies`). |
+
+Ya estaban en su última versión: tailwindcss y @tailwindcss/vite 4.3.5, svgo 4.1.0, eslint-plugin-react-hooks 7.1.1, @axe-core/playwright, Testing Library, globals, express 5, zod 4, drizzle-orm/kit, helmet, express-rate-limit, pg, pglite y esbuild.
+
+**Pendiente del responsable:** las GitHub Actions de los workflows tienen majors nuevas que solo se pueden validar con una ejecución real de CI:
+
+| Action | Actual | Última |
+| --- | --- | --- |
+| `actions/checkout` | v4 | v7 |
+| `actions/setup-node` | v4 | v7 |
+| `actions/upload-artifact` | v4 | v7 |
+| `actions/download-artifact` | v4 | v8 |
+| `actions/configure-pages` | v5 | v6 |
+| `actions/deploy-pages` | v4 | v5 |
+| `actions/upload-pages-artifact` | v3 | v5 |
+| `pnpm/action-setup` | v4 | v6 |
+
+**Red visual endurecida:**
+- `Math.random` fijo durante las capturas, porque el quiz de Hangul cambiaba en cada carga.
+- Peticiones remotas bloqueadas, porque la miniatura de YouTube cargaba a destiempo.
+
+**Puerta en el último salto:**
+- 300/300 capturas.
+- 99 pruebas e2e en Chromium y 150 comprobaciones de dispositivo.
+- 981 pruebas web y 34 de la API.
+- Lint, `tsc` y presupuestos: JS de arranque 392.195 B, CSS 373.186 B.
