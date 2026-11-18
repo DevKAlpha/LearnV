@@ -185,3 +185,44 @@ Ya estaban en su última versión: tailwindcss y @tailwindcss/vite 4.3.5, svgo 4
 **Pasa a 9.5 la división de `app.css` por ruta** (264 KB de origen). Se hará al migrar cada pantalla legada a primitivas y Tailwind, borrando su CSS componente a componente. Mover reglas en bloque cambiaría la cascada en estados que la red visual no cubre, como sesiones, resultados y diálogos.
 
 **Diferencia visual revisada y aceptada:** la tarjeta del radar GKS en Home mide 1 px más a 1024 px, en ambos temas, por el orden en que se registran las `@font-face`. Las demás 298 capturas son idénticas.
+
+## 9.3 · Tokens y tipografía (2026-11-18)
+
+**Suelo de 12 px de verdad:**
+- `typography-floor.test.ts` también revisa los mínimos de `clamp()`, el shorthand `font:` y los tamaños arbitrarios de Tailwind en los TSX. Detectó 4 declaraciones de 8–10 px.
+- **Barra inferior:**
+  - las etiquetas ya no bajan a 8–9 px en móvil;
+  - por debajo de 480 px cada elemento muestra su icono y solo la sección actual enseña su etiqueta de 12 px, en un hueco más ancho (decisión del responsable);
+  - los demás nombres siguen para lectores de pantalla;
+  - desde 480 px caben las cinco etiquetas.
+- **Otros textos pequeños:**
+  - chips de categoría de la entrevista: mínimo 12 px;
+  - textarea del chat: 16 px (antes 10 px; iOS amplía la página en campos de menos de 16 px);
+  - `<small>`: nunca menos de 12 px dentro de texto de 14 px.
+- **Pruebas:**
+  - e2e: las etiquetas miden al menos 12 px y no se cortan a 280, 320, 390 y 480 px en ninguna sección;
+  - matriz de dispositivos: el texto de menos de 12 px baja de 94 elementos por teléfono a 0, sin overflow.
+
+**Capas (`z-index`):**
+- `tokens.css` reúne el mapa completo de capas, con nombre y valor.
+- Los 21 `z-index` globales lo usan, con los mismos valores. Solo las capas locales de −1 a 3 siguen como literal.
+
+**Escala tipográfica:**
+- 444 tamaños en `rem` que coincidían con un paso de la escala usan `--text-xs` a `--text-xl`. Los valores calculados no cambian.
+- Los `px` se quedan como están: entre 900 y 1599 px la raíz mide `clamp(18px, 1.25vw, 19px)` y el chrome usa `px` a propósito.
+- Un primer intento que también convirtió los `px` agrandó la navegación de escritorio de 12 a 13,5 px. Lo detectó la red visual y se deshizo.
+- `DESIGN.md` lo recoge como «The Desktop Root Rule».
+
+**Ratchets nuevos** (`design-tokens.test.ts`):
+- las capas por encima de 3 usan un token `--z-*`;
+- solo se permiten los 24 anchos de media query en uso, y se irán quitando según converjan los layouts;
+- los colores literales no pueden pasar de 1.454.
+
+**Pasa a 9.5/9.6:**
+- la convergencia de breakpoints (23 anchos);
+- la reducción de los overrides de tema (308/51) y de los colores literales;
+- las container queries.
+
+Se harán al reescribir cada componente con primitivas y tokens semánticos; los ratchets impiden que crezcan entretanto.
+
+**Capturas:** el commit ebdb0de actualizó la base visual tras revisar los cambios (navegación, chips y `<small>` en teléfonos, horizontal y tablet). Los commits de tokens dejan las 300 capturas idénticas.
