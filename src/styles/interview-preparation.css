@@ -6,7 +6,7 @@
 .interview-preparation__cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 20px 0; }
 .interview-preparation__cards article { padding: 16px; border: 1px solid var(--line); border-radius: 5px; }
 .interview-preparation__cards article > span { font-size: .8rem; color: var(--muted); }
-.interview-preparation__cards h3 { margin: 8px 0; font-size: 1rem; line-height: 1.4; }
+.interview-preparation__cards h3 { margin: 8px 0; font-size: var(--text-base); line-height: 1.4; }
 .interview-preparation__cards p { margin: 0; }
 .interview-preparation nav { display: grid; gap: 4px; }
 .interview-preparation nav a { display: flex; gap: 8px; align-items: center; min-height: 44px; color: inherit; font-size: .9rem; font-weight: 750; overflow-wrap: anywhere; }

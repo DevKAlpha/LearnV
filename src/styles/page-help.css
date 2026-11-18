@@ -15,7 +15,7 @@
 
 /* Tour invitation: non-blocking, never steals focus, sits above the mobile navigation. */
 .section-tour-invite { position: fixed; z-index: var(--z-tour-invite); left: 16px; right: 96px; bottom: max(122px, calc(110px + env(safe-area-inset-bottom))); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; max-width: 460px; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 18px; background: var(--paper); color: inherit; box-shadow: 3px 4px 0 var(--ink); animation: section-tour-invite-in .28s ease-out both; }
-.section-tour-invite > span { color: var(--purple); font-size: 1rem; }
+.section-tour-invite > span { color: var(--purple); font-size: var(--text-base); }
 .section-tour-invite p { flex: 1 1 12rem; margin: 0; font-size: .9rem; font-weight: 750; line-height: 1.4; }
 .section-tour-invite button { min-height: 40px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--yellow); color: #241a24; font: inherit; font-size: .85rem; font-weight: 850; cursor: pointer; }
 .section-tour-invite .section-tour-invite__later { border-color: currentColor; background: transparent; color: inherit; }

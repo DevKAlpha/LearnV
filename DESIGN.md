@@ -194,6 +194,8 @@ Paleta de tulipán en dos luces. Los colores de acento son pocos y siempre de la
 
 **The Right Lang Rule.** El texto en inglés o coreano lleva su `lang`, para que voz, fuente y separación de palabras sean correctas.
 
+**The Desktop Root Rule.** Entre 900 y 1599 px la raíz mide `clamp(18px, 1.25vw, 19px)`: todo lo que se mide en `rem` (y los tokens `--text-*`) crece en escritorio para leer mejor. El chrome (navegación, marca, selector de idioma) usa `px` a propósito para no crecer. Nunca conviertas esos `px` en `rem` ni en tokens `--text-*`.
+
 ## Layout
 
 - **Mobile-first, con app shell centrado** (máximo 1280 px hoy), navegación inferior flotante en móvil y chrome superior desde 900 px.
