@@ -226,17 +226,6 @@
   .app-shell--storybook .page .story-masthead { padding: 20px; }
 }
 /* High-contrast readers keep every action and progress value, not empty art frames. */
-@media (forced-colors: active) {
-  .app-shell--storybook { background-image: none; }
-  .scene-art, .story-panels, .story-masthead__art, .study-volume-art, .story-lab-art,
-  .study-start-illustration, .story-volume__art, .language-culture__scene { display: none; }
-  :root .app-shell--storybook .hero-grid,
-  :root .app-shell--storybook .page .story-masthead,
-  :root .app-shell--storybook .language-culture--illustrated,
-  .story-volume { grid-template-columns: minmax(0,1fr); }
-  :root .app-shell--storybook .study-start-card { padding-inline-end: 24px; }
-  :root .app-shell--storybook .story-volume:focus-visible { outline-color: Highlight; }
-}
 /*
  * Phase 9: on narrow phones five 12px labels do not fit. Every item shows its icon and only
  * the current section also shows its label, in a wider slot; the other names stay available
@@ -250,4 +239,15 @@
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
   }
   :root .app-shell--storybook .bottom-nav .nav-item--active .nav-label { white-space: nowrap; letter-spacing: -0.01em; }
+}
+@media (forced-colors: active) {
+  .app-shell--storybook { background-image: none; }
+  .scene-art, .story-panels, .story-masthead__art, .study-volume-art, .story-lab-art,
+  .study-start-illustration, .story-volume__art, .language-culture__scene { display: none; }
+  :root .app-shell--storybook .hero-grid,
+  :root .app-shell--storybook .page .story-masthead,
+  :root .app-shell--storybook .language-culture--illustrated,
+  .story-volume { grid-template-columns: minmax(0,1fr); }
+  :root .app-shell--storybook .study-start-card { padding-inline-end: 24px; }
+  :root .app-shell--storybook .story-volume:focus-visible { outline-color: Highlight; }
 }
