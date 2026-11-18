@@ -3,12 +3,29 @@
  * these scales are theme-independent and replace ad-hoc magic numbers as screens migrate.
  */
 :root {
-  /* Stacking order, lowest to highest. */
+  /*
+   * Stacking order, lowest to highest: the one place that shows what covers what.
+   * Components reference these names; values below 4 stay local to a component.
+   */
   --z-raised: 1;
-  --z-sticky: 50;
-  --z-floating: 90;
-  --z-overlay: 180;
-  --z-modal: 200;
+  --z-page-tabs: 8;          /* sticky skill tabs on the test path */
+  --z-board-coach: 11;       /* task board coach panel */
+  --z-board-popover: 12;     /* task board menus */
+  --z-practice-toolbar: 20;  /* toolbar on practice routes */
+  --z-page-bar: 25;          /* written simulator session bar */
+  --z-page-nav: 45;          /* language space jump navigation */
+  --z-sticky: 50;            /* bottom navigation */
+  --z-toolbar: 70;           /* app toolbar */
+  --z-chrome: 80;            /* desktop app chrome */
+  --z-floating: 90;          /* floating tools and the chat launcher */
+  --z-tour-invite: 95;
+  --z-skip-link: 100;
+  --z-exit-dialog: 100;      /* leave-the-test dialog */
+  --z-overlay: 180;          /* reset confirmation backdrop */
+  --z-chat: 190;
+  --z-modal: 200;            /* app guide */
+  --z-library: 220;
+  --z-board: 230;
   --z-tour: 300;
   --z-loader: 520;
 

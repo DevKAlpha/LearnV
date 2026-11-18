@@ -5,7 +5,7 @@
   --floating-chat-size: 62px;
   --floating-gap: 12px;
   position: fixed;
-  z-index: 90;
+  z-index: var(--z-floating);
   right: var(--floating-right);
   bottom: var(--floating-bottom);
   display: grid;
