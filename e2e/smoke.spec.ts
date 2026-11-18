@@ -388,3 +388,27 @@ test("the language space marks the materials tab once the library reaches the to
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(tests).toHaveAttribute("aria-pressed", "true");
 });
+
+test("bottom navigation labels never shrink below 12px or get cut on narrow phones", async ({ page }) => {
+  await prepare(page);
+  for (const width of [280, 320, 390, 480]) {
+    await page.setViewportSize({ width, height: 720 });
+    for (const route of ["/", "/gks", "/study", "/checklist", "/profile"]) {
+      await openReady(page, route);
+      const labels = await page.locator(".bottom-nav .nav-label").evaluateAll((items) => items.map((label) => ({
+        text: label.textContent,
+        hidden: getComputedStyle(label).position === "absolute",
+        size: parseFloat(getComputedStyle(label).fontSize),
+        cut: label.scrollWidth > label.clientWidth + 1,
+      })));
+      const shown = labels.filter((label) => !label.hidden);
+      expect(shown.length, `${width}px ${route}: the current section keeps its label`).toBeGreaterThan(0);
+      for (const label of shown) {
+        expect(label.size, `${width}px ${route} ${label.text}`).toBeGreaterThanOrEqual(12);
+        expect(label.cut, `${width}px ${route} ${label.text} is cut`).toBe(false);
+      }
+      // Hidden labels still name their links for screen readers.
+      await expect(page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Documentos" })).toBeVisible();
+    }
+  }
+});
