@@ -65,7 +65,9 @@ it("draws original decorative SVGs without filters, network assets or repeated i
 
 it("loads typography only with the chat, uses real readable sizes and honours reduced motion", () => {
   const css = readFileSync(new URL("../styles/interview-chat-polish.css", import.meta.url),"utf8");
-  expect(css).toContain("font-size: 1rem");
+  // --text-base is the 1rem step of the type scale (tokens.css).
+  expect(css).toContain("font-size: var(--text-base)");
+  expect(readFileSync(new URL("../styles/tokens.css", import.meta.url), "utf8")).toContain("--text-base: 1rem;");
   expect(css).toContain("500 1rem/1.6");
   expect(css).toContain("prefers-reduced-motion: reduce");
   expect(css).toContain("forced-colors: active");
