@@ -31,6 +31,11 @@ describe("startup performance gate", () => {
       ? JSON.stringify({ sources: ["..\\src\\infrastructure\\data\\advanced-practice-tests.ts"] }) : reader()(file);
     expect(() => inspectStartup(graph, load)).toThrow("Question banks leaked");
   });
+  it("rejects the development build of React Router", () => {
+    const dev = "../node_modules/.pnpm/react-router@7/node_modules/react-router/dist/development/chunk-A.mjs";
+    expect(() => inspectStartup(manifest, reader({ "assets/shared.js.map": [dev] }))).toThrow("Development build of React Router");
+    expect(() => inspectStartup(manifest, reader({ "assets/shared.js.map": [dev.replace("development", "production")] }))).not.toThrow();
+  });
   it("deduplicates shared imports and cycles", () => {
     const graph = { ...manifest, shared: { file: "assets/shared.js", imports: ["index.html", "shared"] } };
     expect(inspectStartup(graph, reader()).files).toHaveLength(2);

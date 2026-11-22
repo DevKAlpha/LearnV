@@ -1,13 +1,24 @@
 import { loadEnv } from "vite";
 import { configDefaults, defineConfig } from "vitest/config";
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath, URL } from "node:url";
 import { pagesBase } from "./scripts/pages-paths.mjs";
 import { loaderTulipSvg } from "./src/shared/ui/brand-tulip.ts";
 
-export default defineConfig(({ mode }) => {
+/** react-router's production ESM entry, found next to the development one that `exports` resolves. */
+function reactRouterProduction() {
+  const fromRouterDom = createRequire(createRequire(import.meta.url).resolve("react-router-dom"));
+  const development = fromRouterDom.resolve("react-router");
+  const production = development.replace(/([\\/])development[\\/]index\.m?js$/, "$1production$1index.mjs");
+  if (production === development || !existsSync(production)) throw new Error(`react-router production build not found next to ${development}`);
+  return production;
+}
+
+export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
   let branch = process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME;
   if (!branch) {
@@ -67,9 +78,12 @@ export default defineConfig(({ mode }) => {
     preview: { proxy: apiProxy },
     test: { exclude: [...configDefaults.exclude, ".qa-source/**", "dist-qa-pages-validation/**", "e2e/**"] },
     resolve: {
-      alias: {
-        "@": fileURLToPath(new URL("./src", import.meta.url)),
-      },
+      alias: [
+        { find: "@", replacement: fileURLToPath(new URL("./src", import.meta.url)) },
+        // React Router 7 publishes dist/production (dev warnings compiled out) but its `exports`
+        // only point at dist/development. Production builds take the production files.
+        ...(command === "build" ? [{ find: /^react-router$/, replacement: reactRouterProduction() }] : []),
+      ],
     },
     build: {
       manifest: true,

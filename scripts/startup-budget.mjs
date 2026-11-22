@@ -1,6 +1,8 @@
 import { gzipSync } from "node:zlib";
 
 export const STARTUP_LIMITS = { bytes: 400_000, gzip: 130_000 };
+// Phase 9.5: vite.config.ts aliases react-router to its production files (dev warnings compiled out).
+const devRouter = /react-router\/dist\/development\//;
 const banks = /(?:^|\/)(?:practice-tests|foundation-practice-tests|extension-practice-tests|advanced-practice-tests)\.ts$/;
 
 /** Count the complete static entry graph, not lazy destinations or unrelated chunks. */
@@ -18,6 +20,8 @@ export function inspectStartup(manifest, readAsset, limits = STARTUP_LIMITS) {
     if (!Array.isArray(map.sources)) throw new Error(`Missing source list for ${chunk.file}`);
     const leaked = map.sources.filter((source) => banks.test(source.replaceAll("\\", "/")));
     if (leaked.length) throw new Error(`Question banks leaked into startup: ${leaked.join(", ")}`);
+    const dev = map.sources.filter((source) => devRouter.test(source.replaceAll("\\", "/")));
+    if (dev.length) throw new Error(`Development build of React Router in startup: ${dev.join(", ")}`);
     report.files.push(chunk.file);
     report.bytes += Buffer.byteLength(contents);
     report.gzip += gzipSync(contents, { level: 9 }).length;
