@@ -6,6 +6,7 @@ import { documentStartDate } from "@/domain/models/gks-cycle";
 import { MAX_BOARD_TASKS } from "@/domain/models/task-board";
 import { documents } from "@/infrastructure/data/gks-2026";
 import { gksProfileCopy } from "@/infrastructure/i18n/gks-profile-copy";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 type Props = { completed: readonly string[]; labels: Record<string, string> };
 
@@ -59,7 +60,7 @@ export function DocumentSchedule({ completed, labels }: Props) {
                 disabled={onBoard || full}
                 onClick={() => add(document.id, start)}
               >
-                {onBoard ? `✓ ${copy.added}` : full ? copy.boardFull : copy.addToBoard}
+                {onBoard ? <><AppIcon name="check" className="app-icon--glyph" /> {copy.added}</> : full ? copy.boardFull : copy.addToBoard}
               </button>
             </li>
           );

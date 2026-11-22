@@ -8,6 +8,7 @@ import { placementStore } from "@/infrastructure/data/placement-store";
 import { practiceTestTracks } from "@/infrastructure/data/practice-tests";
 import { placementCopy } from "@/infrastructure/i18n/placement-copy";
 import { PageEmblem } from "@/shared/ui/PageEmblem";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 type Copy = (typeof placementCopy)[keyof typeof placementCopy];
 type Results = Partial<Record<PlacementSkill, boolean[]>>;
@@ -68,7 +69,7 @@ function Runner({ language, copy, onDone }: { language: TestLanguage; copy: Copy
           </label>
         ))}
       </div>
-      <button type="button" className={primary} disabled={picked === null} onClick={advance}>{copy.next} →</button>
+      <button type="button" className={primary} disabled={picked === null} onClick={advance}>{copy.next} <AppIcon name="arrow-right" className="app-icon--glyph" /></button>
     </section>
   );
 }
@@ -122,7 +123,7 @@ export function PlacementPage() {
             </ul>
             <small>{copy.note}</small>
             <div className="flex flex-wrap gap-2.5">
-              <Link className={primary} to={`/tests/${language}`}>{copy.toPath} →</Link>
+              <Link className={primary} to={`/tests/${language}`}>{copy.toPath} <AppIcon name="arrow-right" className="app-icon--glyph" /></Link>
               <button type="button" className={secondary} onClick={() => setPhase("intro")}>{copy.again}</button>
             </div>
           </section>

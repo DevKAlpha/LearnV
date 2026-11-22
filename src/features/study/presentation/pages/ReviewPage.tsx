@@ -12,6 +12,7 @@ import { formatInterval, reviewCopy } from "@/infrastructure/i18n/review-copy";
 import { PageEmblem } from "@/shared/ui/PageEmblem";
 import { celebrate } from "@/shared/effects/celebrate";
 import { LearningAudioPlayer } from "../components/LearningAudioPlayer";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 type Copy = (typeof reviewCopy)[keyof typeof reviewCopy];
 type Filter = "all" | ReviewLanguage;
@@ -164,7 +165,7 @@ function CardView({ card, cardState, copy, locale, onDone, onRemove }: { card: R
 
       {finished && (
         <div className="grid gap-3" aria-live="polite">
-          {outcome && <p className={`m-0 text-lg font-extrabold ${outcome.correct ? "text-fg" : "text-[#b3263e] in-data-[theme=dark]:text-[#ff9cad]"}`}>{outcome.correct ? `✓ ${copy.correct}` : `↺ ${copy.incorrect}`}</p>}
+          {outcome && <p className={`m-0 text-lg font-extrabold ${outcome.correct ? "text-fg" : "text-[#b3263e] in-data-[theme=dark]:text-[#ff9cad]"}`}>{outcome.correct ? <><AppIcon name="check" className="app-icon--glyph" /> {copy.correct}</> : <><AppIcon name="refresh" className="app-icon--glyph" /> {copy.incorrect}</>}</p>}
           {outcome?.transcriptUsed && <p className="m-0 text-sm">{copy.transcriptUsed}</p>}
           <Explanation card={card} copy={copy} note={note} meaning={card.exercise === "recall" || card.exercise === "dictation" ? meaning : ""} />
           {card.audio && card.exercise !== "dictation" && card.exercise !== "choice" && <LearningAudioPlayer text={card.audio} language={lang} stageId="review" questionId={card.id} />}
@@ -289,9 +290,9 @@ export function ReviewPage() {
 
       {!session && (
         <nav className="mt-4 flex flex-wrap gap-2.5" aria-label={copy.tools}>
-          <Link className={`${secondary} no-underline`} to="/study/hangul">{copy.hangul} →</Link>
-          <Link className={`${secondary} no-underline`} to="/study/writing-lab">{copy.writingLab} →</Link>
-          <Link className={`${secondary} no-underline`} to="/study/level-test">{copy.levelTest} →</Link>
+          <Link className={`${secondary} no-underline`} to="/study/hangul">{copy.hangul} <AppIcon name="arrow-right" className="app-icon--glyph" /></Link>
+          <Link className={`${secondary} no-underline`} to="/study/writing-lab">{copy.writingLab} <AppIcon name="arrow-right" className="app-icon--glyph" /></Link>
+          <Link className={`${secondary} no-underline`} to="/study/level-test">{copy.levelTest} <AppIcon name="arrow-right" className="app-icon--glyph" /></Link>
         </nav>
       )}
     </div>

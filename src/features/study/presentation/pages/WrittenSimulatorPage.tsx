@@ -13,6 +13,7 @@ import {
 } from "@/infrastructure/data/written-simulator";
 import { SourceLink } from "@/shared/ui/SourceLink";
 import { trackLearning } from "@/application/controllers/learningJourneyEvents";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 function formatTime(seconds: number) {
   const minutes = Math.floor(seconds / 60).toString().padStart(2, "0");
@@ -45,7 +46,7 @@ export function WrittenSimulatorPage() {
   return (
     <div className="page written-simulator-page" data-help-written={state.step} data-help-timed-running={!!state.startedAt && !state.completedAt && simulator.secondsLeft > 0}>
       <header className="written-simulator-hero">
-        <Link className="test-back-link" to="/study"><span aria-hidden="true">←</span>{copy.written.back}</Link>
+        <Link className="test-back-link" to="/study"><span aria-hidden="true"><AppIcon name="arrow-left" className="app-icon--glyph" /></span>{copy.written.back}</Link>
         <span className="sticker sticker--pink">{copy.written.sticker}</span>
         <h1>{copy.written.title}</h1>
         <p>{copy.written.intro}</p>
@@ -69,7 +70,7 @@ export function WrittenSimulatorPage() {
           <ol aria-label={copy.written.title}>
             {copy.written.steps.map((step, index) => (
               <li className={index === stepIndex ? "is-current" : index < stepIndex ? "is-complete" : ""} key={step}>
-                <span>{index < stepIndex ? "✓" : index + 1}</span><small>{step}</small>
+                <span>{index < stepIndex ? <AppIcon name="check" className="app-icon--glyph" /> : index + 1}</span><small>{step}</small>
               </li>
             ))}
           </ol>
@@ -90,7 +91,7 @@ export function WrittenSimulatorPage() {
               <span>한</span><strong>{copy.written.korean}</strong>
             </button>
           </div>
-          <button className="test-primary-action" type="button" onClick={simulator.begin}>{copy.written.start}<span aria-hidden="true">→</span></button>
+          <button className="test-primary-action" type="button" onClick={simulator.begin}>{copy.written.start}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></button>
         </section>
       )}
 
@@ -121,7 +122,7 @@ export function WrittenSimulatorPage() {
           {!answeredAll && <p className="written-stage__hint">{copy.written.answerAll}</p>}
           <div className="written-stage__actions">
             <button className="test-secondary-action" type="button" onClick={simulator.reset}>{copy.written.previous}</button>
-            <button className="test-primary-action" type="button" disabled={!answeredAll} onClick={() => simulator.goTo("personal")}>{copy.written.next}<span aria-hidden="true">→</span></button>
+            <button className="test-primary-action" type="button" disabled={!answeredAll} onClick={() => simulator.goTo("personal")}>{copy.written.next}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></button>
           </div>
         </section>
       )}
@@ -167,7 +168,7 @@ export function WrittenSimulatorPage() {
             {writtenSimulatorRubricIds.map((id, index) => (
               <label className={state.rubric.includes(id) ? "is-checked" : ""} key={id}>
                 <input type="checkbox" checked={state.rubric.includes(id)} onChange={() => simulator.toggleRubric(id)} />
-                <span aria-hidden="true">{state.rubric.includes(id) ? "✓" : String(index + 1).padStart(2, "0")}</span>
+                <span aria-hidden="true">{state.rubric.includes(id) ? <AppIcon name="check" className="app-icon--glyph" /> : String(index + 1).padStart(2, "0")}</span>
                 <strong>{copy.written.rubric[index]}</strong>
               </label>
             ))}
@@ -177,7 +178,7 @@ export function WrittenSimulatorPage() {
             <button className="test-primary-action" type="button" onClick={() => {
               trackLearning({ kind: "practice", itemId: "written-simulator", language: state.language, skill: "application", score: simulator.score.total, passed: simulator.score.total >= 65 });
               simulator.finish();
-            }}>{copy.written.finish}<span aria-hidden="true">→</span></button>
+            }}>{copy.written.finish}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></button>
           </div>
         </section>
       )}
@@ -196,12 +197,12 @@ export function WrittenSimulatorPage() {
           <p className="written-result__notice">{copy.written.resultNotice}</p>
           <div className="written-result__checks">
             <h3>{copy.ui.autoChecksTitle}</h3>
-            <ul>{draftChecks.map((check) => <li className={check.ok ? "is-complete" : "is-missing"} key={check.label}><span>{check.ok ? "✓" : "!"}</span>{check.label}</li>)}</ul>
+            <ul>{draftChecks.map((check) => <li className={check.ok ? "is-complete" : "is-missing"} key={check.label}><span>{check.ok ? <AppIcon name="check" className="app-icon--glyph" /> : "!"}</span>{check.label}</li>)}</ul>
             <small>{copy.ui.autoChecksDisclaimer}</small>
           </div>
           <div className="written-stage__actions">
             <Link className="test-secondary-action" to="/study">{copy.written.backStudy}</Link>
-            <button className="test-primary-action" type="button" onClick={simulator.reset}>{copy.written.retry}<span aria-hidden="true">↻</span></button>
+            <button className="test-primary-action" type="button" onClick={simulator.reset}>{copy.written.retry}<span aria-hidden="true"><AppIcon name="refresh" className="app-icon--glyph" /></span></button>
           </div>
         </section>
       )}
@@ -242,7 +243,7 @@ function WritingStage({ copy, step, title, prompt, help, value, limit, language,
       {analysis && <WritingFeedbackPanel analysis={analysis} />}
       <div className="written-stage__actions">
         <button className="test-secondary-action" type="button" onClick={onBack}>{copy.previous}</button>
-        <button className="test-primary-action" type="button" disabled={!ready} onClick={onNext}>{copy.next}<span aria-hidden="true">→</span></button>
+        <button className="test-primary-action" type="button" disabled={!ready} onClick={onNext}>{copy.next}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></button>
       </div>
     </section>
   );

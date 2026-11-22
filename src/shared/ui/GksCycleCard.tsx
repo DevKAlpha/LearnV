@@ -4,6 +4,7 @@ import { useI18n } from "@/application/i18n/I18nContext";
 import { useGksCycle } from "@/application/controllers/useApplicantProfile";
 import { ACTION_ROUTES } from "./gks-action-routes";
 import { gksProfileCopy } from "@/infrastructure/i18n/gks-profile-copy";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 const link = "inline-flex min-h-11 w-fit items-center rounded-full border-2 border-ink bg-accent px-5 py-2 font-extrabold text-ink no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current";
 
@@ -24,8 +25,8 @@ export function GksCycleCard() {
       <p className="m-0 text-[0.95rem] leading-relaxed">{action.text}</p>
       {cycle.phase === "preparation" && <p className="m-0 text-sm">{copy.daysToCall(cycle.daysToCall)} <small>({copy.estimated})</small></p>}
       {external
-        ? <a className={link} href={target} target="_blank" rel="noreferrer">{action.cta} ↗</a>
-        : <Link className={link} to={target}>{action.cta} →</Link>}
+        ? <a className={link} href={target} target="_blank" rel="noreferrer">{action.cta} <AppIcon name="external" className="app-icon--glyph" /></a>
+        : <Link className={link} to={target}>{action.cta} <AppIcon name="arrow-right" className="app-icon--glyph" /></Link>}
     </section>
   );
 }

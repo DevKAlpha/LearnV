@@ -128,13 +128,13 @@ export function ResourceLibrary({ language }: ResourceLibraryProps) {
               <div className="resource-task">
                 <strong>{copy.ui.resourceTask}</strong>
                 <p>{taskFor(resource.type)}</p>
-                <span>◷ {resource.estimatedMinutes ?? (resource.type === "document" ? 20 : resource.type === "video" ? 15 : 30)} min · {resource.access === "account" || accountResources.has(resource.id) ? (locale === "ko" ? "계정 필요" : locale === "en" ? "Account may be required" : "Puede requerir cuenta") : (locale === "ko" ? "공개 링크" : locale === "en" ? "Open link" : "Enlace abierto")}</span>
+                <span><AppIcon name="clock" className="app-icon--glyph" /> {resource.estimatedMinutes ?? (resource.type === "document" ? 20 : resource.type === "video" ? 15 : 30)} min · {resource.access === "account" || accountResources.has(resource.id) ? (locale === "ko" ? "계정 필요" : locale === "en" ? "Account may be required" : "Puede requerir cuenta") : (locale === "ko" ? "공개 링크" : locale === "en" ? "Open link" : "Enlace abierto")}</span>
               </div>
               <div className="resource-meta">
                 <strong>{resource.organization}</strong>
                 <small>{copy.ui.resourceReviewed} · {resource.verifiedAt}</small>
               </div>
-              <div className="resource-actions"><a href={resource.url} target="_blank" rel="noreferrer" onClick={() => trackLearning({ kind: "resource", itemId: resource.id, language })}>{copy.study.openResource}<span aria-hidden="true">↗</span></a><button type="button" aria-pressed={completed.includes(resource.id)} onClick={() => toggleComplete(resource.id)}>{completed.includes(resource.id) ? "✓ " : ""}{locale === "ko" ? "완료" : locale === "en" ? "Complete" : "Completar"}</button></div>
+              <div className="resource-actions"><a href={resource.url} target="_blank" rel="noreferrer" onClick={() => trackLearning({ kind: "resource", itemId: resource.id, language })}>{copy.study.openResource}<span aria-hidden="true"><AppIcon name="external" className="app-icon--glyph" /></span></a><button type="button" aria-pressed={completed.includes(resource.id)} onClick={() => toggleComplete(resource.id)}>{completed.includes(resource.id) ? <><AppIcon name="check" className="app-icon--glyph" />{" "}</> : null}{locale === "ko" ? "완료" : locale === "en" ? "Complete" : "Completar"}</button></div>
               {saveFailed === resource.id && <p className="section-intro" role="status">{copy.ui.resourceSaveFailed}</p>}
             </article>
           ))}

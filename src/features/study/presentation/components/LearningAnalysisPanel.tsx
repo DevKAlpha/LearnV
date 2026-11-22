@@ -3,12 +3,13 @@ import type { LearningJourneyController } from "@/application/controllers/useLea
 import { useI18n } from "@/application/i18n/I18nContext";
 import type { SkillAnalysis } from "@/domain/models/learning-analysis";
 import { resolveAppRoute } from "@/application/qa/qa-learning-scope";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 function trendSymbol(trend: SkillAnalysis["trend"]) {
-  if (trend === "improving") return "↗";
-  if (trend === "declining") return "↘";
-  if (trend === "steady") return "→";
-  return "✦";
+  if (trend === "improving") return <AppIcon name="external" className="app-icon--glyph" />;
+  if (trend === "declining") return <AppIcon name="trend-down" className="app-icon--glyph" />;
+  if (trend === "steady") return <AppIcon name="arrow-right" className="app-icon--glyph" />;
+  return <span aria-hidden="true">✦</span>;
 }
 
 export function LearningAnalysisPanel({ learning }: { learning: LearningJourneyController }) {
@@ -32,9 +33,9 @@ export function LearningAnalysisPanel({ learning }: { learning: LearningJourneyC
 
       {analysis.totalAttempts === 0 ? (
         <div className="learning-analysis__empty">
-          <span aria-hidden="true">↗</span>
+          <span aria-hidden="true"><AppIcon name="external" className="app-icon--glyph" /></span>
           <div><h3>{copy.analysis.noDataTitle}</h3><p>{copy.analysis.noDataText}</p></div>
-          <Link to="/tests/en">{copy.analysis.startDiagnosis}<b aria-hidden="true">→</b></Link>
+          <Link to="/tests/en">{copy.analysis.startDiagnosis}<b aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></b></Link>
         </div>
       ) : (
         <>
@@ -56,14 +57,14 @@ export function LearningAnalysisPanel({ learning }: { learning: LearningJourneyC
               <article className="analysis-highlight analysis-highlight--priority">
                 <span>{copy.analysis.priority}</span><h3>{labelFor(analysis.priority)}</h3>
                 <p>{copy.analysis.actions[analysis.priority.skill]}</p>
-                <Link to={resolveAppRoute(analysis.priority.route)}>{copy.analysis.openPractice}<b aria-hidden="true">→</b></Link>
+                <Link to={resolveAppRoute(analysis.priority.route)}>{copy.analysis.openPractice}<b aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></b></Link>
               </article>
             )}
             {analysis.strongest && showStrength && (
               <article className="analysis-highlight analysis-highlight--strength">
                 <span>{copy.analysis.strength}</span><h3>{labelFor(analysis.strongest)}</h3>
                 <p>{copy.analysis.masteryLabels[analysis.strongest.mastery]} · {analysis.strongest.averageScore}/100</p>
-                <Link to={resolveAppRoute(analysis.strongest.route)}>{copy.analysis.openPractice}<b aria-hidden="true">→</b></Link>
+                <Link to={resolveAppRoute(analysis.strongest.route)}>{copy.analysis.openPractice}<b aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></b></Link>
               </article>
             )}
           </div>
@@ -80,13 +81,13 @@ export function LearningAnalysisPanel({ learning }: { learning: LearningJourneyC
                   <span><strong>{result.bestScore}</strong>{copy.analysis.best}</span>
                   <span><strong>{result.passRate}%</strong>{copy.analysis.passRate}</span>
                 </div>
-                <footer><span>{result.attempts} · {copy.analysis.attempts}</span><Link to={resolveAppRoute(result.route)}>{copy.analysis.openPractice} →</Link></footer>
+                <footer><span>{result.attempts} · {copy.analysis.attempts}</span><Link to={resolveAppRoute(result.route)}>{copy.analysis.openPractice} <AppIcon name="arrow-right" className="app-icon--glyph" /></Link></footer>
               </article>
             ))}
           </div>
         </>
       )}
-      <p className="learning-analysis__privacy">⌁ {copy.analysis.privacy}</p>
+      <p className="learning-analysis__privacy"><span aria-hidden="true">⌁</span> {copy.analysis.privacy}</p>
     </section>
   );
 }

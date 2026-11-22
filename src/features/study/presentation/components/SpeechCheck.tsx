@@ -5,6 +5,7 @@ import { analyzeSpeech, modelKeywords, type SpeechAnalysis, type SpeechLanguage 
 import { isSpeechRecognitionAvailable, startSpeechCapture, type SpeechCapture } from "@/infrastructure/audio/speech-recognition";
 import { recordLearningError } from "@/infrastructure/data/learning-error-log";
 import { speechCheckCopy } from "@/infrastructure/i18n/speech-check-copy";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 type Props = { language: SpeechLanguage; model: string; stageId: string };
 type Status = "idle" | "listening" | "done" | "error";
@@ -47,7 +48,7 @@ export function SpeechCheck({ language, model, stageId }: Props) {
         <>
           <p className="m-0 text-sm">{copy.privacy}</p>
           {status === "listening"
-            ? <button type="button" className={`${button} border-ink bg-accent text-ink`} onClick={() => capture.current?.stop()}>■ {copy.stop}</button>
+            ? <button type="button" className={`${button} border-ink bg-accent text-ink`} onClick={() => capture.current?.stop()}><AppIcon name="stop" className="app-icon--glyph" /> {copy.stop}</button>
             : <button type="button" className={`${button} border-edge bg-cream text-fg`} onClick={start}>{status === "idle" ? copy.start : copy.again}</button>}
           <p className="m-0 text-sm font-bold" role="status" aria-live="polite">
             {status === "listening" ? copy.listening : status === "error" ? copy.error : status === "done" && !result?.transcript ? copy.empty : ""}

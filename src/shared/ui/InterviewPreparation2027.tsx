@@ -13,9 +13,9 @@ export function InterviewPreparation2027({ locale, compact = false }: { locale: 
       <span aria-hidden="true">0{index + 1}</span><h3>{copy.cards[stage].title}</h3><p>{copy.cards[stage].text}</p>
     </article>)}</div>
     <nav aria-label={copy.source}>
-      <a href={interview2027.noticeUrl} target="_blank" rel="noopener noreferrer"><AppIcon name="document" />{copy.source}<span aria-hidden="true">↗</span></a>
-      <a href={interview2027.guideUrl} target="_blank" rel="noopener noreferrer">{copy.guide}<span aria-hidden="true">↗</span></a>
-      <a href={interview2027.embassyUrl} target="_blank" rel="noopener noreferrer">{copy.embassy}<span aria-hidden="true">↗</span></a>
+      <a href={interview2027.noticeUrl} target="_blank" rel="noopener noreferrer"><AppIcon name="document" />{copy.source}<span aria-hidden="true"><AppIcon name="external" className="app-icon--glyph" /></span></a>
+      <a href={interview2027.guideUrl} target="_blank" rel="noopener noreferrer">{copy.guide}<span aria-hidden="true"><AppIcon name="external" className="app-icon--glyph" /></span></a>
+      <a href={interview2027.embassyUrl} target="_blank" rel="noopener noreferrer">{copy.embassy}<span aria-hidden="true"><AppIcon name="external" className="app-icon--glyph" /></span></a>
     </nav>
     <p className="interview-preparation__reviewed">{copy.reviewed}: <time dateTime={interview2027.reviewedAt}>{interview2027.reviewedAt}</time></p>
     <p className="interview-preparation__notice">{copy.practice}</p>

@@ -3,6 +3,7 @@ import type { LearningJourneyController } from "@/application/controllers/useLea
 import { useI18n } from "@/application/i18n/I18nContext";
 import { isLearningQa, resolveAppRoute } from "@/application/qa/qa-learning-scope";
 import { JourneyCoverArt, JourneyStatArt } from "./JourneyArtwork";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 type Props = {
   learning: LearningJourneyController;
@@ -26,7 +27,7 @@ export function LearningJourneyPanel({ learning, compact = false, illustrated = 
           {!compact && <p>{copy.journey.intro}</p>}
         </div>
         {illustrated && <JourneyCoverArt />}
-        {!illustrated && <span className="learning-journey__flame" aria-hidden="true">{journey.currentStreak > 0 ? "🔥" : "✦"}</span>}
+        {!illustrated && <span className="learning-journey__flame" aria-hidden="true">{journey.currentStreak > 0 ? <AppIcon name="flame" className="app-icon--glyph" /> : "✦"}</span>}
       </div>
 
       <div className="learning-journey__stats">
@@ -39,9 +40,9 @@ export function LearningJourneyPanel({ learning, compact = false, illustrated = 
 
       <div className="learning-recommendation">
         <div><span>{copy.journey.recommendation}</span><p>{recommendationText}</p></div>
-        <Link to={resolveAppRoute(recommendation.route)}>{copy.journey.openRecommendation}<span aria-hidden="true">→</span></Link>
+        <Link to={resolveAppRoute(recommendation.route)}>{copy.journey.openRecommendation}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>
       </div>
-      {!compact && <p className="learning-journey__privacy">⌁ {copy.journey.privacy}</p>}
+      {!compact && <p className="learning-journey__privacy"><span aria-hidden="true">⌁</span> {copy.journey.privacy}</p>}
     </section>
   );
 }

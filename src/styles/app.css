@@ -142,6 +142,17 @@ body {
   vector-effect: non-scaling-stroke;
 }
 
+/* An icon in a line of text (arrows, checks): coloured by the text and drawn at the weight of
+   bold Manrope, so it replaces a typographic glyph without looking lighter or smaller.
+   Centred on the cap height: 1.15em box, 0.22em below the baseline. */
+.app-icon--glyph {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.22em;
+  stroke-width: 2.4;
+}
+
 .brand-tulip {
   display: block;
   width: 100%;
@@ -1045,7 +1056,7 @@ html.app-visual-loading {
   transform: rotate(4deg);
 }
 
-.page-header-emblem .app-icon { width: 28px; height: 28px; stroke-width: 1.7; }
+.page-header-emblem .app-icon { width: 28px; height: 28px; }
 .page-header-emblem--green > span { background: linear-gradient(145deg, rgba(255,255,255,0.94), #a9c785); }
 .page-header-emblem--green > i { background: #4f6d3d; }
 .page-header--decorated h1 { padding-right: 62px; }
@@ -1888,7 +1899,7 @@ html.app-visual-loading {
 }
 
 .theme-toggle span { display: grid; place-items: center; font-size: 1.2rem; line-height: 1; }
-.theme-toggle .app-icon { width: 23px; height: 23px; stroke-width: 1.8; }
+.theme-toggle .app-icon { width: 23px; height: 23px; }
 .theme-toggle small { font-size: var(--text-xs); font-weight: 900; }
 .theme-toggle--compact { width: 44px; padding: 6px; }
 /* Immersion: outlined = instructions in my language; filled = whole interface in the practice language. */
@@ -2347,7 +2358,7 @@ html.app-visual-loading {
 .language-study-jump-nav :is(a, button) { display: grid; min-width: 0; min-height: 48px; place-items: center; gap: 2px; padding: 6px 4px; border: 0; border-radius: 13px; background: transparent; color: var(--ink); font: inherit; font-size: var(--text-xs); font-weight: 900; line-height: 1.1; text-align: center; text-decoration: none; cursor: pointer; }
 .language-study-jump-nav :is(a, button).is-active { background: var(--ink); color: white; box-shadow: inset 0 1px 0 rgba(255,255,255,0.24); }
 .language-study-jump-nav :is(a, button) span { font-size: 0.8rem; }
-.language-study-jump-nav .app-icon { width: 18px; height: 18px; stroke-width: 1.8; }
+.language-study-jump-nav .app-icon { width: 18px; height: 18px; }
 .language-swap-icon { position: relative; display: inline-grid; width: 22px; height: 18px; place-items: center; font-size: var(--text-xs) !important; line-height: 1; }
 .language-swap-icon small { position: absolute; right: -4px; bottom: -2px; padding: 1px 2px; border-radius: 3px; background: var(--brand-mid); color: #241a24; font-size: var(--text-xs); line-height: 1; }
 #language-tests, #language-materials { scroll-margin-top: 142px; }
@@ -2478,7 +2489,7 @@ html.app-visual-loading {
   font-size: 1.28rem;
 }
 
-.resource-icon .app-icon { width: 25px; height: 25px; stroke-width: 1.75; }
+.resource-icon .app-icon { width: 25px; height: 25px; }
 .resource-icon small {
   position: absolute;
   right: -7px;
@@ -3503,7 +3514,7 @@ html[data-theme="dark"] .document-stage > summary > i { border-color: rgba(255,2
 .test-skill-section { min-width: 0; }
 .test-skill-header { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 13px; padding: 16px; border: 1.5px solid var(--ink); border-radius: 22px; background: rgba(255,255,255,0.5); box-shadow: var(--glass-highlight), 4px 5px 0 var(--ink); }
 .test-skill-header > span { display: grid; width: 58px; height: 58px; place-items: center; border: 2px solid var(--ink); border-radius: 18px; background: var(--test-soft); font-size: 1.45rem; font-weight: 950; }
-.test-skill-header .app-icon { width: 29px; height: 29px; stroke-width: 1.8; }
+.test-skill-header .app-icon { width: 29px; height: 29px; }
 .test-skill-header small { color: var(--test-accent); font-size: var(--text-xs); font-weight: 950; text-transform: uppercase; }
 .test-skill-header h2 { margin: 3px 0 4px; font-size: 1.15rem; }
 .test-skill-header p { margin: 0; color: var(--muted); font-size: var(--text-xs); font-weight: 700; line-height: 1.4; }
@@ -3776,7 +3787,7 @@ html[data-theme="dark"] .document-stage > summary > i { border-color: rgba(255,2
   color: white;
 }
 
-.test-node-core .app-icon { width: 30px; height: 30px; stroke-width: 1.8; }
+.test-node-core .app-icon { width: 30px; height: 30px; }
 .test-node-core b {
   position: absolute;
   right: -5px;
@@ -3898,7 +3909,7 @@ html[data-theme="dark"] .document-stage > summary > i { border-color: rgba(255,2
 }
 .production-mode-icon--speaking { background: var(--pink); }
 .production-mode-icon--writing { background: var(--blue); }
-.production-mode-icon .app-icon { width: 32px; height: 32px; stroke-width: 1.8; }
+.production-mode-icon .app-icon { width: 32px; height: 32px; }
 
 .production-instructions {
   margin: -8px 0 20px;
@@ -4581,7 +4592,7 @@ html[data-theme="dark"] .document-stage > summary > i { border-color: rgba(255,2
   transition: transform 180ms ease;
 }
 
-.nav-symbol .app-icon { width: 22px; height: 22px; stroke-width: 1.8; }
+.nav-symbol .app-icon { width: 22px; height: 22px; }
 
 .nav-item--active .nav-symbol {
   transform: scale(1.08);
@@ -4807,13 +4818,9 @@ html[data-theme="dark"] .document-stage > summary > i { border-color: rgba(255,2
 
   .app-chrome { border-radius: 31px 31px 0 0; }
 
-  .app-icon {
-    shape-rendering: geometricPrecision;
-  }
-
   .desktop-brand strong { font-size: 1.05rem; }
   .desktop-brand span { font-size: var(--text-xs); font-weight: 800; line-height: 1.3; }
-  .nav-symbol .app-icon { width: 21px; height: 21px; stroke-width: 2; }
+  .nav-symbol .app-icon { width: 21px; height: 21px; }
   .nav-item { color: #584653; }
   .nav-label { font-size: var(--text-xs); font-weight: 900; line-height: 1.2; }
   .language-option { font-size: var(--text-xs); font-weight: 900; }
@@ -5324,7 +5331,7 @@ body :is(
   background: linear-gradient(145deg, rgba(255,255,255,0.94), var(--brand-light));
 }
 
-.result-hero__icon .app-icon { width: 35px; height: 35px; stroke-width: 1.7; }
+.result-hero__icon .app-icon { width: 35px; height: 35px; }
 
 @media (max-width: 559px) {
   .page { padding-right: clamp(14px, 4.6vw, 18px); padding-left: clamp(14px, 4.6vw, 18px); }

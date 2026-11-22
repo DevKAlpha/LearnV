@@ -8,6 +8,7 @@ import { compose, FINALS, INITIALS, KEYBOARD_ROWS, readingQuiz, romanize, VOWELS
 import { seededRandom } from "@/domain/models/random";
 import { hangulCopy } from "@/infrastructure/i18n/hangul-copy";
 import { PageEmblem } from "@/shared/ui/PageEmblem";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 type Copy = (typeof hangulCopy)[keyof typeof hangulCopy];
 
@@ -206,7 +207,7 @@ export function HangulPage() {
           <p className="m-0">{copy.liaisonText}</p>
           <div className="flex flex-wrap gap-2" lang="ko">
             {LIAISON.map(([word, sounds]) => (
-              <button key={word} type="button" className="min-h-11 cursor-pointer rounded-full border-2 border-edge bg-cream px-3 text-lg text-fg" onClick={() => speak(word)}>{word} → [{sounds}]</button>
+              <button key={word} type="button" className="min-h-11 cursor-pointer rounded-full border-2 border-edge bg-cream px-3 text-lg text-fg" onClick={() => speak(word)}>{word} <AppIcon name="arrow-right" className="app-icon--glyph" /> [{sounds}]</button>
             ))}
           </div>
         </section>
@@ -236,8 +237,8 @@ export function HangulPage() {
         </section>
 
         <nav className="flex flex-wrap gap-2.5" aria-label={copy.nextStep}>
-          <Link className={`${button} border-ink bg-accent text-ink no-underline`} to="/study/korean">{copy.toPath} →</Link>
-          <Link className={`${button} border-edge bg-paper text-fg no-underline`} to="/study/review">{copy.toReview} →</Link>
+          <Link className={`${button} border-ink bg-accent text-ink no-underline`} to="/study/korean">{copy.toPath} <AppIcon name="arrow-right" className="app-icon--glyph" /></Link>
+          <Link className={`${button} border-edge bg-paper text-fg no-underline`} to="/study/review">{copy.toReview} <AppIcon name="arrow-right" className="app-icon--glyph" /></Link>
         </nav>
       </div>
     </div>

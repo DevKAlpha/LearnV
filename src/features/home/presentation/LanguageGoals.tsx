@@ -4,6 +4,7 @@ import { LanguageCulture } from "@/shared/ui/LanguageCulture";
 import { useLanguageTestProgress } from "@/application/controllers/useLanguageTestProgress";
 import { getLanguagePathSummary as getLanguagePath } from "@/infrastructure/data/language-path-summary";
 import { advancedPathCopy } from "@/infrastructure/i18n/advanced-path-copy";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 export function LanguageGoals() {
   const { copy, locale } = useI18n();
@@ -28,7 +29,7 @@ export function LanguageGoals() {
               {copy.study.bands.topik.map((band) => (
                 <div className="band-row" key={band.label}><strong>{band.label}</strong><span>{band.note}</span><b>{band.score}</b></div>
               ))}
-              <Link className="language-card__action" to="/study/korean">{copy.study.openSpace}<span aria-hidden="true">→</span></Link>
+              <Link className="language-card__action" to="/study/korean">{copy.study.openSpace}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>
             </article>
             <article className="language-card language-card--english">
               <LanguageCulture language="en" />
@@ -37,7 +38,7 @@ export function LanguageGoals() {
               {copy.study.bands.english.map((band) => (
                 <div className="band-row" key={band.label}><strong>{band.label}</strong><span>{band.note}</span><b>{band.score}</b></div>
               ))}
-              <Link className="language-card__action" to="/study/english">{copy.study.openSpace}<span aria-hidden="true">→</span></Link>
+              <Link className="language-card__action" to="/study/english">{copy.study.openSpace}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>
             </article>
           </div>
           <p className="data-note">{copy.study.scoreNote}</p>

@@ -88,7 +88,7 @@ export function AdaptiveRecommendationCenter({ learning }: { learning: LearningJ
               <p>{localize(resource.activity, locale)}</p>
             </div>
             <div className="adaptive-material__meta">
-              <span>◷ {resource.estimatedMinutes} min</span>
+              <span><AppIcon name="clock" className="app-icon--glyph" /> {resource.estimatedMinutes} min</span>
               <span>{copy.adaptiveResources.verified} · {resource.verifiedAt}</span>
             </div>
             <a
@@ -103,12 +103,12 @@ export function AdaptiveRecommendationCenter({ learning }: { learning: LearningJ
               })}
             >
               <span><small>{copy.adaptiveResources.external}</small>{resource.organization}</span>
-              <b>{copy.adaptiveResources.open} ↗</b>
+              <b>{copy.adaptiveResources.open} <AppIcon name="external" className="app-icon--glyph" /></b>
             </a>
           </article>
         ))}
       </div>
-      <p className="adaptive-resources__privacy">⌁ {copy.adaptiveResources.privacy}</p>
+      <p className="adaptive-resources__privacy"><span aria-hidden="true">⌁</span> {copy.adaptiveResources.privacy}</p>
     </section>
   );
 }

@@ -22,6 +22,7 @@ import { useMeasuredLevels } from "@/application/controllers/useMeasuredLevels";
 import { gksProfileCopy } from "@/infrastructure/i18n/gks-profile-copy";
 import { syncApiBase } from "@/infrastructure/sync/sync-config";
 import "@/styles/profile-learning-summary.css";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 // Only builds with an account API ship the panel (it brings the API client and zod).
 const AccountSyncPanel = lazy(() => import("./AccountSyncPanel").then((module) => ({ default: module.AccountSyncPanel })));
@@ -89,7 +90,7 @@ export function ProfilePage({ score, learning }: { score: number; learning: Lear
 
       <section className="profile-cycle">
         <span className="eyebrow">{copy.profile.targetCycle}</span><h2>{profileCopy.cycle.cycle(cycle.entryYear)} · {profileCopy.cycle.phases[cycle.phase].title}</h2><p>{copy.home.cycleNote}</p>
-        <Link to="/gks">{copy.profile.radar} →</Link>
+        <Link to="/gks">{copy.profile.radar} <AppIcon name="arrow-right" className="app-icon--glyph" /></Link>
       </section>
 
       {syncApiBase && <Suspense fallback={null}><AccountSyncPanel locale={locale} /></Suspense>}
@@ -101,7 +102,7 @@ export function ProfilePage({ score, learning }: { score: number; learning: Lear
         <button type="button" className="profile-credit__button" onClick={tapCredit}>
           <span aria-hidden="true">© 2026 · </span>{copy.profile.developedBy}{" "}
           {easterEggVisible
-            ? <strong aria-live="polite">ninininini 😘 💜</strong>
+            ? <strong aria-live="polite">ninininini <span aria-hidden="true">😘 💜</span></strong>
             : "DevKAlpha"}
         </button>
       </footer>

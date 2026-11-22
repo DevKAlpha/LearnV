@@ -10,6 +10,7 @@ import { stickerStore } from "@/infrastructure/data/sticker-store";
 import { festivalLessons } from "@/infrastructure/i18n/cultural-calendar-copy";
 import { immersionCopy } from "@/infrastructure/i18n/immersion-copy";
 import { earnStoredSticker } from "@/shared/effects/celebrate";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 const listenButton = "inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-edge bg-paper px-3 font-extrabold text-fg focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current";
 
@@ -57,7 +58,7 @@ export function CulturalCalendarCard() {
           {lesson.phrases.map((phrase) => (
             <li key={phrase.ko} className="flex items-center justify-between gap-3 rounded-xl bg-cream p-2">
               <span className="grid gap-0.5"><strong lang="ko" className="text-lg">{phrase.ko}</strong><span className="text-sm">{phrase.meaning[locale]}</span></span>
-              {speech.available && <button type="button" className={listenButton} aria-label={copy.listen(phrase.ko)} title={copy.listen(phrase.ko)} onClick={() => speech.speak(phrase.ko)}><span aria-hidden="true">🔊</span></button>}
+              {speech.available && <button type="button" className={listenButton} aria-label={copy.listen(phrase.ko)} title={copy.listen(phrase.ko)} onClick={() => speech.speak(phrase.ko)}><span className="text-xl" aria-hidden="true"><AppIcon name="listening" /></span></button>}
             </li>
           ))}
         </ul>

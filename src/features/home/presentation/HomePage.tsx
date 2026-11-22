@@ -11,6 +11,7 @@ import type { PlanStatus } from "@/features/home/presentation/DailyPlanCard";
 import { isLearningQa } from "@/application/qa/qa-learning-scope";
 import { SceneArt } from "@/shared/ui/SceneArt";
 import { storybookCopy } from "@/infrastructure/i18n/storybook-copy";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 // Lazy: the plan carries the review deck, which must stay out of the startup bundle.
 const DailyPlanCard = lazy(() => import("@/features/home/presentation/DailyPlanCard").then((module) => ({ default: module.DailyPlanCard })));
@@ -44,7 +45,7 @@ export function HomePage({ score, progress, toggleTask, learning }: Props) {
       <header className="mobile-header">
         <div>
           <span className="eyebrow">{today}</span>
-          <h1 className="home-route-title" aria-label="우리의 Route to Corea 👉 ❤️ 👈">
+          <h1 className="home-route-title">
             <span lang="ko">우리의</span>
             <span lang="en">Route to</span>
             <span lang="es">Corea</span>
@@ -58,7 +59,7 @@ export function HomePage({ score, progress, toggleTask, learning }: Props) {
           <span className="sticker sticker--yellow">{copy.home.sticker}</span>
           <h2 id="readiness-title">{titleLineOne}<br />{titleLineTwo}</h2>
           <p>{copy.home.intro}</p>
-          <Link to={plan.route ?? "/study"} className="primary-button">{planDone ? copy.home.continueLearning : copy.home.start} <span>→</span></Link>
+          <Link to={plan.route ?? "/study"} className="primary-button">{planDone ? copy.home.continueLearning : copy.home.start} <span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>
         </div>
         <div className="story-cover">
           <div className="story-panels" aria-hidden="true">
@@ -95,7 +96,7 @@ export function HomePage({ score, progress, toggleTask, learning }: Props) {
         <div className="story-shelf__grid">
           {(["en", "ko"] as const).map((language, index) => <Link className={`story-volume story-volume--${language}`} to={`/study/${language === "en" ? "english" : "korean"}`} key={language}>
             <div className="story-volume__art"><SceneArt scene={language === "en" ? "london" : "seoul"} /><span>{story.volume} {String(index + 1).padStart(2, "0")}</span></div>
-            <div className="story-volume__copy"><span lang={language}>{language === "en" ? "English" : "한국어"}</span><strong>{language === "en" ? copy.study.englishSpaceTitle : copy.study.koreanSpaceTitle}</strong><small>{language === "en" ? copy.study.englishSpaceTarget : copy.study.koreanSpaceTarget}</small><b>{copy.study.openSpace}<i aria-hidden="true">↗</i></b></div>
+            <div className="story-volume__copy"><span lang={language}>{language === "en" ? "English" : "한국어"}</span><strong>{language === "en" ? copy.study.englishSpaceTitle : copy.study.koreanSpaceTitle}</strong><small>{language === "en" ? copy.study.englishSpaceTarget : copy.study.koreanSpaceTarget}</small><b>{copy.study.openSpace}<i aria-hidden="true"><AppIcon name="external" className="app-icon--glyph" /></i></b></div>
           </Link>)}
         </div>
         <Suspense fallback={null}><MilestoneVolumes longestStreak={learning.journey.longestStreak} /></Suspense>
@@ -110,7 +111,7 @@ export function HomePage({ score, progress, toggleTask, learning }: Props) {
           <strong>{currentCycle.target}</strong>
           <p>{copy.home.cycleNote}</p>
         </div>
-        <span className="alert-card__arrow" aria-hidden="true">↗</span>
+        <span className="alert-card__arrow" aria-hidden="true"><AppIcon name="external" className="app-icon--glyph" /></span>
       </Link>}
 
       <LanguageGoals />
@@ -120,7 +121,7 @@ export function HomePage({ score, progress, toggleTask, learning }: Props) {
         <div>
           <span className="eyebrow">{copy.home.reminder}</span>
           <p>{reminderText}</p>
-          <Link className="quote-card__action" to="/study">{copy.home.start}<span aria-hidden="true">→</span></Link>
+          <Link className="quote-card__action" to="/study">{copy.home.start}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>
         </div>
       </section>
     </div>

@@ -10,6 +10,7 @@ import { consumePageTourRequest } from "@/application/controllers/pageHelpEvents
 import { onLearnvEvent } from "@/infrastructure/events/learnv-events";
 import { findHelpTarget, isFixedHelpTarget, readPageHelpContext } from "./page-help-context";
 import "@/styles/page-help.css";
+import { AppIcon } from "@/shared/ui/AppIcon";
 export { getDefinition } from "./section-help";
 
 type HighlightRect = { top: number; left: number; width: number; height: number };
@@ -344,12 +345,12 @@ export function SectionTour() {
         <p>{localize(current.text, tourLocale)}</p>
         <div className="section-tour__actions">
           <button type="button" className="section-tour__skip" onClick={closeTour}>{labels.skip}</button>
-          {stepIndex > 0 && <button type="button" disabled={!targetReady} onClick={() => setStepIndex((value) => value - 1)}>← {labels.previous}</button>}
+          {stepIndex > 0 && <button type="button" disabled={!targetReady} onClick={() => setStepIndex((value) => value - 1)}><AppIcon name="arrow-left" className="app-icon--glyph" /> {labels.previous}</button>}
           <button ref={nextButtonRef} type="button" className="section-tour__next" disabled={!targetReady} onClick={() => {
             if (!targetReady) return;
             if (stepIndex === steps.length - 1) closeTour();
             else setStepIndex((value) => value + 1);
-          }}>{targetReady ? `${stepIndex === steps.length - 1 ? labels.finish : labels.next} →` : `${labels.preparing}…`}</button>
+          }}>{targetReady ? <>{stepIndex === steps.length - 1 ? labels.finish : labels.next} <AppIcon name="arrow-right" className="app-icon--glyph" /></> : `${labels.preparing}…`}</button>
         </div>
       </section>
     </div>,

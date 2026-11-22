@@ -56,18 +56,18 @@ export function TestResultView({ language, stage, result, trackProgress, isAdvan
         {isAdvancedStage && path.complete && <p role="status">{advancedCopy.finished}</p>}
         <div className="result-score-row">
           <div><strong>{result.score}</strong><small>/ 100 · {copy.tests.score}</small></div>
-          <div><strong>{result.productionVerified ? "✓" : "!"}</strong><small>{result.productionVerified ? (language === "ko" ? "수행 증거 확인" : "Evidence verified") : (language === "ko" ? "수행 증거 부족" : "Evidence incomplete")}</small></div>
+          <div><strong>{result.productionVerified ? <AppIcon name="check" className="app-icon--glyph" /> : "!"}</strong><small>{result.productionVerified ? (language === "ko" ? "수행 증거 확인" : "Evidence verified") : (language === "ko" ? "수행 증거 부족" : "Evidence incomplete")}</small></div>
         </div>
         <span className="result-correct-count">{result.correctCount}/{result.questions.length} {copy.tests.correctAnswers}</span>
       </header>
 
       <section className="result-coaching-grid">
         <article className="coaching-card coaching-card--success">
-          <span aria-hidden="true">★</span><h2>{copy.tests.whatWentWell}</h2>
+          <span aria-hidden="true"><AppIcon name="star" className="app-icon--glyph" /></span><h2>{copy.tests.whatWentWell}</h2>
           {mastered.length > 0 ? <ul>{mastered.map((skill) => <li key={skill}>{skill}</li>)}</ul> : <p>{copy.tests.noCorrect}</p>}
         </article>
         <article className="coaching-card coaching-card--improve">
-          <span aria-hidden="true">↗</span><h2>{copy.tests.improveNext}</h2>
+          <span aria-hidden="true"><AppIcon name="external" className="app-icon--glyph" /></span><h2>{copy.tests.improveNext}</h2>
           {improvements.length > 0 ? <ul>{improvements.map((tip) => <li key={tip}>{tip}</li>)}</ul> : <p>{copy.tests.perfect}</p>}
         </article>
       </section>
@@ -108,7 +108,7 @@ export function TestResultView({ language, stage, result, trackProgress, isAdvan
         <div className="section-heading"><div><span className="eyebrow">{copy.ui.feedback}</span><h2 id="answer-review-title">{stage.title}</h2></div></div>
         {result.questions.map((item, index) => (
           <details className={`answer-review-item answer-review-item--${item.correct ? "correct" : "wrong"}`} key={item.question.id}>
-            <summary><span>{item.correct ? "✓" : "×"}</span><strong>{index + 1}. {item.question.skill}</strong><i>＋</i></summary>
+            <summary><span>{item.correct ? <AppIcon name="check" className="app-icon--glyph" /> : <AppIcon name="close" className="app-icon--glyph" />}</span><strong>{index + 1}. {item.question.skill}</strong><i>＋</i></summary>
             <div>
               <p className="answer-review-prompt">{item.question.prompt}</p>
               <dl>
@@ -128,8 +128,8 @@ export function TestResultView({ language, stage, result, trackProgress, isAdvan
       {result.passed && nextStage && <SpiralLearningNote stage={nextStage} next />}
       <p className="test-disclaimer">◎ {copy.tests.nonOfficial}</p>
       <div className="result-actions">
-        {result.passed && nextStage && <Link className="test-primary-action" to={`/tests/${language}/${nextStage.id}`}>{copy.tests.nextTest}<span>→</span></Link>}
-        <button className="test-secondary-action" type="button" onClick={restartTest}>{copy.tests.repeatTest}<span>↻</span></button>
+        {result.passed && nextStage && <Link className="test-primary-action" to={`/tests/${language}/${nextStage.id}`}>{copy.tests.nextTest}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>}
+        <button className="test-secondary-action" type="button" onClick={restartTest}>{copy.tests.repeatTest}<span aria-hidden="true"><AppIcon name="refresh" className="app-icon--glyph" /></span></button>
         <Link className="test-text-action" to={getLanguagePathHref(language, stage.skill, !isAdvancedStage && !promoted ? "foundation" : "advanced")}>{copy.tests.backPath}</Link>
       </div>
     </div>

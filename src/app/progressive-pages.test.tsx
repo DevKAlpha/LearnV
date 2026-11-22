@@ -102,7 +102,7 @@ describe.each(["es", "en", "ko"] as const)("progressive first visit in %s", (loc
     expect(panel).toContain(translations[locale].journey.practicedSkills);
     expect(panel).toContain(translations[locale].journey.privacy);
     expect((profile.match(/class="learning-journey /g) ?? []).length).toBe(1);
-    expect((panel.match(/class="journey-stat-art"/g) ?? []).length).toBe(5);
+    expect((panel.match(/class="app-icon journey-stat-art"/g) ?? []).length).toBe(5);
     expect(panel).toContain('class="journey-cover-art"');
     expect(panel).toContain('href="/checklist"');
     expect(profile).not.toMatch(/learning-quick|role="dialog"/);

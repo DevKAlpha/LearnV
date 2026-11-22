@@ -15,6 +15,7 @@ import { ScholarshipLifeEntry } from "./ScholarshipLifeEntry";
 import { GksCycleTimeline } from "./GksCycleTimeline";
 import { RadarSourceStatus } from "./RadarSourceStatus";
 import { gksProfileCopy } from "@/infrastructure/i18n/gks-profile-copy";
+import { AppIcon } from "@/shared/ui/AppIcon";
 const CertificationOpportunityCatalog = lazy(() => import("./CertificationOpportunityCatalog").then((module) => ({ default: module.CertificationOpportunityCatalog })));
 
 const dateLocales = { es: "es-ES", en: "en-GB", ko: "ko-KR" } as const;
@@ -94,7 +95,7 @@ export function GksPage() {
             <h2 id="daily-radar-title">{copy.gks.dailyTitle}</h2>
           </div>
           <div className={`radar-signal${hasUnreviewedCall ? " radar-signal--alert" : ""}`} aria-hidden="true">
-            <span>{hasUnreviewedCall ? "!" : "✓"}</span>
+            <span>{hasUnreviewedCall ? "!" : <AppIcon name="check" className="app-icon--glyph" />}</span>
           </div>
         </div>
 
@@ -102,7 +103,7 @@ export function GksPage() {
           <span>{copy.gks.callLabel}</span>
           <strong>{currentCycle.target} · {callIsPublished ? copy.gks.callPublished : hasUnreviewedCall ? copy.gks.callDetected : copy.gks.callPending}</strong>
           <p>{hasUnreviewedCall ? copy.gks.callDetectedText : copy.gks.latestUpdateText}</p>
-          {callSourceUrl && <a href={callSourceUrl} target="_blank" rel="noreferrer">{copy.gks.openOfficial}<span aria-hidden="true">↗</span></a>}
+          {callSourceUrl && <a href={callSourceUrl} target="_blank" rel="noreferrer">{copy.gks.openOfficial}<span aria-hidden="true"><AppIcon name="external" className="app-icon--glyph" /></span></a>}
         </article>
 
         <div className="gks-priority-grid">
@@ -110,7 +111,7 @@ export function GksPage() {
             <span>{copy.gks.spainLabel}</span>
             <strong>{copy.gks.spainTitle}</strong>
             <p>{copy.gks.spainText}</p>
-            {spainSource && <a href={spainSource.url} target="_blank" rel="noreferrer">{copy.gks.openOfficial}<span aria-hidden="true">↗</span></a>}
+            {spainSource && <a href={spainSource.url} target="_blank" rel="noreferrer">{copy.gks.openOfficial}<span aria-hidden="true"><AppIcon name="external" className="app-icon--glyph" /></span></a>}
           </article>
         </div>
 
@@ -152,21 +153,21 @@ export function GksPage() {
             <a href="#gks-details" onClick={() => setEligibilityOpen(true)}>
               <b>01</b>
               <span><strong>{copy.gks.eligibilitySummary}</strong><small>{copy.gks.eligibilityRules[0]}</small></span>
-              <i aria-hidden="true">↓</i>
+              <i aria-hidden="true"><AppIcon name="arrow-down" className="app-icon--glyph" /></i>
             </a>
           </li>
           <li>
             <Link to="/checklist">
               <b>02</b>
               <span><strong>{copy.nav.documents}</strong><small>{copy.gks.nextActionText}</small></span>
-              <i aria-hidden="true">→</i>
+              <i aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></i>
             </Link>
           </li>
           <li>
             <a href="#gks-certifications" onClick={() => setCertificationsOpen(true)}>
               <b>03</b>
               <span><strong>{copy.gks.certificationsSummary}</strong><small>{copy.gks.certifications.intro}</small></span>
-              <i aria-hidden="true">↓</i>
+              <i aria-hidden="true"><AppIcon name="arrow-down" className="app-icon--glyph" /></i>
             </a>
           </li>
         </ol>
@@ -216,7 +217,7 @@ export function GksPage() {
           <div className="gks-disclosure__content">
             <p className="section-intro">{copy.gks.sourcesIntro}</p>
             <p className="section-intro">{radarCopy.kinds}</p>
-            <div className="source-list source-list--compact">{sources.map((source) => <a href={source.url} target="_blank" rel="noreferrer" key={source.id}><span><strong>{source.title}</strong><small>{source.organization}</small></span><span aria-hidden="true">↗</span></a>)}</div>
+            <div className="source-list source-list--compact">{sources.map((source) => <a href={source.url} target="_blank" rel="noreferrer" key={source.id}><span><strong>{source.title}</strong><small>{source.organization}</small></span><span aria-hidden="true"><AppIcon name="external" className="app-icon--glyph" /></span></a>)}</div>
           </div>
         </details>
       </section>
@@ -281,7 +282,7 @@ export function GksPage() {
                   {studyPath && (
                     <Link to={studyPath}>
                       {certificate.id === "topik" ? copy.gks.certifications.prepareKorean : copy.gks.certifications.prepareEnglish}
-                      <span aria-hidden="true">→</span>
+                      <span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span>
                     </Link>
                   )}
                 </footer>
@@ -331,13 +332,13 @@ export function GksPage() {
               <h3>{selectedVideoCopy.title}</h3>
               <small>{selectedVideo.creator}</small>
               <p>{selectedVideoCopy.text}</p>
-              <a href={selectedVideo.sourceUrl} target="_blank" rel="noreferrer">{copy.gks.openVideo}<span aria-hidden="true">↗</span></a>
-              {selectedVideo.referenceUrl && <a href={selectedVideo.referenceUrl} target="_blank" rel="noreferrer">{copy.gks.verifyVideoSource}<span aria-hidden="true">↗</span></a>}
+              <a href={selectedVideo.sourceUrl} target="_blank" rel="noreferrer">{copy.gks.openVideo}<span aria-hidden="true"><AppIcon name="external" className="app-icon--glyph" /></span></a>
+              {selectedVideo.referenceUrl && <a href={selectedVideo.referenceUrl} target="_blank" rel="noreferrer">{copy.gks.verifyVideoSource}<span aria-hidden="true"><AppIcon name="external" className="app-icon--glyph" /></span></a>}
             </div>
         </article>
 
         <div className="gks-video-slider__controls">
-          <button type="button" onClick={() => moveVideo(-1)} aria-label={copy.gks.previousVideo}>←</button>
+          <button type="button" onClick={() => moveVideo(-1)} aria-label={copy.gks.previousVideo}><AppIcon name="arrow-left" className="app-icon--glyph" /></button>
           <div className="gks-video-tabs" role="tablist" aria-label={copy.gks.chooseVideo}>
             {gksFeedbackVideos.map((video, index) => (
               <button
@@ -354,10 +355,10 @@ export function GksPage() {
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => moveVideo(1)} aria-label={copy.gks.nextVideo}>→</button>
+          <button type="button" onClick={() => moveVideo(1)} aria-label={copy.gks.nextVideo}><AppIcon name="arrow-right" className="app-icon--glyph" /></button>
         </div>
 
-          <p className="gks-video-slider__notice">{copy.gks.videoNotice} {spainSource && <a href={spainSource.url} target="_blank" rel="noreferrer">{copy.gks.verifySpain} ↗</a>}</p>
+          <p className="gks-video-slider__notice">{copy.gks.videoNotice} {spainSource && <a href={spainSource.url} target="_blank" rel="noreferrer">{copy.gks.verifySpain} <AppIcon name="external" className="app-icon--glyph" /></a>}</p>
         </section>}
       </details>
     </div>

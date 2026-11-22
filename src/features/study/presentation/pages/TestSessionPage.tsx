@@ -246,7 +246,7 @@ function TestSession({ onRestart }: { onRestart: () => void }) {
       <LanguageCulture language={language} variant="badge" />
       {isAdvancedStage && !productionDone && <aside className="advanced-path-notice"><strong>{language === "en" ? advancedCopy.title : advancedCopy.koreanTitle}</strong><p>{advancedCopy.criteria}</p><details><summary>{advancedCopy.scope}</summary><small>{advancedCopy.notice}</small></details></aside>}
       <header className="session-topbar">
-        <button ref={exitButtonRef} className="session-exit-button" type="button" aria-label={copy.tests.sessionExit} onClick={() => setShowExitDialog(true)}>×</button>
+        <button ref={exitButtonRef} className="session-exit-button" type="button" aria-label={copy.tests.sessionExit} onClick={() => setShowExitDialog(true)}><AppIcon name="close" className="app-icon--glyph" /></button>
         <div className="session-progress" role="progressbar" aria-label={copy.tests.progress} aria-valuemin={1} aria-valuemax={totalSteps} aria-valuenow={currentStep} aria-valuetext={`${currentStep} ${copy.tests.of} ${totalSteps}`}><span style={{ width: `${(currentStep / totalSteps) * 100}%` }} /></div>
         <span className={timed ? "session-timer session-timer--active" : "session-timer"}>
           <small>{timed ? copy.tests.timeLeft : copy.tests.untimed}</small>
@@ -298,7 +298,7 @@ function TestSession({ onRestart }: { onRestart: () => void }) {
                 </div>
                 <strong>{stage.media.title}</strong>
                 <p>{stage.media.creator}</p>
-                <a href={stage.media.sourceUrl} target="_blank" rel="noreferrer">{copy.tests.openYoutube} ↗</a>
+                <a href={stage.media.sourceUrl} target="_blank" rel="noreferrer">{copy.tests.openYoutube} <AppIcon name="external" className="app-icon--glyph" /></a>
                 <small>{language === "ko" ? `권장 구간 · ${stage.media.excerptMinutes ?? 3}분` : `Recommended excerpt · ${stage.media.excerptMinutes ?? 3} min`}</small>
                 <small>{learningVoiceCopy[locale].external}</small>
               </div>
@@ -366,7 +366,7 @@ function TestSession({ onRestart }: { onRestart: () => void }) {
         </div>
         {selectedFeedback && (
           <aside className={`question-feedback question-feedback--${selectedIsCorrect ? "correct" : "review"}`} aria-live="polite">
-            <header><span aria-hidden="true">{selectedIsCorrect ? "✓" : "↗"}</span><strong>{selectedIsCorrect ? copy.tests.correctChoice : copy.tests.reviewChoice}</strong></header>
+            <header><span aria-hidden="true">{selectedIsCorrect ? <AppIcon name="check" className="app-icon--glyph" /> : <AppIcon name="external" className="app-icon--glyph" />}</span><strong>{selectedIsCorrect ? copy.tests.correctChoice : copy.tests.reviewChoice}</strong></header>
             <p>{selectedFeedback}</p>
             <dl>
               <div><dt>{copy.tests.microLesson}</dt><dd>{question.lesson}</dd></div>
@@ -381,7 +381,7 @@ function TestSession({ onRestart }: { onRestart: () => void }) {
       <footer className="session-action-bar">
         <p aria-live="polite">{productionDone && selectedAnswer === undefined ? copy.tests.selectAnswer : ""}</p>
         <button type="button" disabled={productionDone ? selectedAnswer === undefined : !canContinueProduction} onClick={productionDone ? continueTest : continueFromProduction}>
-          {productionDone ? (questionIndex === questions.length - 1 ? copy.tests.finish : copy.tests.next) : copy.tests.continueRubric}<span aria-hidden="true">→</span>
+          {productionDone ? (questionIndex === questions.length - 1 ? copy.tests.finish : copy.tests.next) : copy.tests.continueRubric}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span>
         </button>
       </footer>
       {showExitDialog && (

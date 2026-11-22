@@ -5,6 +5,7 @@ import { PageEmblem } from "@/shared/ui/PageEmblem";
 import { getDocumentPlan, type DocumentStageId } from "@/domain/models/document-plan";
 import { SceneArt } from "@/shared/ui/SceneArt";
 import { DocumentSchedule } from "./DocumentSchedule";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 type Props = {
   progress: { completedDocuments: string[] };
@@ -99,7 +100,7 @@ export function ChecklistPage({ progress, toggleDocument }: Props) {
                           aria-pressed={checked}
                           key={document.id}
                         >
-                          <span className="document-check" aria-hidden="true">{checked ? "✓" : ""}</span>
+                          <span className="document-check" aria-hidden="true">{checked ? <AppIcon name="check" className="app-icon--glyph" /> : ""}</span>
                           <div>
                             <div className="document-title">
                               <strong>{documentCopy.label}</strong>
@@ -116,7 +117,7 @@ export function ChecklistPage({ progress, toggleDocument }: Props) {
                     })}
                     {stageCompleted === stage.total && plan.stages[stageIndex + 1] && (
                       <button className="primary-button document-stage__next" type="button" onClick={() => openStage(plan.stages[stageIndex + 1].id)}>
-                        {copy.checklist.nextStage}: {copy.checklist.stages[plan.stages[stageIndex + 1].id].title}<span aria-hidden="true">→</span>
+                        {copy.checklist.nextStage}: {copy.checklist.stages[plan.stages[stageIndex + 1].id].title}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span>
                       </button>
                     )}
                   </div>

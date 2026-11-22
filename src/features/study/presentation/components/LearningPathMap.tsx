@@ -68,7 +68,7 @@ export function LearningPathMap({ language, phase, skill, stages, progress, icon
         const content = <>
           <span className="test-node-ring" aria-hidden="true">
             <span className="test-node-core"><AppIcon name={icon} /><b>{String(index + 1).padStart(2, "0")}</b></span>
-            {passed && <i>✓</i>}
+            {passed && <i aria-hidden="true"><AppIcon name="check" className="app-icon--glyph" /></i>}
             {!unlocked && <i><AppIcon name="lock" /></i>}
           </span>
           <span className="test-node-copy">

@@ -12,6 +12,7 @@ import { dailyHabitCopy } from "@/infrastructure/i18n/daily-habit-copy";
 import { gksProfileCopy } from "@/infrastructure/i18n/gks-profile-copy";
 import { ACTION_ROUTES } from "@/shared/ui/gks-action-routes";
 import { celebrate } from "@/shared/effects/celebrate";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 /** Session-only: the plan is celebrated once per day and tab session, not on every visit to Home. */
 const CELEBRATED_KEY = "learnv-plan-celebrated";
@@ -88,11 +89,11 @@ export function DailyPlanCard({ ticked, toggle, streak, shieldUsed, onStatus }: 
       <article key={item.id} className={`task-card task-card--${CATEGORY[item.kind]}${item.done ? " task-card--done" : ""}${priority ? " task-card--priority" : ""}`} data-plan-item={item.kind}>
         {item.kind === "gks" ? (
           <button className="task-card__toggle" type="button" aria-pressed={item.done} aria-label={`0${index + 1} · ${item.done ? copy.plan.unmark : copy.plan.mark}: ${label}`} title={`${item.done ? copy.plan.unmark : copy.plan.mark}: ${label}`} onClick={() => toggle(item.id)}>
-            <span className="task-number">{item.done ? "✓" : `0${index + 1}`}</span>
+            <span className="task-number">{item.done ? <AppIcon name="check" className="app-icon--glyph" /> : `0${index + 1}`}</span>
           </button>
         ) : (
           <span className="task-card__toggle">
-            <span className="task-number" aria-hidden="true">{item.done ? "✓" : `0${index + 1}`}</span>
+            <span className="task-number" aria-hidden="true">{item.done ? <AppIcon name="check" className="app-icon--glyph" /> : `0${index + 1}`}</span>
             <span className="sr-only">{item.done ? copy.plan.doneLabel : copy.plan.pendingLabel}</span>
           </span>
         )}
@@ -100,8 +101,8 @@ export function DailyPlanCard({ ticked, toggle, streak, shieldUsed, onStatus }: 
           ? <a className="task-card__body" href={target} target="_blank" rel="noreferrer">{body}</a>
           : <Link className="task-card__body" to={target}>{body}</Link>}
         {external
-          ? <a className="task-card__open" href={target} target="_blank" rel="noreferrer" aria-label={`${app.home.start}: ${label}`}>↗</a>
-          : <Link className="task-card__open" to={target} aria-label={`${app.home.start}: ${label}`}>→</Link>}
+          ? <a className="task-card__open" href={target} target="_blank" rel="noreferrer" aria-label={`${app.home.start}: ${label}`}><AppIcon name="external" className="app-icon--glyph" /></a>
+          : <Link className="task-card__open" to={target} aria-label={`${app.home.start}: ${label}`}><AppIcon name="arrow-right" className="app-icon--glyph" /></Link>}
       </article>
     );
   };
@@ -114,9 +115,9 @@ export function DailyPlanCard({ ticked, toggle, streak, shieldUsed, onStatus }: 
       </div>
       {plan.total > 0 && plan.done === plan.total && (
         <div className="home-plan-complete">
-          <span aria-hidden="true">✓</span>
+          <span aria-hidden="true"><AppIcon name="check" className="app-icon--glyph" /></span>
           <div><strong>{copy.plan.complete}</strong><p>{copy.plan.completeText}</p></div>
-          <Link to="/study">{app.home.continueLearning}<b aria-hidden="true">→</b></Link>
+          <Link to="/study">{app.home.continueLearning}<b aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></b></Link>
         </div>
       )}
       <div className="task-list">{plan.items.map(renderItem)}</div>
@@ -127,7 +128,7 @@ export function DailyPlanCard({ ticked, toggle, streak, shieldUsed, onStatus }: 
         </p>
       )}
       <p className="m-0 text-sm leading-relaxed">
-        <strong>{streak > 0 ? "🔥 " : ""}{app.journey.currentStreak}: {streak} {streak === 1 ? app.journey.day : app.journey.days}</strong>
+        <strong>{streak > 0 ? <><AppIcon name="flame" className="app-icon--glyph" />{" "}</> : null}{app.journey.currentStreak}: {streak} {streak === 1 ? app.journey.day : app.journey.days}</strong>
         {" · "}<span title={copy.streak.shieldHelp}>{shieldUsed ? copy.streak.shieldUsed : copy.streak.shieldReady}</span>
         <br /><small>{copy.plan.honest} {copy.streak.shieldHelp}</small>
       </p>

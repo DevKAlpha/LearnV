@@ -11,6 +11,7 @@ import { isLearningQa } from "@/application/qa/qa-learning-scope";
 import { LanguageCulture } from "@/shared/ui/LanguageCulture";
 import { SceneArt } from "@/shared/ui/SceneArt";
 import { DailyReviewCard } from "@/shared/ui/DailyReviewCard";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 const LearningAnalysisPanel = lazy(() => import("@/features/study/presentation/components/LearningAnalysisPanel").then((module) => ({ default: module.LearningAnalysisPanel })));
 const AdaptiveRecommendationCenter = lazy(() => import("@/features/study/presentation/components/AdaptiveRecommendationCenter").then((module) => ({ default: module.AdaptiveRecommendationCenter })));
@@ -68,7 +69,7 @@ export function StudyPage({ learning }: { learning: LearningJourneyController })
               <Link to={step.to}>
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <strong>{step.label}</strong>
-                <i aria-hidden="true">→</i>
+                <i aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></i>
               </Link>
             </li>
           ))}
@@ -102,7 +103,7 @@ export function StudyPage({ learning }: { learning: LearningJourneyController })
                   <span><b>{advanced ? path.completed : totals[space.code]}/{path.track.stages.length}</b>{copy.study.testsPassed}</span>
                   <span><b>{resourceCount}</b>{copy.study.resourcesAvailable}</span>
                 </div>
-                <Link to={`/study/${space.language}`}>{copy.study.openSpace}<span aria-hidden="true">→</span></Link>
+                <Link to={`/study/${space.language}`}>{copy.study.openSpace}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>
               </article>
             );
           })}
@@ -151,7 +152,7 @@ export function StudyPage({ learning }: { learning: LearningJourneyController })
               <p>{copy.written.entryText}</p>
               <ul>{copy.written.entryPoints.map((point) => <li key={point}>{point}</li>)}</ul>
             </div>
-            <Link to="/study/written-simulator">{copy.written.entryAction}<span aria-hidden="true">→</span></Link>
+            <Link to="/study/written-simulator">{copy.written.entryAction}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>
           </section>
 
           <section className="interview-entry" aria-labelledby="interview-entry-title">
@@ -162,7 +163,7 @@ export function StudyPage({ learning }: { learning: LearningJourneyController })
               <p>{copy.interview.entryText}</p>
               <ul>{copy.interview.entryPoints.map((point) => <li key={point}>{point}</li>)}</ul>
             </div>
-            <Link to="/study/interviews">{copy.interview.entryAction}<span aria-hidden="true">→</span></Link>
+            <Link to="/study/interviews">{copy.interview.entryAction}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>
           </section>
         </div>
       </section>

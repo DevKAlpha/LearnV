@@ -4,6 +4,7 @@ import { useI18n } from "@/application/i18n/I18nContext";
 import { useReviewDeck } from "@/application/controllers/useReviewDeck";
 import { reviewDeck } from "@/infrastructure/data/review-deck-cards";
 import { reviewCopy } from "@/infrastructure/i18n/review-copy";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 const link = "inline-flex min-h-11 items-center rounded-full border-2 px-5 py-2 font-extrabold no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current";
 
@@ -24,7 +25,7 @@ export function DailyReviewCard({ tools = false }: { tools?: boolean }) {
       </h2>
       {tools && <p className="m-0 text-[0.95rem] leading-relaxed">{copy.toolsIntro}</p>}
       <div className="flex flex-wrap gap-2.5">
-        <Link className={`${link} border-ink bg-accent text-ink`} to="/study/review">{copy.cta} →</Link>
+        <Link className={`${link} border-ink bg-accent text-ink`} to="/study/review">{copy.cta} <AppIcon name="arrow-right" className="app-icon--glyph" /></Link>
         {tools && <Link className={`${link} border-edge bg-paper text-fg`} to="/study/hangul">{copy.hangul}</Link>}
         {tools && <Link className={`${link} border-edge bg-paper text-fg`} to="/study/writing-lab">{copy.writingLab}</Link>}
         {tools && <Link className={`${link} border-edge bg-paper text-fg`} to="/study/level-test">{copy.levelTest}</Link>}

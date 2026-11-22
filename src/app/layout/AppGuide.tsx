@@ -7,6 +7,7 @@ import { isAppRouteAvailable } from "@/application/qa/qa-learning-scope";
 import { isImmersiveLearningRoute } from "@/application/i18n/learning-locale";
 import { requestPageTour } from "@/application/controllers/pageHelpEvents";
 import { recordLearningError, resolveLearningDiagnosticArea } from "@/infrastructure/data/learning-error-log";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 const ContextualPageHelp = lazy(() => import("./ContextualPageHelp").then((module) => ({ default: module.ContextualPageHelp })));
 const labels = {
@@ -51,7 +52,7 @@ export function AppGuide() {
                 <span className="eyebrow">LearnV · Guide</span>
                 <h2 id={`${id}-title`}>{copy.guide.title}</h2>
               </div>
-              <button ref={closeRef} type="button" aria-label={copy.guide.close} onClick={() => setOpen(false)}>×</button>
+              <button ref={closeRef} type="button" aria-label={copy.guide.close} onClick={() => setOpen(false)}><AppIcon name="close" className="app-icon--glyph" /></button>
             </header>
             <p className="app-guide-dialog__intro">{copy.guide.intro}</p>
             <HelpContentBoundary key={pathname} route={pathname} fallback={<p role="alert">{text.loadError}</p>}>
@@ -60,7 +61,7 @@ export function AppGuide() {
             <button className="app-guide-tour-button" type="button" onClick={() => {
               setOpen(false);
               window.requestAnimationFrame(() => requestPageTour(baseLocale ?? locale));
-            }}><span aria-hidden="true">✦</span>{text.replay}<i aria-hidden="true">→</i></button>
+            }}><span aria-hidden="true">✦</span>{text.replay}<i aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></i></button>
             <div className="app-guide-controls">
               <strong>{copy.guide.controlsTitle}</strong>
               <ul>{copy.guide.controls.filter((_, index) => !isImmersiveLearningRoute(pathname) || index !== 0).map((control) => <li key={control}>{control}</li>)}</ul>
@@ -71,12 +72,12 @@ export function AppGuide() {
                 <article key={section.to}>
                   <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                   <div><strong>{section.title}</strong><p>{section.text}</p></div>
-                  <Link to={section.to} onClick={() => setOpen(false)}>{section.action}<span aria-hidden="true">→</span></Link>
+                  <Link to={section.to} onClick={() => setOpen(false)}>{section.action}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>
                 </article>
               ))}
             </nav>
             </details>
-            <p className="app-guide-local-note"><span aria-hidden="true">✓</span>{copy.guide.localNote}</p>
+            <p className="app-guide-local-note"><span aria-hidden="true"><AppIcon name="check" className="app-icon--glyph" /></span>{copy.guide.localNote}</p>
           </section>
         </div>,
         document.body,

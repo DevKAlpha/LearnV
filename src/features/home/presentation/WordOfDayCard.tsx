@@ -7,6 +7,7 @@ import { pickOfTheDay } from "@/domain/models/milestones";
 import type { ReviewCard } from "@/domain/models/review-deck";
 import { reviewDeck } from "@/infrastructure/data/review-deck-cards";
 import { immersionCopy } from "@/infrastructure/i18n/immersion-copy";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 const words = (language: "en" | "ko") => reviewDeck.filter((card) => card.language === language && card.group === "vocabulary" && card.exercise === "recall");
 const koreanWords = words("ko");
@@ -23,7 +24,7 @@ function Word({ card, label, listen, speak, available }: { card: ReviewCard; lab
       <small className="text-xs font-extrabold uppercase tracking-wider">{label}</small>
       <div className="flex items-center justify-between gap-2">
         <strong className="text-2xl leading-tight" lang={card.language}>{card.prompt}</strong>
-        {available && <button type="button" className={listenButton} aria-label={listen} title={listen} onClick={() => speak(card.audio ?? card.prompt)}><span aria-hidden="true">🔊</span></button>}
+        {available && <button type="button" className={listenButton} aria-label={listen} title={listen} onClick={() => speak(card.audio ?? card.prompt)}><span className="text-xl" aria-hidden="true"><AppIcon name="listening" /></span></button>}
       </div>
       <p className="m-0 text-[0.95rem]">{meaning}</p>
       {note && <p className="m-0 text-sm leading-relaxed">{note}</p>}
@@ -49,7 +50,7 @@ export function WordOfDayCard() {
           <span className="eyebrow">{copy.kicker}</span>
           <h2 id="word-of-day-title" className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{copy.title}</h2>
         </div>
-        <Link className="font-extrabold text-fg underline underline-offset-4" to="/study/review">{copy.practice} →</Link>
+        <Link className="inline-flex min-h-6 items-center gap-1 font-extrabold text-fg underline underline-offset-4" to="/study/review">{copy.practice} <AppIcon name="arrow-right" className="app-icon--glyph" /></Link>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Word card={ko} label={copy.korean} listen={copy.listen(ko.prompt)} speak={korean.speak} available={korean.available} />

@@ -5,6 +5,7 @@ import { AI_CONSENT_VERSION } from "@learnv/schemas/feedback-api";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { useAiFeedback, type AiFeedbackRequest } from "@/application/controllers/useAiFeedback";
 import { aiFeedbackCopy } from "@/infrastructure/i18n/ai-feedback-copy";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 const button = "min-h-11 w-fit cursor-pointer rounded-full border-2 px-4 font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-60";
 const primary = `${button} border-ink bg-accent text-ink`;
@@ -50,7 +51,7 @@ export function AiFeedbackPanel({ request, text, textLanguage }: Props) {
       </div>
 
       {!ai.signedIn ? (
-        <p className="m-0 flex flex-wrap items-center gap-2">{copy.signIn} <Link className="font-extrabold text-fg underline underline-offset-4" to="/profile">{copy.openProfile} →</Link></p>
+        <p className="m-0 flex flex-wrap items-center gap-2">{copy.signIn} <Link className="font-extrabold text-fg underline underline-offset-4" to="/profile">{copy.openProfile} <AppIcon name="arrow-right" className="app-icon--glyph" /></Link></p>
       ) : !consented ? (
         <div className="grid gap-2 rounded-2xl border-2 border-current/30 p-3" data-ai-consent>
           {ai.status?.consentOutdated && <p className="m-0 font-extrabold">{copy.outdated}</p>}

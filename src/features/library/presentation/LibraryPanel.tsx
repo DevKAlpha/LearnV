@@ -5,6 +5,7 @@ import { readingLibrary } from "@/infrastructure/data/reading-library";
 import { libraryLabels } from "@/infrastructure/i18n/library-copy";
 import { LibraryBookArt } from "@/shared/ui/LibraryArtwork";
 import "@/styles/reading-library.css";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 export function LibraryPanel() {
   const { locale } = useI18n();
@@ -24,7 +25,7 @@ export function LibraryPanel() {
     <div className="library-results"><strong role="status" aria-live="polite">{resources.length} {text.results}</strong><span>{text.accessible}</span></div>
     {resources.length ? <ul className="library-shelves">{resources.map((resource) => <li className={`library-volume library-volume--${resource.category}`} key={resource.id}>
       <a href={resource.url} target="_blank" rel="noopener noreferrer" aria-label={`${text.read}: ${resource.title}. ${text.newTab}`}>
-        <div className="library-cover"><LibraryBookArt category={resource.category} /><div className="library-cover__type">{text.kind[resource.kind]} · {resource.language.toUpperCase()}</div><strong lang={resource.language}>{resource.title}</strong><span className="library-cover__action">{text.read}<i aria-hidden="true">↗</i></span></div>
+        <div className="library-cover"><LibraryBookArt category={resource.category} /><div className="library-cover__type">{text.kind[resource.kind]} · {resource.language.toUpperCase()}</div><strong lang={resource.language}>{resource.title}</strong><span className="library-cover__action">{text.read}<i aria-hidden="true"><AppIcon name="external" className="app-icon--glyph" /></i></span></div>
         <div className="library-volume__caption"><span>{text.categories[resource.category]}</span><h3 lang={resource.language}>{resource.title}</h3><small>{resource.author}</small><p>{text.purpose[resource.category]}</p>{resource.note?.[locale] && <p className="library-volume__note">{resource.note[locale]}</p>}<div><b>{text.level[resource.level]}</b><time dateTime={resource.verifiedAt}>{text.verified}: {resource.verifiedAt}</time></div></div>
       </a>
     </li>)}</ul> : <div className="library-empty"><LibraryBookArt category="language" /><p>{text.empty}</p><button type="button" onClick={reset}>{text.reset}</button></div>}

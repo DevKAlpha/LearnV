@@ -95,7 +95,7 @@ export function BottomNav() {
           onClick={() => setResetDialogOpen(true)}
         >
           <span className="nav-item__motion">
-            <span className="nav-symbol" aria-hidden="true">↻</span>
+            <span className="nav-symbol" aria-hidden="true"><AppIcon name="refresh" className="app-icon--glyph" /></span>
             <span className="nav-label">{copy.written.reset}</span>
           </span>
         </button>
@@ -119,7 +119,7 @@ export function BottomNav() {
               aria-labelledby="reset-dialog-title"
               aria-describedby="reset-dialog-description"
             >
-              <span className="reset-confirm-dialog__icon" aria-hidden="true">↻</span>
+              <span className="reset-confirm-dialog__icon" aria-hidden="true"><AppIcon name="refresh" className="app-icon--glyph" /></span>
               <span className="eyebrow">{copy.written.reset}</span>
               <h2 id="reset-dialog-title">{copy.written.resetDialogTitle}</h2>
               <p id="reset-dialog-description">{copy.written.resetDialogText}</p>

@@ -12,6 +12,7 @@ import {
 } from "@/infrastructure/data/device-backup";
 import { isStoragePersisted, requestPersistentStorage } from "@/infrastructure/data/storage-persistence";
 import { deviceBackupCopy } from "@/infrastructure/i18n/device-backup-copy";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 const dateLocales: Record<Locale, string> = { es: "es-ES", en: "en-GB", ko: "ko-KR" };
 
@@ -81,7 +82,7 @@ export function DeviceBackupPanel({ locale }: { locale: Locale }) {
 
       {persisted !== null && (
         <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-[14px] border border-dashed border-current px-3 py-2.5 text-[0.9rem] leading-relaxed">
-          <span aria-hidden="true" className={`inline-grid size-[22px] place-items-center rounded-full font-black text-white ${persisted ? "bg-[#3d7a4d]" : "bg-[#9a5a10]"}`}>{persisted ? "✓" : "!"}</span>
+          <span aria-hidden="true" className={`inline-grid size-[22px] place-items-center rounded-full font-black text-white ${persisted ? "bg-[#3d7a4d]" : "bg-[#9a5a10]"}`}>{persisted ? <AppIcon name="check" className="app-icon--glyph" /> : "!"}</span>
           <span className="min-w-0 flex-[1_1_12rem]">{persisted ? text.protectedYes : text.protectedNo}</span>
           {!persisted && (
             <button type="button" className="min-h-8 cursor-pointer border-0 bg-transparent px-1 font-extrabold text-inherit underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-current" onClick={() => void requestPersistentStorage().then((value) => setPersisted(value))}>
@@ -118,9 +119,9 @@ export function DeviceBackupPanel({ locale }: { locale: Locale }) {
           <ul className="m-0 grid gap-1 pl-[18px] text-[0.9rem]">
             <li><b>{summary.entries}</b> {text.previewEntries}</li>
             <li>{text.previewDate} {formattedDate}</li>
-            {summary.languageTests && <li>✓ {text.previewTests}</li>}
-            {summary.taskBoard && <li>✓ {text.previewBoard}</li>}
-            {summary.drafts && <li>✓ {text.previewDrafts}</li>}
+            {summary.languageTests && <li><AppIcon name="check" className="app-icon--glyph" /> {text.previewTests}</li>}
+            {summary.taskBoard && <li><AppIcon name="check" className="app-icon--glyph" /> {text.previewBoard}</li>}
+            {summary.drafts && <li><AppIcon name="check" className="app-icon--glyph" /> {text.previewDrafts}</li>}
           </ul>
           <p className="m-0 text-[0.9rem] leading-relaxed">{text.replaceWarning}</p>
           <div className="flex flex-wrap gap-2.5">

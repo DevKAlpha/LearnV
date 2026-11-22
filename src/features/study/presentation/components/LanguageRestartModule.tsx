@@ -11,6 +11,7 @@ import { learningRestartCopy } from "@/infrastructure/i18n/learning-restart-copy
 import { SceneArt } from "@/shared/ui/SceneArt";
 import { RestartToolCard } from "./RestartToolCard";
 import "@/styles/learning-restart.css";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 /** Keyed by language in the parent: a language switch never reuses another draft. */
 export function LanguageRestartModule({ language }: { language: TestLanguage }) {
@@ -83,7 +84,7 @@ export function LanguageRestartModule({ language }: { language: TestLanguage }) 
         <option value="es">Español</option><option value="en">English</option><option value="ko">한국어</option>
       </select></label>
       <button className="learning-restart__action" type="button" aria-expanded={open} aria-controls={`${id}-body`} onClick={() => { opening.current = !open; focusLesson.current = !open; setOpen(!open); }}>
-        {open ? copy.close : complete ? copy.review : completed.length ? copy.resume : copy.start}<span aria-hidden="true">{open ? "−" : "→"}</span>
+        {open ? copy.close : complete ? copy.review : completed.length ? copy.resume : copy.start}<span aria-hidden="true">{open ? "−" : <AppIcon name="arrow-right" className="app-icon--glyph" />}</span>
       </button>
     </div>
     {!helpSaved && <p className="learning-restart__scope" role="status">{copy.helpUnsaved}</p>}
@@ -96,7 +97,7 @@ export function LanguageRestartModule({ language }: { language: TestLanguage }) 
       </aside>
       <nav className="learning-restart__lessons" aria-label={copy.lesson}>
         {lessons.map((item, index) => <button type="button" key={item.id} aria-current={active === index ? "step" : undefined} onClick={() => chooseLesson(index)}>
-          <b>{completed.includes(item.id) ? "✓" : `0${index + 1}`}</b><span>{item.help[helpLocale].title}</span>
+          <b>{completed.includes(item.id) ? <AppIcon name="check" className="app-icon--glyph" /> : `0${index + 1}`}</b><span>{item.help[helpLocale].title}</span>
         </button>)}
       </nav>
       <div className="learning-restart__exercise">
@@ -118,12 +119,12 @@ export function LanguageRestartModule({ language }: { language: TestLanguage }) 
           {checked && <div className={`learning-restart__feedback${correct ? " is-correct" : ""}`}>
             <strong>{correct ? copy.correct : copy.retry}</strong>
             <p>{help.feedback}</p>
-            {correct && <><h4>{copy.apply}</h4><p>{help.transfer}</p><Link className="learning-restart__action" to={`/tests/${language}/${targetId}`}>{copy.applyNow}<span aria-hidden="true">→</span></Link></>}
+            {correct && <><h4>{copy.apply}</h4><p>{help.transfer}</p><Link className="learning-restart__action" to={`/tests/${language}/${targetId}`}>{copy.applyNow}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link></>}
           </div>}
         </div>
-        {correct && active < lessons.length - 1 && <button className="learning-restart__action" type="button" onClick={() => chooseLesson(active + 1)}>{copy.next}<span aria-hidden="true">→</span></button>}
+        {correct && active < lessons.length - 1 && <button className="learning-restart__action" type="button" onClick={() => chooseLesson(active + 1)}>{copy.next}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></button>}
       </div>
-      {complete && <div className="learning-restart__finish"><h3>{copy.done}</h3><p>{copy.doneText}</p><Link className="learning-restart__action" to={`/tests/${language}`}>{copy.path}<span aria-hidden="true">→</span></Link></div>}
+      {complete && <div className="learning-restart__finish"><h3>{copy.done}</h3><p>{copy.doneText}</p><Link className="learning-restart__action" to={`/tests/${language}`}>{copy.path}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link></div>}
       <p className="learning-restart__scope" role={saved ? undefined : "status"}>{saved ? copy.saved : copy.unsaved}</p>
     </>}
     </div>

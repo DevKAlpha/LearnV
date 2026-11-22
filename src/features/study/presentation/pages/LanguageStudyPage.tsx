@@ -56,7 +56,7 @@ export function LanguageStudyPage({ language }: LanguageStudyPageProps) {
   return (
     <div className={`page language-study-page language-study-page--${language}`} data-help-phase={path.phase}>
       <header className="language-study-hero">
-        <Link className="test-back-link" to="/study"><span aria-hidden="true">←</span>{copy.study.backStudy}</Link>
+        <Link className="test-back-link" to="/study"><span aria-hidden="true"><AppIcon name="arrow-left" className="app-icon--glyph" /></span>{copy.study.backStudy}</Link>
         <div className="language-study-hero__main">
           <span className="language-study-symbol" aria-hidden="true">{isEnglish ? "A+" : "한"}</span>
           <div>

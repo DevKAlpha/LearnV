@@ -7,6 +7,7 @@ import { taskBoardTriggerCopy } from "@/infrastructure/i18n/task-board-trigger-c
 import { TaskBoardEmblem } from "@/shared/ui/TaskBoardEmblem";
 import { onLearnvEvent } from "@/infrastructure/events/learnv-events";
 import "@/styles/task-board-trigger.css";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 export const TaskBoardQuickAccess = memo(function TaskBoardQuickAccess() {
   const { locale } = useI18n(); const text = taskBoardTriggerCopy[locale];
@@ -31,7 +32,7 @@ export const TaskBoardQuickAccess = memo(function TaskBoardQuickAccess() {
     {(open || Panel) && createPortal(<div className="task-board-layer" hidden={!open}>
       <button className="task-board-backdrop" type="button" tabIndex={-1} aria-label={text.close} onClick={() => setOpen(false)} />
       <section ref={dialog} className="task-board-dialog" id={id} role="dialog" aria-modal="true" aria-labelledby={`${id}-title`}>
-        <header className="task-board-chrome"><span><TaskBoardEmblem /><strong id={`${id}-title`}>{text.title}</strong></span><button ref={closeButton} type="button" aria-label={text.close} onClick={() => setOpen(false)}>×</button></header>
+        <header className="task-board-chrome"><span><TaskBoardEmblem /><strong id={`${id}-title`}>{text.title}</strong></span><button ref={closeButton} type="button" aria-label={text.close} onClick={() => setOpen(false)}><AppIcon name="close" className="app-icon--glyph" /></button></header>
         {Panel ? <Panel active={open} initialView={view} /> : <div className="task-board-loading" role={failed ? "alert" : "status"}><p>{failed ? text.error : text.loading}</p>{failed && <button type="button" onClick={() => setRetry((value) => value+1)}>{text.retry}</button>}</div>}
       </section>
     </div>, document.body)}

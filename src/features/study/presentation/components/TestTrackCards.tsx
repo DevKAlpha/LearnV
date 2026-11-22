@@ -6,6 +6,7 @@ import type { TestLanguage } from "@/domain/models/language-test";
 import { getLanguagePathSummary as getLanguagePath } from "@/infrastructure/data/language-path-summary";
 import { advancedPathCopy } from "@/infrastructure/i18n/advanced-path-copy";
 import { LanguageCulture } from "@/shared/ui/LanguageCulture";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 type TestTrackCardsProps = {
   languages?: TestLanguage[];
@@ -58,7 +59,7 @@ export function TestTrackCards({ languages = ["en", "ko"], introduction }: TestT
             <div className="test-track-card__footer">
               <small>{copy.tests.thirtyTests.replace("{total}", String(total)).replace("{perSkill}", String(total / 6))}</small>
               <Link to={`/tests/${track.language}`} onClick={() => setLocale(track.language)}>
-                {copy.tests.openPath}<span aria-hidden="true">→</span>
+                {copy.tests.openPath}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span>
               </Link>
             </div>
           </article>

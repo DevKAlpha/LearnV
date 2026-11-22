@@ -131,15 +131,15 @@ export function InterviewPrepPage({ learning }: { learning: LearningJourneyContr
     <div className="page interview-page" data-help-timed-running={timerRunning && secondsLeft > 0}>
       <header className="interview-hero">
         <div className="interview-hero__topline">
-          <Link className="test-back-link" to="/study"><span aria-hidden="true">←</span>{copy.interview.back}</Link>
+          <Link className="test-back-link" to="/study"><span aria-hidden="true"><AppIcon name="arrow-left" className="app-icon--glyph" /></span>{copy.interview.back}</Link>
           <span className="sticker sticker--yellow">{copy.interview.sticker}</span>
         </div>
         <h1>{copy.interview.title}</h1>
         <p>{copy.interview.intro}</p>
         <div className="interview-hero__facts">
-          <button type="button" onClick={() => scrollToSection("simulator-title")}><b>01</b>{copy.interview.factDocuments}<i aria-hidden="true">↓</i></button>
-          <button type="button" onClick={() => scrollToSection("interview-method-title")}><b>02</b>{copy.interview.factEvidence}<i aria-hidden="true">↓</i></button>
-          <button type="button" onClick={() => scrollToSection("tips-title")}><b>03</b>{copy.interview.factAdaptation}<i aria-hidden="true">↓</i></button>
+          <button type="button" onClick={() => scrollToSection("simulator-title")}><b>01</b>{copy.interview.factDocuments}<i aria-hidden="true"><AppIcon name="arrow-down" className="app-icon--glyph" /></i></button>
+          <button type="button" onClick={() => scrollToSection("interview-method-title")}><b>02</b>{copy.interview.factEvidence}<i aria-hidden="true"><AppIcon name="arrow-down" className="app-icon--glyph" /></i></button>
+          <button type="button" onClick={() => scrollToSection("tips-title")}><b>03</b>{copy.interview.factAdaptation}<i aria-hidden="true"><AppIcon name="arrow-down" className="app-icon--glyph" /></i></button>
         </div>
       </header>
 
@@ -154,7 +154,7 @@ export function InterviewPrepPage({ learning }: { learning: LearningJourneyContr
         <p>{learningLinkCopy.introduction}</p>
         <div className="interview-learning-bridge__actions">
           <button type="button" onClick={reviewLinkedMaterial}><AppIcon name="book" />{learningLinkCopy.review}</button>
-          <button type="button" onClick={practiseLinkedFocus}><AppIcon name="chat" />{learningLinkCopy.practise}<span aria-hidden="true">→</span></button>
+          <button type="button" onClick={practiseLinkedFocus}><AppIcon name="chat" />{learningLinkCopy.practise}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></button>
         </div>
       </section>
 
@@ -183,7 +183,7 @@ export function InterviewPrepPage({ learning }: { learning: LearningJourneyContr
             <strong>{copy.interview.selfCheck}</strong>
             {copy.interview.rubric.map((item, index) => <label key={item}><input type="checkbox" checked={checked[index]} onChange={(event) => updateCurrent({ checked: checked.map((value, itemIndex) => itemIndex === index ? event.target.checked : value) })} /><span>{item}</span></label>)}
           </div>
-          <div className="interview-question-navigation"><button type="button" onClick={() => changePractice(-1)}><span>←</span>{copy.ui.previous}</button><button className="interview-next-button" type="button" onClick={() => changePractice(1)}>{copy.interview.nextQuestion}<span>→</span></button></div>
+          <div className="interview-question-navigation"><button type="button" onClick={() => changePractice(-1)}><span aria-hidden="true"><AppIcon name="arrow-left" className="app-icon--glyph" /></span>{copy.ui.previous}</button><button className="interview-next-button" type="button" onClick={() => changePractice(1)}>{copy.interview.nextQuestion}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></button></div>
         </article>
         {syncApiBase && (
           <Suspense fallback={null}>
@@ -206,13 +206,13 @@ export function InterviewPrepPage({ learning }: { learning: LearningJourneyContr
       <section className="interview-video" aria-labelledby="video-title">
         <div className="section-heading"><div><span className="eyebrow">{copy.interview.videoKicker}</span><h2 id="video-title">{copy.interview.videoTitle}</h2></div></div>
         <div className="interview-video__frame"><LiteYouTube videoId="VZhCWLIhcnA" title={copy.interview.videoTitle} /></div>
-        <div className="interview-video__copy"><span>{copy.interview.experienceBadge}</span><p>{copy.interview.videoText}</p><a href="https://www.youtube.com/watch?v=VZhCWLIhcnA" target="_blank" rel="noreferrer">{copy.interview.openYoutube} ↗</a></div>
+        <div className="interview-video__copy"><span>{copy.interview.experienceBadge}</span><p>{copy.interview.videoText}</p><a href="https://www.youtube.com/watch?v=VZhCWLIhcnA" target="_blank" rel="noreferrer">{copy.interview.openYoutube} <AppIcon name="external" className="app-icon--glyph" /></a></div>
       </section>
 
       <section className="interview-sources">
         <span className="eyebrow">{copy.interview.sourcesTitle}</span>
-        <a href={interview2027.noticeUrl} target="_blank" rel="noopener noreferrer">Study in Korea · GKS-U 2027 ↗</a>
-        <a href="https://overseas.mofa.go.kr/es-es/brd/m_8065/list.do" target="_blank" rel="noreferrer">Embajada de Corea en España · avisos ↗</a>
+        <a href={interview2027.noticeUrl} target="_blank" rel="noopener noreferrer">Study in Korea · GKS-U 2027 <AppIcon name="external" className="app-icon--glyph" /></a>
+        <a href="https://overseas.mofa.go.kr/es-es/brd/m_8065/list.do" target="_blank" rel="noreferrer">Embajada de Corea en España · avisos <AppIcon name="external" className="app-icon--glyph" /></a>
       </section>
     </div>
   );

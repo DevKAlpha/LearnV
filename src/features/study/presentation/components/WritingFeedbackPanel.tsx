@@ -2,6 +2,7 @@ import "@/styles/tailwind-study.css";
 import type { WritingAnalysis, WritingCheckId } from "@/domain/models/writing-feedback";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { writingFeedbackCopy, writingFeedbackMessages } from "@/infrastructure/i18n/writing-feedback-copy";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 type Props = {
   analysis: WritingAnalysis;
@@ -11,7 +12,7 @@ type Props = {
   improved?: readonly WritingCheckId[];
 };
 
-const marker = { ok: "✓", warn: "!", missing: "○" } as const;
+const marker = { ok: <AppIcon name="check" className="app-icon--glyph" />, warn: "!", missing: "○" } as const;
 const tone = {
   ok: "border-current/30",
   warn: "border-edge bg-[color-mix(in_srgb,var(--yellow)_18%,var(--paper))]",
@@ -40,7 +41,7 @@ export function WritingFeedbackPanel({ analysis, minimum, maximum, targetGrammar
             <span>
               <span className="sr-only">{copy[check.status]}: </span>
               {messages[check.id](check, context)}
-              {improved.includes(check.id) && <strong className="ml-1 text-sm">↑ {copy.improved}</strong>}
+              {improved.includes(check.id) && <strong className="ml-1 text-sm"><span aria-hidden="true">↑</span> {copy.improved}</strong>}
             </span>
           </li>
         ))}

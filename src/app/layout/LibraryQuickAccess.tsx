@@ -5,6 +5,7 @@ import { useI18n } from "@/application/i18n/I18nContext";
 import { libraryTriggerLabels } from "@/infrastructure/i18n/library-trigger-copy";
 import { LibraryEmblem } from "@/shared/ui/LibraryArtwork";
 import "@/styles/library-trigger.css";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 export function LibraryQuickAccess() {
   const { locale } = useI18n();
@@ -35,7 +36,7 @@ export function LibraryQuickAccess() {
     {open && createPortal(<div className="library-layer">
       <button type="button" className="library-backdrop" aria-label={text.close} tabIndex={-1} onClick={() => setOpen(false)} />
       <section ref={dialog} id={id} className="library-dialog" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`}>
-        <header className="library-dialog__chrome"><span><LibraryEmblem /><strong id={`${id}-title`}>{text.kicker}</strong></span><button ref={closeButton} type="button" aria-label={text.close} onClick={() => setOpen(false)}>×</button></header>
+        <header className="library-dialog__chrome"><span><LibraryEmblem /><strong id={`${id}-title`}>{text.kicker}</strong></span><button ref={closeButton} type="button" aria-label={text.close} onClick={() => setOpen(false)}><AppIcon name="close" className="app-icon--glyph" /></button></header>
         {Panel ? <Panel /> : <div className="library-load" role={failed ? "alert" : "status"}><p>{failed ? text.error : text.loading}</p>{failed && <button type="button" onClick={() => setRetry((value) => value + 1)}>{text.retry}</button>}</div>}
       </section>
     </div>, document.body)}

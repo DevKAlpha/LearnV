@@ -1,3 +1,5 @@
+import { AppIcon, type AppIconName } from "./AppIcon";
+
 /** Original, decorative vectors. Flat fills stay crisp without filters or image requests. */
 export function JourneyCoverArt() {
   return <svg className="journey-cover-art" viewBox="0 0 112 86" fill="none" aria-hidden="true" focusable="false">
@@ -14,12 +16,9 @@ export function JourneyCoverArt() {
   </svg>;
 }
 
-export function JourneyStatArt({ kind }: { kind: "streak" | "best" | "sessions" | "time" | "skills" }) {
-  return <svg className="journey-stat-art" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-    {kind === "streak" && <><path d="M4 6h16v15H4ZM4 10h16M8 3v5M16 3v5" /><path d="m8 15 3 3 5-5" /></>}
-    {kind === "best" && <><path d="m12 3 3 6 6 1-4.5 4.5 1 6.5-5.5-3-5.5 3 1-6.5L3 10l6-1Z" /><path d="m9 12 2 2 4-4" /></>}
-    {kind === "sessions" && <><path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2ZM12 7v14M6 10l3 1M15 11l3-1" /></>}
-    {kind === "time" && <><circle cx="12" cy="13" r="8" /><path d="M12 9v5l3 2M9 2h6M12 2v3M18 5l2 2" /></>}
-    {kind === "skills" && <><path d="M4 20V12h4v8M10 20V8h4v12M16 20V4h4v16M3 20h18" /><path d="m4 7 5-4 4 2 5-3" /></>}
-  </svg>;
+const STAT_ICONS = { streak: "calendar-check", best: "award", sessions: "book-open", time: "stopwatch", skills: "chart" } as const satisfies Record<string, AppIconName>;
+
+/** Journey stats use the shared AppIcon geometry inside a small framed tile. */
+export function JourneyStatArt({ kind }: { kind: keyof typeof STAT_ICONS }) {
+  return <AppIcon name={STAT_ICONS[kind]} className="journey-stat-art" />;
 }
