@@ -6,7 +6,7 @@ import { useMeasuredLevels } from "@/application/controllers/useMeasuredLevels";
 import { checkAgeLimit, ENGLISH_LEVELS, isValidBirthDate, KOREAN_LEVELS, lastEligibleEntryYear, MAX_MAJOR_LENGTH, TRACKS } from "@/domain/models/applicant-profile";
 import { gksProfileCopy } from "@/infrastructure/i18n/gks-profile-copy";
 
-const field = "min-h-11 w-full rounded-xl border-2 border-edge bg-paper px-3 text-base text-fg";
+const field = "ui-field w-full text-base";
 const label = "grid gap-1 font-bold";
 const dateLocales = { es: "es-ES", en: "en-GB", ko: "ko-KR" } as const;
 
@@ -25,7 +25,7 @@ export function ApplicantProfileEditor() {
   const formatDate = (date: string) => new Intl.DateTimeFormat(dateLocales[locale], { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
 
   return (
-    <section className="my-4 grid gap-4 rounded-3xl border-2 border-edge bg-paper p-[clamp(16px,4vw,28px)] text-left text-fg" aria-labelledby={`${id}-title`}>
+    <section className="ui-panel my-4 gap-4 p-[clamp(16px,4vw,28px)] text-left" aria-labelledby={`${id}-title`}>
       <div className="grid gap-1">
         <h2 id={`${id}-title`} className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{copy.editorTitle}</h2>
         <p className="m-0 text-[0.95rem] leading-relaxed">{copy.editorIntro}</p>

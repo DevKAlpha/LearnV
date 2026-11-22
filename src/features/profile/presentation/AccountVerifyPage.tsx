@@ -48,11 +48,11 @@ export function AccountVerifyPage() {
 
   return (
     <div className="page">
-      <section className="mx-auto my-6 grid max-w-xl gap-4 rounded-3xl border-2 border-edge bg-paper p-[clamp(18px,5vw,32px)] text-left text-fg" aria-labelledby="account-verify-title">
+      <section className="ui-panel mx-auto my-6 max-w-xl gap-4 p-[clamp(18px,5vw,32px)] text-left" aria-labelledby="account-verify-title">
         <h1 id="account-verify-title" className="m-0 text-[clamp(1.5rem,5vw,2rem)] leading-tight">{copy.verify.title}</h1>
         {(state === "ready" || state === "confirming" || state === "error") && <p className="m-0 leading-relaxed">{copy.verify.intro}</p>}
         {(state === "ready" || state === "confirming" || state === "error") && (
-          <button type="button" className="min-h-11 w-fit cursor-pointer rounded-full border-2 border-ink bg-accent px-5 font-extrabold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-60" disabled={state === "confirming"} onClick={() => void confirm()}>
+          <button type="button" className="ui-btn w-fit border-ink bg-accent px-5 text-ink disabled:opacity-60" disabled={state === "confirming"} onClick={() => void confirm()}>
             {state === "confirming" ? copy.verify.confirming : copy.verify.confirm}
           </button>
         )}

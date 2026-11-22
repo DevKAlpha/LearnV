@@ -12,7 +12,7 @@ import { immersionCopy } from "@/infrastructure/i18n/immersion-copy";
 import { earnStoredSticker } from "@/shared/effects/celebrate";
 import { AppIcon } from "@/shared/ui/AppIcon";
 
-const listenButton = "inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-edge bg-paper px-3 font-extrabold text-fg focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current";
+const listenButton = "ui-btn inline-flex min-w-11 shrink-0 items-center justify-center border-edge bg-paper px-3 text-fg";
 
 /**
  * Today's Korean festival, or the next one within two months, with a three-expression
@@ -40,7 +40,7 @@ export function CulturalCalendarCard() {
   };
 
   return (
-    <section className="my-4 grid gap-3 rounded-3xl border-2 border-edge bg-paper p-[clamp(16px,4vw,28px)] text-left text-fg" aria-labelledby="culture-calendar-title" data-culture-calendar={festival.id}>
+    <section className="ui-panel my-4 gap-3 p-[clamp(16px,4vw,28px)] text-left" aria-labelledby="culture-calendar-title" data-culture-calendar={festival.id}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
           <span className="eyebrow">{copy.kicker} · {when}</span>

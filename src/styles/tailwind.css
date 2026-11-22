@@ -21,3 +21,4 @@
 
 /* Theme mapping shared with the lazily loaded study sheet (tailwind-study.css). */
 @import "./tailwind-theme.css";
+@import "./tailwind-primitives.css";

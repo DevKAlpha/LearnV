@@ -7,10 +7,10 @@ import { accountCopy } from "@/infrastructure/i18n/account-copy";
 import type { AgeBand } from "@/infrastructure/sync/sync-api-client";
 import { downloadText } from "@/shared/ui/download-text";
 
-const button = "min-h-11 cursor-pointer rounded-full border-2 px-4 font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-60";
+const button = "ui-btn px-4 disabled:opacity-60";
 const primary = `${button} border-ink bg-accent text-ink`;
 const secondary = `${button} border-edge bg-paper text-fg`;
-const field = "min-h-11 w-full max-w-md rounded-xl border-2 border-edge bg-paper px-3 text-fg";
+const field = "ui-field w-full max-w-md";
 const dateLocales: Record<Locale, string> = { es: "es-ES", en: "en-GB", ko: "ko-KR" };
 
 /**
@@ -43,7 +43,7 @@ export function AccountSyncPanel({ locale }: { locale: Locale }) {
   const when = meta.lastSyncAt ? new Intl.DateTimeFormat(dateLocales[locale], { dateStyle: "medium", timeStyle: "short" }).format(new Date(meta.lastSyncAt)) : null;
 
   return (
-    <section className="my-4 grid gap-3 rounded-3xl border-2 border-edge bg-paper p-[clamp(16px,4vw,28px)] text-left text-fg" aria-labelledby={`${ids}-title`}>
+    <section className="ui-panel my-4 gap-3 p-[clamp(16px,4vw,28px)] text-left" aria-labelledby={`${ids}-title`}>
       <div className="grid gap-1">
         <h2 id={`${ids}-title`} className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{copy.title}</h2>
         <p className="m-0 text-[0.95rem] leading-relaxed">{copy.intro}</p>

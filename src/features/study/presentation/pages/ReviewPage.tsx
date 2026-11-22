@@ -18,10 +18,10 @@ type Copy = (typeof reviewCopy)[keyof typeof reviewCopy];
 type Filter = "all" | ReviewLanguage;
 type Outcome = { correct: boolean; transcriptUsed?: boolean };
 
-const button = "min-h-11 cursor-pointer rounded-full border-2 px-5 py-2 font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-50";
+const button = "ui-btn px-5 py-2 disabled:opacity-50";
 const primary = `${button} border-ink bg-accent text-ink`;
 const secondary = `${button} border-edge bg-paper text-fg`;
-const panel = "grid gap-3 rounded-3xl border-2 border-edge bg-paper p-[clamp(16px,4vw,28px)] text-fg";
+const panel = "ui-panel gap-3 p-[clamp(16px,4vw,28px)]";
 /** Speech synthesis is needed for dictation; without it those cards are left out. */
 const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
 
@@ -150,7 +150,7 @@ function CardView({ card, cardState, copy, locale, onDone, onRemove }: { card: R
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            className="min-h-11 rounded-xl border-2 border-edge bg-paper px-3 text-lg text-fg"
+            className="ui-field text-lg"
             value={typed}
             readOnly={outcome !== null}
             onChange={(event) => setTyped(event.target.value)}
@@ -267,7 +267,7 @@ export function ReviewPage() {
           <fieldset className="m-0 flex flex-wrap gap-2 border-0 p-0">
             <legend className="sr-only">{copy.filter}</legend>
             {filters.map(([value, label]) => (
-              <label key={value} className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border-2 px-4 font-extrabold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 ${filter === value ? "border-ink bg-accent text-ink" : "border-edge bg-paper text-fg"}`}>
+              <label key={value} className={`ui-chip font-extrabold ${filter === value ? "border-ink bg-accent text-ink" : "border-edge bg-paper text-fg"}`}>
                 <input className="sr-only" type="radio" name="review-filter" value={value} checked={filter === value} onChange={() => setFilter(value)} />
                 {label}
               </label>

@@ -40,7 +40,7 @@ export function DocumentSchedule({ completed, labels }: Props) {
   };
 
   return (
-    <section className="my-4 grid gap-3 rounded-3xl border-2 border-edge bg-paper p-[clamp(16px,4vw,28px)] text-left text-fg" aria-labelledby="document-schedule-title">
+    <section className="ui-panel my-4 gap-3 p-[clamp(16px,4vw,28px)] text-left" aria-labelledby="document-schedule-title">
       <div className="grid gap-1">
         <h2 id="document-schedule-title" className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{copy.deadlineTitle(cycle.entryYear)}</h2>
         <p className="m-0 text-[0.95rem] leading-relaxed">{copy.deadlineText(format(cycle.submissionDeadline))}</p>
@@ -56,7 +56,7 @@ export function DocumentSchedule({ completed, labels }: Props) {
               </span>
               <button
                 type="button"
-                className={`min-h-11 cursor-pointer rounded-full border-2 px-4 font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-not-allowed ${onBoard ? "border-edge bg-paper text-fg opacity-80" : "border-ink bg-accent text-ink"}`}
+                className={`ui-btn px-4 ${onBoard ? "border-edge bg-paper text-fg opacity-80" : "border-ink bg-accent text-ink"}`}
                 disabled={onBoard || full}
                 onClick={() => add(document.id, start)}
               >

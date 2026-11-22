@@ -125,7 +125,7 @@ export function DailyPlanCard({ ticked, toggle, streak, shieldUsed, onStatus }: 
       {dueOnBoard > 0 && (
         <p className="m-0 flex flex-wrap items-center gap-2 text-[0.95rem]">
           <span>{copy.plan.board(dueOnBoard)}</span>
-          <button type="button" className="min-h-11 cursor-pointer rounded-full border-2 border-edge bg-paper px-4 font-extrabold text-fg focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current" onClick={() => emitLearnvEvent("learnv:open-task-board", { view: "today" })}>{copy.plan.openBoard}</button>
+          <button type="button" className="ui-btn border-edge bg-paper px-4 text-fg" onClick={() => emitLearnvEvent("learnv:open-task-board", { view: "today" })}>{copy.plan.openBoard}</button>
         </p>
       )}
       <p className="m-0 text-sm leading-relaxed">

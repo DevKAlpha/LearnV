@@ -13,8 +13,8 @@ import { AppIcon } from "@/shared/ui/AppIcon";
 type Copy = (typeof placementCopy)[keyof typeof placementCopy];
 type Results = Partial<Record<PlacementSkill, boolean[]>>;
 
-const panel = "grid gap-3 rounded-3xl border-2 border-edge bg-paper p-[clamp(16px,4vw,28px)] text-fg";
-const button = "min-h-11 w-fit cursor-pointer rounded-full border-2 px-5 py-2 font-extrabold no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-50";
+const panel = "ui-panel gap-3 p-[clamp(16px,4vw,28px)]";
+const button = "ui-btn w-fit px-5 py-2 no-underline disabled:opacity-50";
 const primary = `${button} border-ink bg-accent text-ink`;
 const secondary = `${button} border-edge bg-paper text-fg`;
 

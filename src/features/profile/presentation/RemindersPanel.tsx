@@ -10,7 +10,7 @@ import { reminderStore } from "@/infrastructure/data/reminder-store";
 import { dailyHabitCopy } from "@/infrastructure/i18n/daily-habit-copy";
 import { downloadText } from "@/shared/ui/download-text";
 
-const button = "min-h-11 cursor-pointer rounded-full border-2 px-4 font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-60";
+const button = "ui-btn px-4 disabled:opacity-60";
 const primary = `${button} border-ink bg-accent text-ink`;
 const secondary = `${button} border-edge bg-paper text-fg`;
 
@@ -47,7 +47,7 @@ export function RemindersPanel() {
   const toggle = (key: keyof CalendarParts) => setParts((current) => ({ ...current, [key]: !current[key] }));
 
   return (
-    <section className="my-4 grid gap-3 rounded-3xl border-2 border-edge bg-paper p-[clamp(16px,4vw,28px)] text-left text-fg" aria-labelledby="reminders-title">
+    <section className="ui-panel my-4 gap-3 p-[clamp(16px,4vw,28px)] text-left" aria-labelledby="reminders-title">
       <div className="grid gap-1">
         <h2 id="reminders-title" className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{copy.title}</h2>
         <p className="m-0 text-[0.95rem] leading-relaxed">{copy.intro}</p>
@@ -55,7 +55,7 @@ export function RemindersPanel() {
       </div>
       <label className="grid w-fit gap-1 font-extrabold">
         {copy.time}
-        <input type="time" className="min-h-11 rounded-xl border-2 border-edge bg-paper px-3 font-normal text-fg" value={settings.time} onChange={(event) => { if (event.target.value) reminderStore.set({ ...settings, time: event.target.value, lastShown: null }); }} />
+        <input type="time" className="ui-field font-normal" value={settings.time} onChange={(event) => { if (event.target.value) reminderStore.set({ ...settings, time: event.target.value, lastShown: null }); }} />
       </label>
       {permission === "unsupported" ? <p className="m-0">{copy.unsupported}</p> : (
         <div className="flex flex-wrap gap-2">

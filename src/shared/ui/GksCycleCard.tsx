@@ -6,7 +6,7 @@ import { ACTION_ROUTES } from "./gks-action-routes";
 import { gksProfileCopy } from "@/infrastructure/i18n/gks-profile-copy";
 import { AppIcon } from "@/shared/ui/AppIcon";
 
-const link = "inline-flex min-h-11 w-fit items-center rounded-full border-2 border-ink bg-accent px-5 py-2 font-extrabold text-ink no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current";
+const link = "ui-btn inline-flex w-fit items-center border-ink bg-accent px-5 py-2 text-ink no-underline";
 
 /** "You are here" in the GKS-U cycle with the one next action that matters now. */
 export function GksCycleCard() {
@@ -18,7 +18,7 @@ export function GksCycleCard() {
   const target = ACTION_ROUTES[cycle.action];
   const external = target.startsWith("https://");
   return (
-    <section className="my-4 grid gap-2 rounded-3xl border-2 border-edge bg-paper p-[clamp(16px,3.5vw,24px)] text-left text-fg" aria-labelledby="gks-cycle-card-title">
+    <section className="ui-panel my-4 gap-2 p-[clamp(16px,3.5vw,24px)] text-left" aria-labelledby="gks-cycle-card-title">
       <span className="eyebrow">{copy.kicker} · {copy.cycle(cycle.entryYear)}</span>
       <p className="m-0 text-sm font-extrabold uppercase tracking-wide">{copy.here}: {phase.title}</p>
       <h2 id="gks-cycle-card-title" className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{action.title}</h2>

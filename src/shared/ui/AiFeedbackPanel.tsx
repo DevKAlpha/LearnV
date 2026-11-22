@@ -7,7 +7,7 @@ import { useAiFeedback, type AiFeedbackRequest } from "@/application/controllers
 import { aiFeedbackCopy } from "@/infrastructure/i18n/ai-feedback-copy";
 import { AppIcon } from "@/shared/ui/AppIcon";
 
-const button = "min-h-11 w-fit cursor-pointer rounded-full border-2 px-4 font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-60";
+const button = "ui-btn w-fit px-4 disabled:opacity-60";
 const primary = `${button} border-ink bg-accent text-ink`;
 const secondary = `${button} border-edge bg-paper text-fg`;
 
@@ -43,7 +43,7 @@ export function AiFeedbackPanel({ request, text, textLanguage }: Props) {
   const result = ai.result;
 
   return (
-    <section className="grid gap-3 rounded-3xl border-2 border-edge bg-paper p-[clamp(16px,4vw,24px)] text-left text-fg" aria-labelledby={`${id}-title`} aria-busy={ai.busy === "ask"} data-ai-feedback>
+    <section className="ui-panel gap-3 p-[clamp(16px,4vw,24px)] text-left" aria-labelledby={`${id}-title`} aria-busy={ai.busy === "ask"} data-ai-feedback>
       <div className="grid gap-1">
         <span className="eyebrow">{copy.kicker}</span>
         <h3 id={`${id}-title`} className="m-0 text-xl leading-tight">{copy.title}</h3>

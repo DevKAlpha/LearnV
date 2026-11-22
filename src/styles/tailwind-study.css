@@ -37,3 +37,4 @@
 @source "../shared/ui/AiFeedbackPanel.tsx";
 
 @import "./tailwind-theme.css";
+@import "./tailwind-primitives.css";

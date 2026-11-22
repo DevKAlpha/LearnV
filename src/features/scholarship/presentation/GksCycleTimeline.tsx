@@ -26,13 +26,13 @@ export function GksCycleTimeline() {
       <fieldset className="m-0 flex flex-wrap items-center gap-2 border-0 p-0">
         <legend className="mb-1 font-extrabold">{copy.statusLabel}</legend>
         {(["preparing", "applied"] as const).map((status) => (
-          <label key={status} className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 px-4 font-bold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 ${cycle.status === status ? "border-ink bg-accent text-ink" : "border-edge bg-paper text-fg"}`}>
+          <label key={status} className={`ui-chip gap-2 font-bold ${cycle.status === status ? "border-ink bg-accent text-ink" : "border-edge bg-paper text-fg"}`}>
             <input className="sr-only" type="radio" name="gks-application-status" checked={cycle.status === status} onChange={() => update({ applicationStatus: status })} />
             {status === "preparing" ? copy.preparing : copy.applied}
           </label>
         ))}
       </fieldset>
-      <div className="grid gap-2 rounded-3xl border-2 border-edge bg-paper p-[clamp(16px,3.5vw,24px)] text-fg">
+      <div className="ui-panel gap-2 p-[clamp(16px,3.5vw,24px)]">
         <h3 id="gks-cycle-timeline-title" className="m-0 text-lg">{copy.timelineTitle} · {copy.cycle(cycle.entryYear)}</h3>
         <ol className="m-0 grid list-none gap-2 p-0">
           {cycle.timeline.map((milestone) => {
@@ -50,7 +50,7 @@ export function GksCycleTimeline() {
           })}
         </ol>
         <small>{copy.estimateNote}</small>
-        <button type="button" className="min-h-11 w-fit cursor-pointer rounded-full border-2 border-edge bg-paper px-4 font-extrabold text-fg focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current" onClick={addToCalendar}>{dailyHabitCopy[locale].reminders.gksButton} (.ics)</button>
+        <button type="button" className="ui-btn w-fit border-edge bg-paper px-4 text-fg" onClick={addToCalendar}>{dailyHabitCopy[locale].reminders.gksButton} (.ics)</button>
       </div>
     </section>
   );

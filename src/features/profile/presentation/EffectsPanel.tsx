@@ -6,7 +6,7 @@ import { effectsStore } from "@/infrastructure/data/effects-store";
 import { immersionCopy } from "@/infrastructure/i18n/immersion-copy";
 import { celebrate, prefersReducedMotion } from "@/shared/effects/celebrate";
 
-const button = "min-h-11 w-fit cursor-pointer rounded-full border-2 border-edge bg-paper px-4 font-extrabold text-fg focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current";
+const button = "ui-btn w-fit border-edge bg-paper px-4 text-fg";
 
 /** Celebrations, sound, vibration and the seasonal theme. Stored on this device only. */
 export function EffectsPanel() {
@@ -24,7 +24,7 @@ export function EffectsPanel() {
   );
 
   return (
-    <section className="my-4 grid gap-3 rounded-3xl border-2 border-edge bg-paper p-[clamp(16px,4vw,28px)] text-left text-fg" aria-labelledby="effects-title" data-effects-panel>
+    <section className="ui-panel my-4 gap-3 p-[clamp(16px,4vw,28px)] text-left" aria-labelledby="effects-title" data-effects-panel>
       <div className="grid gap-1">
         <span className="eyebrow">{copy.kicker}</span>
         <h2 id="effects-title" className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{copy.title}</h2>

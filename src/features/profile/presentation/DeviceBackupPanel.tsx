@@ -17,7 +17,7 @@ import { AppIcon } from "@/shared/ui/AppIcon";
 const dateLocales: Record<Locale, string> = { es: "es-ES", en: "en-GB", ko: "ko-KR" };
 
 // Tailwind utilities (see styles/tailwind.css). Colours follow the theme through CSS variables.
-const button = "min-h-11 cursor-pointer rounded-full border-2 px-4 py-2.5 font-extrabold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-current";
+const button = "ui-btn px-4 py-2.5 focus-visible:outline-offset-3";
 const primaryButton = `${button} border-ink bg-accent text-[#241a24] shadow-[2px_3px_0_var(--ink)]`;
 const secondaryButton = `${button} border-current bg-transparent text-inherit`;
 

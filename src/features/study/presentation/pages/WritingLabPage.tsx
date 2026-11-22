@@ -23,8 +23,8 @@ function taskText(task: WritingLabTask): string {
 
 type Copy = (typeof writingLabCopy)[keyof typeof writingLabCopy];
 
-const panel = "grid gap-3 rounded-3xl border-2 border-edge bg-paper p-[clamp(16px,4vw,28px)] text-fg";
-const button = "min-h-11 cursor-pointer rounded-full border-2 px-5 py-2 font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-50";
+const panel = "ui-panel gap-3 p-[clamp(16px,4vw,28px)]";
+const button = "ui-btn px-5 py-2 disabled:opacity-50";
 
 /** The chart as a data table with proportional bars: readable by screen readers as a table. */
 function ChartTable({ chart, copy, locale }: { chart: ChartData; copy: Copy; locale: "es" | "en" | "ko" }) {

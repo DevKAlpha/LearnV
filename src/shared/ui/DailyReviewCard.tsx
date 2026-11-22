@@ -6,7 +6,7 @@ import { reviewDeck } from "@/infrastructure/data/review-deck-cards";
 import { reviewCopy } from "@/infrastructure/i18n/review-copy";
 import { AppIcon } from "@/shared/ui/AppIcon";
 
-const link = "inline-flex min-h-11 items-center rounded-full border-2 px-5 py-2 font-extrabold no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current";
+const link = "ui-btn inline-flex items-center px-5 py-2 no-underline";
 
 /**
  * Today's spaced-review load with a direct entry. Loaded lazily (it carries the deck), so it
@@ -18,7 +18,7 @@ export function DailyReviewCard({ tools = false }: { tools?: boolean }) {
   const { summary } = useReviewDeck(reviewDeck);
   const pending = summary.due + summary.fresh;
   return (
-    <section className="my-4 grid gap-2.5 rounded-3xl border-2 border-edge bg-paper p-[clamp(16px,3.5vw,24px)] text-left text-fg" aria-labelledby="daily-review-title">
+    <section className="ui-panel my-4 gap-2.5 p-[clamp(16px,3.5vw,24px)] text-left" aria-labelledby="daily-review-title">
       <span className="eyebrow">{copy.todayKicker}</span>
       <h2 id="daily-review-title" className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">
         {pending > 0 ? copy.pending(summary.due, summary.fresh) : copy.upToDate}

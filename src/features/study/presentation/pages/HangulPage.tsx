@@ -30,10 +30,10 @@ const LIAISON: [string, string][] = [["음악", "으막"], ["한국어", "한구
 const QUIZ_POOL = [..."가나다라마바사아자차카타파하고노도로모보소오조구누두루무부수우주학생한국글밥물산강집책문길꽃옷밤빵떡쌀커피김치"];
 const QUIZ_LENGTH = 8;
 
-const section = "grid gap-3 rounded-3xl border-2 border-edge bg-paper p-[clamp(16px,4vw,28px)] text-fg";
+const section = "ui-panel gap-3 p-[clamp(16px,4vw,28px)]";
 const heading = "m-0 text-[clamp(1.25rem,4vw,1.6rem)] leading-tight";
 const tile = "grid min-h-20 min-w-0 cursor-pointer place-items-center gap-0.5 rounded-2xl border-2 px-2 py-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current";
-const button = "min-h-11 cursor-pointer rounded-full border-2 px-5 py-2 font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-50";
+const button = "ui-btn px-5 py-2 disabled:opacity-50";
 
 function LetterGrid({ letters, example, speak, copy }: { letters: readonly string[]; example: (letter: string) => string; speak: (text: string) => void; copy: Copy }) {
   return (
