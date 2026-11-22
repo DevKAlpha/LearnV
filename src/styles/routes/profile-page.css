@@ -21,8 +21,14 @@
   color: inherit;
   transition: background 180ms ease, transform 180ms ease;
 }
+@media (prefers-reduced-motion: reduce) {
+  .profile-field { transition: background 180ms ease; }
+}
 /* The hover nudge moves the text, not the padding: no layout work per frame (Phase 9.5). */
 .profile-field > * { transition: transform 180ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .profile-field > * { transition: none; }
+}
 .profile-field:last-child { border-bottom: 0; }
 @media (hover: hover) {
   .profile-field:hover { background: color-mix(in srgb, var(--pink) 15%, transparent); }
@@ -42,6 +48,9 @@
   cursor: default;
   user-select: none;
   transition: transform 180ms ease, color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-credit { transition: color 180ms ease, background 180ms ease, box-shadow 180ms ease; }
 }
 .profile-credit:active { transform: scale(0.97); }
 .profile-credit__button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }

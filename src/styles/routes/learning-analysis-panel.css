@@ -41,6 +41,9 @@
 .analysis-skill h3 { margin: 7px 0 10px; font-size: var(--text-base); }
 .analysis-skill__bar { overflow: hidden; height: 8px; border: 1.5px solid var(--ink); border-radius: 999px; background: rgba(255,255,255,0.82); }
 .analysis-skill__bar i { display: block; height: 100%; border-right: 1px solid var(--ink); background: var(--purple); transition: width 360ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .analysis-skill__bar i { transition: none; }
+}
 .analysis-skill--starting .analysis-skill__bar i { background: var(--pink); }
 .analysis-skill--developing .analysis-skill__bar i { background: var(--yellow); }
 .analysis-skill--solid .analysis-skill__bar i,

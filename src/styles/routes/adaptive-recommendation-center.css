@@ -51,6 +51,9 @@
   .adaptive-material {
     transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
   }
+  @media (prefers-reduced-motion: reduce) {
+    .adaptive-material { transition: box-shadow 200ms ease; }
+  }
   .adaptive-material:hover {
     transform: translate3d(0, -3px, 0);
     box-shadow: 0 12px 24px rgba(51, 41, 58, 0.12);

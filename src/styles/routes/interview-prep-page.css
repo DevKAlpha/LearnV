@@ -6,6 +6,9 @@
 .interview-hero__facts { display: grid; gap: 8px; margin-top: 25px; }
 .interview-hero__facts b { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: var(--ink); color: white; font-size: var(--text-xs); }
 .interview-hero__facts i { font-size: 0.85rem; font-style: normal; transition: transform 180ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .interview-hero__facts i { transition: none; }
+}
 @media (hover: hover) {
   .interview-hero__facts button:hover i { transform: translateY(3px); }
 }

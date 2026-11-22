@@ -31,6 +31,9 @@
 }
 .starter-steps strong { font-size: var(--text-xs); line-height: 1.25; }
 .starter-steps i { color: var(--yellow); font-size: var(--text-base); font-style: normal; font-weight: 950; transition: transform 180ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .starter-steps i { transition: none; }
+}
 @media (hover: hover) {
   .starter-steps a:hover { border-color: rgba(255,255,255,0.8); background: rgba(44,18,56,0.52); transform: translateY(-1px); }
 }

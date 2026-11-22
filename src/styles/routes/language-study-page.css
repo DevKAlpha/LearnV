@@ -123,6 +123,9 @@
 .test-track-target { align-self: flex-start; margin-top: 28px; color: #fff2ad; }
 .test-track-progress { margin-top: auto; padding-top: 20px; }
 .test-track-progress i { display: block; height: 100%; border-radius: inherit; background: var(--yellow); transition: width 260ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .test-track-progress i { transition: none; }
+}
 .test-track-progress strong { font-size: var(--text-xs); }
 .test-track-card__footer { margin-top: 13px; }
 

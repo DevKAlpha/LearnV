@@ -41,6 +41,9 @@
   cursor: pointer;
   transition: opacity 180ms ease, background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
 }
+@media (prefers-reduced-motion: reduce) {
+  .document-card { transition: opacity 180ms ease, background 180ms ease, box-shadow 180ms ease; }
+}
 .document-card--done {
   background: #e8f4cc;
   opacity: 0.75;

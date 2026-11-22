@@ -36,6 +36,9 @@
 :root[data-theme="dark"] .listening-media-card__body p { color: #dbe4ef; }
 .session-progress { height: 13px; overflow: hidden; border: 1.5px solid var(--ink); border-radius: 999px; background: rgba(23,23,23,0.12); }
 .session-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--test-accent), var(--yellow)); transition: width 260ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .session-progress span { transition: none; }
+}
 .session-timer { display: grid; min-width: 62px; gap: 1px; text-align: right; }
 .session-timer strong { font-size: 0.76rem; }
 .session-timer--active strong { color: var(--test-accent); font-size: 0.9rem; }
@@ -118,6 +121,9 @@
   cursor: pointer;
   transition: border 160ms ease, background 160ms ease, transform 160ms ease;
 }
+@media (prefers-reduced-motion: reduce) {
+  .answer-option { transition: border 160ms ease, background 160ms ease; }
+}
 @media (hover: hover) {
   .answer-option:hover { transform: translateY(-1px); }
 }
@@ -180,6 +186,9 @@
 .answer-review-item summary span { display: grid; width: 32px; height: 32px; place-items: center; border: 1.5px solid var(--ink); border-radius: 10px; font-weight: 950; }
 .answer-review-item summary strong { font-size: var(--text-xs); }
 .answer-review-item summary i { font-style: normal; font-weight: 900; transition: transform 160ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .answer-review-item summary i { transition: none; }
+}
 .answer-review-item[open] summary i { transform: rotate(45deg); }
 .answer-review-item > div { padding: 4px 14px 16px; border-top: 1px solid var(--line); }
 .answer-review-prompt { margin: 13px 0; font-size: var(--text-xs); font-weight: 800; line-height: 1.4; }

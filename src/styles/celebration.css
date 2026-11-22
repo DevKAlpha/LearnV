@@ -55,12 +55,18 @@
   transform: translate(-50%, 16px);
   transition: opacity 0.2s ease, transform 0.25s ease, visibility 0s linear 0.25s;
 }
+@media (prefers-reduced-motion: reduce) {
+  .celebration-toast { transition: opacity 0.2s ease, visibility 0s linear 0.25s; }
+}
 
 .celebration-toast.is-visible {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, 0);
   transition: opacity 0.2s ease, transform 0.25s ease, visibility 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebration-toast.is-visible { transition: opacity 0.2s ease, visibility 0s; }
 }
 
 .celebration-toast__mark { font-size: var(--text-lg); }
