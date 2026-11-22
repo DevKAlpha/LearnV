@@ -226,3 +226,76 @@ Ya estaban en su última versión: tailwindcss y @tailwindcss/vite 4.3.5, svgo 4
 Se harán al reescribir cada componente con primitivas y tokens semánticos; los ratchets impiden que crezcan entretanto.
 
 **Capturas:** el commit ebdb0de actualizó la base visual tras revisar los cambios (navegación, chips y `<small>` en teléfonos, horizontal y tablet). Los commits de tokens dejan las 300 capturas idénticas.
+
+## 9.4 · Iconos, SVG y marca (2026-11-21)
+
+**Un solo sistema de iconos:**
+- `AppIcon` pasa de 19 a 36 iconos sobre la misma geometría (rejilla de 24, trazo 1,9, remate cuadrado):
+  - flechas (derecha, izquierda, abajo, externa y tendencia a la baja), check, cerrar, estrella, racha, play, stop y reloj;
+  - los cinco iconos de estadística de `JourneyStatArt` (calendario, logro, libro abierto, cronómetro y gráfico), que ahora son `AppIcon` dentro de su marco.
+- Los iconos se guardan como datos de trazado y no como ramas JSX. Los círculos y rectángulos se convierten a `path`, y se conserva la separación original en elementos.
+- Comparación píxel a píxel de los 19 iconos anteriores, antes y después, a 96 px: 0 píxeles distintos.
+- Desaparecen los 11 overrides de trazo por componente (1,7–2 y `shape-rendering` en un media query). Todos los iconos dibujan a 1,9; solo la variante `app-icon--glyph` engrosa a 2,4.
+- **Glifos:**
+  - 158 glifos de interfaz (→ ↗ ← ↓ ↻ ✓ × ★ ■ ▶ ◷ ↺ 🔥 🔊 🔒) pasan a `AppIcon`, en 50 ficheros;
+  - dentro de texto usan `app-icon--glyph`, una caja de 1,15 em con trazo 2,4 centrada en la altura de mayúsculas. Así igualan el tamaño y el peso del glifo en Manrope negrita y heredan el color del texto;
+  - una primera versión a 1 em y trazo 1,9 dejaba las flechas pequeñas y finas frente al glifo original. La red visual lo detectó y se corrigió (también el trazado de `external`, que pasa de 10 a 13 unidades);
+  - quedan como texto los ornamentos del libro (✦, ◆, ◇, ⌁, ○, −/+), siempre dentro de `aria-hidden`.
+- **Nombres accesibles:**
+  - el h1 de Home pierde su `aria-label` con emoji: su nombre sale de los tres `span` con su `lang`;
+  - en el easter egg del perfil, los emoji quedan fuera del texto `aria-live`.
+- **Test nuevo** (`icon-glyphs.test.ts`):
+  - recorre el AST de todos los TSX y falla si un glifo de icono aparece en JSX sin un antecesor `aria-hidden`;
+  - también falla si un `aria-label` contiene emoji;
+  - detectó 6 casos que ya se han corregido.
+
+**Marca:**
+- `src/shared/ui/brand-tulip.ts` es la única fuente del tulipán, con dos tamaños ópticos:
+  - el de 72 × 82 para `BrandMark` y el loader;
+  - el tile de 64 × 64, simplificado para 16 px, para `favicon.svg`, `DynamicFavicon` y los PNG de la PWA.
+- **Loader:** `index.html` deja un marcador y el plugin `learnv-brand-tulip` de `vite.config.ts` inserta el SVG. Si el marcador falta, el build falla.
+- **Iconos de la PWA:**
+  - `node scripts/brand-icons.mjs` regenera `favicon.svg` y los PNG con el Chromium de Playwright, sin dependencias nuevas;
+  - `icon-192` e `icon-512` salen idénticos byte a byte a los anteriores;
+  - el maskable y el `apple-touch-icon` llenan el lienzo de borde a borde, con el tile a 0,76 dentro de la zona segura (radio 25,4 de 25,6).
+- **Test** (`brand-tulip.test.ts`):
+  - `favicon.svg` coincide con su generador;
+  - ningún otro fichero dibuja el tulipán;
+  - el marcador del loader existe;
+  - el anillo de progreso se limita a 0–100.
+- **`theme-color`:**
+  - una meta por `prefers-color-scheme` (`#fffaf1` y `#140b19`), de modo que el chrome del navegador sigue al sistema antes de que se ejecute ningún script;
+  - una elección explícita del usuario pinta las dos metas, y al volver a seguir al sistema cada una recupera su color;
+  - test jsdom nuevo para `ThemeProvider`.
+
+**Ilustraciones:**
+- svgo no encuentra nada que optimizar: las 23 escenas ya estaban optimizadas.
+- **Ratchet de paleta** (`illustration-palette.test.ts`): como máximo 42 colores por escena del libro y 18 por escena de la ruta, y al menos un contorno de tinta por debajo del 35 % de luminosidad.
+- Los tests existentes ya cubrían `viewBox`, la ausencia de `<text>`, `<image>` y filtros, y los presupuestos.
+- **Variantes oscuras: no se publican (decisión del responsable).** Se probaron tres mapas de paleta deterministas:
+  1. Bajar la luminosidad HSL: las cremas y la piel salen naranja saturado.
+  2. Mezclar con un violeta de anochecer: el sol, el papel y la piel se vuelven grises.
+  3. Escalar RGB: conserva los tonos, pero oscurece la piel de la lectora y apaga el sol.
+
+  Las tres cambian la estética de las escenas, que esta fase debe conservar. En tema oscuro, las escenas siguen como páginas iluminadas del libro, igual que en `main`. Alternativas: variantes oscuras dibujadas a mano o un atenuado leve solo de fondos, si el responsable lo pide.
+- Pendiente: pasar a variables la tinta fija de `BrandMark` y de `InterviewScene` (sin cambio visual; va con las primitivas de 9.5).
+
+**Pruebas y presupuestos:**
+- `interview-polish.test.tsx` llevaba roto desde 9360e8c (9.3): esperaba `font-size: 1rem` y la hoja ya usa `var(--text-base)`. Ahora comprueba el token y que `--text-base` vale `1rem`.
+- Vitest: 997/997 en verde, lint sin avisos y arquitectura validada.
+- **JS de arranque:** de 392.806 B / 129.155 gzip (HEAD) a 393.456 B / 129.886 gzip.
+  - Coste del sistema de iconos: +650 B en crudo y +731 B en gzip.
+  - Pasar el mapa de iconos de JSX a datos de trazado ahorra unos 2 KB en crudo, pero no en gzip.
+  - Quedan 114 B gzip bajo el límite de 130.000. 9.5 debe recuperar margen al dividir `app.css` y las páginas heredadas.
+- CSS de arranque: 282.701 B / 53.131 gzip (+45 B por la variante `app-icon--glyph`).
+
+**Revisión visual y de dispositivos:**
+- **Red visual:** 175 de 300 capturas cambian, en 12 rutas. Se revisaron recortes de antes y después de Home, GKS, Perfil, Repaso, Hangul, tests, entrevistas y el simulador, en claro y oscuro. Los cambios son:
+  - glifos convertidos en SVG del mismo tamaño y peso;
+  - iconos del chrome a trazo 1,9 (tema, navegación y emblemas);
+  - iconos de estadística del perfil con la geometría de `AppIcon`;
+  - páginas de 1 a 4 px más bajas, porque desaparece la altura de línea de la fuente de reserva que pintaba los glifos ↗ → ✓.
+- Se aceptó la nueva base y una segunda pasada da 300/300. Smoke y red visual juntos: 401/401.
+- **Matriz de dispositivos (150 combinaciones):** sin overflow ni errores, y ningún texto de menos de 12 px.
+  - Al quitar esa altura de línea, «Repasar ahora →» (Home) bajó de 24 px. Ahora tiene `min-h-6` y los objetivos de menos de 24 px vuelven a la línea base de 9.0 en los 10 proyectos.
+  - El bloque flotante y los objetivos de menos de 44 px siguen para 9.6.
