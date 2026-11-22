@@ -59,7 +59,8 @@ describe("tulip daylight theme", () => {
   it("uses the same light canvas before and after React boots", () => {
     const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
     const provider = readFileSync(new URL("../application/theme/ThemeContext.tsx", import.meta.url), "utf8");
-    expect(html).toContain(`<meta name="theme-color" content="${tokens["--cream"]}"`);
+    expect(html).toContain(`<meta name="theme-color" media="(prefers-color-scheme: light)" content="${tokens["--cream"]}"`);
+    expect(html).toContain(`<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#140b19"`);
     expect(html).toContain(`[data-theme="light"] #learnv-bootstrap-loader{background:${tokens["--cream"]}`);
     expect(provider).toContain(`light: "${tokens["--cream"]}"`);
     // Dark browser chrome matches the dark canvas, both before and after React boots.

@@ -5,6 +5,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath, URL } from "node:url";
 import { pagesBase } from "./scripts/pages-paths.mjs";
+import { loaderTulipSvg } from "./src/shared/ui/brand-tulip.ts";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
@@ -24,6 +25,14 @@ export default defineConfig(({ mode }) => {
   return {
     define: { "import.meta.env.VITE_APP_SCOPE": JSON.stringify(scope), "import.meta.env.VITE_BUILD_SHA": JSON.stringify(revision) },
     plugins: [react(), tailwindcss(), {
+      // The boot loader draws the same tulip as BrandMark: one source in src/shared/ui/brand-tulip.ts.
+      name: "learnv-brand-tulip",
+      transformIndexHtml(html) {
+        const marker = /<!-- learnv:tulip[^>]*-->/;
+        if (!marker.test(html)) throw new Error("index.html lost the <!-- learnv:tulip --> loader marker");
+        return html.replace(marker, loaderTulipSvg());
+      },
+    }, {
       // Fonts start with the HTML instead of after the JS:
       // - Manrope's Latin subset paints almost every first screen, so it is preloaded;
       // - Noto Sans KR's stylesheet (lazy, see src/app/korean-font.ts) is linked at once when the

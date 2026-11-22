@@ -47,8 +47,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLORS[theme]);
-  }, [theme]);
+    // index.html ships one theme-color per prefers-color-scheme query, so browser chrome follows
+    // the system before any script runs. An explicit choice overrides both; following the
+    // system again restores each meta to its own scheme.
+    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      const media = meta.getAttribute("media") ?? "";
+      const scheme: Theme = media.includes("dark") ? "dark" : "light";
+      meta.setAttribute("content", THEME_COLORS[media ? explicitTheme ?? scheme : theme]);
+    }
+  }, [theme, explicitTheme]);
 
   const setTheme = useCallback((next: Theme) => {
     setExplicitTheme(next);
