@@ -19,10 +19,15 @@
   padding: 14px 16px;
   border-bottom: 1px solid var(--line);
   color: inherit;
-  transition: background 180ms ease, padding 180ms ease, transform 180ms ease;
+  transition: background 180ms ease, transform 180ms ease;
 }
+/* The hover nudge moves the text, not the padding: no layout work per frame (Phase 9.5). */
+.profile-field > * { transition: transform 180ms ease; }
 .profile-field:last-child { border-bottom: 0; }
-.profile-field:hover { padding-left: 20px; background: color-mix(in srgb, var(--pink) 15%, transparent); }
+@media (hover: hover) {
+  .profile-field:hover { background: color-mix(in srgb, var(--pink) 15%, transparent); }
+  .profile-field:hover > * { transform: translateX(4px); }
+}
 .profile-credit {
   width: fit-content;
   max-width: 100%;

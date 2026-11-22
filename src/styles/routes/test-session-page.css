@@ -118,13 +118,17 @@
   cursor: pointer;
   transition: border 160ms ease, background 160ms ease, transform 160ms ease;
 }
-.answer-option:hover { transform: translateY(-1px); }
+@media (hover: hover) {
+  .answer-option:hover { transform: translateY(-1px); }
+}
 .answer-option input { position: absolute; opacity: 0; pointer-events: none; }
 .answer-option strong { font-size: var(--text-xs); line-height: 1.35; }
 .answer-option--selected { border-color: var(--ink); background: var(--test-soft); box-shadow: inset 0 1px 0 rgba(255,255,255,0.82), 4px 5px 0 var(--ink); transform: translateY(-2px); }
 .answer-option--selected > span { background: var(--test-accent); color: white; }
 .answer-option--locked { cursor: default; opacity: 0.62; }
-.answer-option--locked:hover { transform: none; }
+@media (hover: hover) {
+  .answer-option--locked:hover { transform: none; }
+}
 .answer-option--selected.answer-option--locked { opacity: 1; transform: translateY(-2px); }
 .question-feedback {
   display: grid;

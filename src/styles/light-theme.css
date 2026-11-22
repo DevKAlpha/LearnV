@@ -177,7 +177,9 @@
   color: var(--ink);
 }
 
-:root[data-theme="light"] .starter-steps a:hover { background: #fffdf8; }
+@media (hover: hover) {
+  :root[data-theme="light"] .starter-steps a:hover { background: #fffdf8; }
+}
 :root[data-theme="light"] :is(.starter-steps span, .starter-steps i) { color: var(--cobalt); }
 
 :root[data-theme="light"] :is(
@@ -269,8 +271,10 @@
   background: rgba(255, 253, 248, 0.78);
   box-shadow: var(--glass-highlight);
 }
-:root[data-theme="light"] .interview-chat-launcher:hover {
+@media (hover: hover) {
+  :root[data-theme="light"] .interview-chat-launcher:hover {
   box-shadow: var(--glass-highlight), 0 13px 28px rgba(139, 55, 25, 0.24);
+}
 }
 
 :root[data-theme="light"] :is(.interview-chat, .app-guide-dialog, .reset-confirm-dialog, .section-tour__card) {

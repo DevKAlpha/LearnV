@@ -6,7 +6,9 @@
 .interview-hero__facts { display: grid; gap: 8px; margin-top: 25px; }
 .interview-hero__facts b { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: var(--ink); color: white; font-size: var(--text-xs); }
 .interview-hero__facts i { font-size: 0.85rem; font-style: normal; transition: transform 180ms ease; }
-.interview-hero__facts button:hover i { transform: translateY(3px); }
+@media (hover: hover) {
+  .interview-hero__facts button:hover i { transform: translateY(3px); }
+}
 .interview-learning-bridge__heading { display: flex; align-items: center; gap: 13px; }
 .interview-learning-bridge__icon { display: grid; width: 46px; height: 46px; flex: 0 0 46px; place-items: center; border: 1.5px solid var(--ink); border-radius: 15px; background: var(--yellow); box-shadow: 2px 3px 0 var(--ink); }
 .interview-learning-bridge__actions { display: grid; gap: 8px; margin-top: 13px; }

@@ -31,8 +31,12 @@
 }
 .starter-steps strong { font-size: var(--text-xs); line-height: 1.25; }
 .starter-steps i { color: var(--yellow); font-size: var(--text-base); font-style: normal; font-weight: 950; transition: transform 180ms ease; }
-.starter-steps a:hover { border-color: rgba(255,255,255,0.8); background: rgba(44,18,56,0.52); transform: translateY(-1px); }
-.starter-steps a:hover i { transform: translateX(3px); }
+@media (hover: hover) {
+  .starter-steps a:hover { border-color: rgba(255,255,255,0.8); background: rgba(44,18,56,0.52); transform: translateY(-1px); }
+}
+@media (hover: hover) {
+  .starter-steps a:hover i { transform: translateX(3px); }
+}
 .starter-steps a:active { transform: scale(0.98); }
 .study-language-spaces__grid { display: grid; gap: 16px; margin-top: 20px; }
 .study-language-space::after { position: absolute; top: -62px; right: -52px; width: 155px; height: 155px; border: 1.5px solid rgba(23,23,23,0.28); border-radius: 50%; background: rgba(255,255,255,0.2); content: ""; }
