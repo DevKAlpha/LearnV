@@ -1,3 +1,4 @@
+import "@/styles/routes/learning-analysis-panel.css";
 import { Link } from "react-router-dom";
 import type { LearningJourneyController } from "@/application/controllers/useLearningJourney";
 import { useI18n } from "@/application/i18n/I18nContext";

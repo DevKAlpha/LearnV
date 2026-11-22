@@ -1,3 +1,4 @@
+import "@/styles/routes/interview-prep-page.css";
 import { scopedStorageKey } from "@/infrastructure/config/app-scope";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";

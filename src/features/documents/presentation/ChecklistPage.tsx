@@ -1,3 +1,4 @@
+import "@/styles/routes/checklist-page.css";
 import { useState, type CSSProperties } from "react";
 import { documents } from "@/infrastructure/data/gks-2026";
 import { useI18n } from "@/application/i18n/I18nContext";

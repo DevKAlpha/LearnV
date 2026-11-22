@@ -1,3 +1,4 @@
+import "@/styles/routes/gks-page.css";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useGksRadar } from "@/application/controllers/useGksRadar";
 import { radarFreshness } from "@/domain/models/gks-radar";

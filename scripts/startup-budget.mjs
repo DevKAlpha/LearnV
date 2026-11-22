@@ -38,7 +38,9 @@ export function inspectStartup(manifest, readAsset, limits = STARTUP_LIMITS) {
 
 /** Render-blocking CSS of the entry graph. The limit only ever moves down. */
 // Phase 9.2: Noto Sans KR and screen-specific sheets left the startup path (377,826 B before).
-export const STARTUP_CSS_LIMITS = { bytes: 287_000, gzip: 54_500 };
+// Phase 9.5: rules that only match one lazy screen moved to styles/routes (282,701 B before;
+// 199,091 B / 40,171 gzip measured, limit = measured + 3 %).
+export const STARTUP_CSS_LIMITS = { bytes: 205_000, gzip: 41_400 };
 
 export function inspectStartupCss(manifest, readAsset, limits = STARTUP_CSS_LIMITS) {
   const entry = Object.values(manifest).find((chunk) => chunk.isEntry);

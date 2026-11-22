@@ -1,3 +1,4 @@
+import "@/styles/routes/certification-opportunity-catalog.css";
 import { useState } from "react";
 import { useGksCertificationCatalog } from "@/application/controllers/useGksCertificationCatalog";
 import { useI18n } from "@/application/i18n/I18nContext";

@@ -6,7 +6,8 @@ import { describe, expect, it } from "vitest";
  * checks stop the old drift from growing back. Ceilings may only go down.
  */
 const dir = new URL("./", import.meta.url);
-const sheets = readdirSync(dir).filter((file) => file.endsWith(".css")).map((file) => [file, readFileSync(new URL(file, dir), "utf8")] as const);
+// Recursive: route sheets (styles/routes, Phase 9.5) count too.
+const sheets = readdirSync(dir, { recursive: true, encoding: "utf8" }).map((file) => file.replaceAll("\\", "/")).filter((file) => file.endsWith(".css")).map((file) => [file, readFileSync(new URL(file, dir), "utf8")] as const);
 
 /** Media-query widths in use (px). Only these may appear; remove entries as layouts converge. */
 const ALLOWED_WIDTHS = [330, 345, 359, 380, 430, 479, 559, 560, 599, 600, 640, 641, 650, 700, 719, 720, 850, 899, 900, 960, 1000, 1100, 1120, 1599];

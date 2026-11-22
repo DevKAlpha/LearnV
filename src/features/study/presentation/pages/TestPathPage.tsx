@@ -1,3 +1,4 @@
+import "@/styles/routes/test-path-page.css";
 import "@/styles/advanced-path.css";
 import "@/styles/learning-path.css";
 import { useEffect, useRef } from "react";

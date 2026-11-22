@@ -1,3 +1,4 @@
+import "@/styles/routes/written-simulator-page.css";
 import { useDeferredValue, useEffect, useMemo, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useWrittenSimulator } from "@/application/controllers/useWrittenSimulator";

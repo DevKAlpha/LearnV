@@ -1,3 +1,4 @@
+import "@/styles/routes/adaptive-recommendation-center.css";
 import { useMemo, useState } from "react";
 import type { LearningJourneyController } from "@/application/controllers/useLearningJourney";
 import { trackLearning } from "@/application/controllers/learningJourneyEvents";

@@ -1,3 +1,4 @@
+import "@/styles/routes/profile-page.css";
 import "@/styles/advanced-path.css";
 import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";

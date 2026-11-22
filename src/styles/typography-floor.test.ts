@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 
 // Readability floor: no text below 12px (0.75rem) anywhere, on mobile included.
 const dir = new URL("./", import.meta.url);
-const sheets = readdirSync(dir).filter((file) => file.endsWith(".css")).map((file) => [file, readFileSync(new URL(file, dir), "utf8")] as const);
+// Recursive: route sheets (styles/routes, Phase 9.5) count too.
+const sheets = readdirSync(dir, { recursive: true, encoding: "utf8" }).map((file) => file.replaceAll("\\", "/")).filter((file) => file.endsWith(".css")).map((file) => [file, readFileSync(new URL(file, dir), "utf8")] as const);
 
 const FLOOR_PX = 12;
 const toPx = (value: string, unit: string) => parseFloat(value) * (unit === "px" ? 1 : 16);

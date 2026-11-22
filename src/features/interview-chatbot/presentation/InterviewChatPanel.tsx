@@ -1,3 +1,4 @@
+import "@/styles/routes/interview-chat-panel.css";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { trackLearning } from "@/application/controllers/learningJourneyEvents";

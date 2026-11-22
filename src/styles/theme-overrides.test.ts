@@ -10,7 +10,8 @@ const MAX_DARK_OVERRIDES = 308;
 const MAX_LIGHT_OVERRIDES = 51;
 
 const dir = new URL("./", import.meta.url);
-const css = readdirSync(dir).filter((file) => file.endsWith(".css")).map((file) => readFileSync(new URL(file, dir), "utf8")).join("\n");
+// Recursive: route sheets (styles/routes, Phase 9.5) count too.
+const css = readdirSync(dir, { recursive: true, encoding: "utf8" }).map((file) => file.replaceAll("\\", "/")).filter((file) => file.endsWith(".css")).map((file) => readFileSync(new URL(file, dir), "utf8")).join("\n");
 
 describe("theme override ratchet", () => {
   it("does not add new dark-theme overrides", () => {

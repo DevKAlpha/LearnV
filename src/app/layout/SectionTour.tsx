@@ -1,3 +1,4 @@
+import "@/styles/routes/section-tour.css";
 import { scopedStorageKey } from "@/infrastructure/config/app-scope";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";

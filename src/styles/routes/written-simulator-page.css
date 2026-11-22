@@ -1,0 +1,57 @@
+/* WrittenSimulatorPage.tsx only. Phase 9.5 moved these rules out of app.css: each selector needs a class that
+   only this lazy screen renders, so the startup stylesheet no longer carries them. The sheet is
+   imported first in WrittenSimulatorPage.tsx, after app.css and before the screen's own sheets, as before. */
+.written-result__checks { margin-top: 18px; padding: 14px; border: 1.5px solid var(--ink); border-radius: 17px; background: rgba(255,255,255,0.48); }
+.written-result__checks h3 { margin: 0 0 10px; font-size: var(--text-xs); }
+.written-result__checks ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.written-result__checks li { display: flex; gap: 8px; font-size: var(--text-xs); font-weight: 750; line-height: 1.4; }
+.written-result__checks li span { display: grid; flex: 0 0 auto; width: 20px; height: 20px; place-items: center; border-radius: 7px; background: #bce4ae; }
+.written-result__checks li.is-missing span { background: #ffb5b1; }
+.written-simulator-page { --written-accent: #7c409b; --test-accent: var(--written-accent); }
+.written-simulator-hero__meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.written-session-bar li.is-current { color: var(--ink); }
+.written-session-bar li.is-current > span { border-color: var(--ink); background: var(--yellow); box-shadow: 2px 2px 0 var(--ink); }
+.written-session-bar li.is-complete > span { background: var(--green); color: white; }
+.written-stage--intro .test-primary-action { width: 100%; margin-top: 22px; }
+.written-language-options { display: grid; gap: 12px; margin-top: 22px; }
+.written-language-options button > span { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 15px; background: var(--blue); font-size: 0.9rem; font-weight: 900; }
+.written-language-options button strong { font-size: var(--text-xs); line-height: 1.4; }
+.written-question-list { display: grid; gap: 16px; margin-top: 22px; }
+.written-question { min-width: 0; margin: 0; padding: 15px; border: 1.5px solid var(--ink); border-radius: 20px; background: rgba(255,255,255,0.46); }
+.written-question legend { display: flex; max-width: 100%; align-items: flex-start; gap: 9px; padding: 0 5px; font-size: var(--text-xs); font-weight: 850; line-height: 1.45; }
+.written-question legend > span { display: grid; width: 27px; height: 27px; flex: 0 0 27px; place-items: center; border-radius: 9px; background: var(--yellow); font-size: var(--text-xs); }
+.written-question > div { display: grid; gap: 8px; margin-top: 12px; }
+.written-question input { width: 17px; height: 17px; margin: 1px 0 0; accent-color: var(--written-accent); }
+.written-question__explanation { margin: 11px 0 0; padding: 10px; border-left: 4px solid var(--green); background: color-mix(in srgb, var(--green) 12%, transparent); font-size: var(--text-xs); line-height: 1.5; }
+.written-stage__hint { margin-top: 14px !important; color: var(--hot-pink) !important; font-size: var(--text-xs) !important; }
+.written-stage--writing > aside { margin-top: 15px; padding: 12px; border-left: 5px solid var(--yellow); background: color-mix(in srgb, var(--yellow) 14%, transparent); font-size: var(--text-xs); font-weight: 750; line-height: 1.55; }
+.written-stage--writing textarea:focus-visible { outline-color: var(--written-accent); }
+.written-counter { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin-top: 8px; color: var(--muted); font-size: var(--text-xs); font-weight: 800; }
+.written-counter strong { font-variant-numeric: tabular-nums; }
+.written-counter strong.is-near-limit { color: var(--hot-pink); }
+.written-rubric { display: grid; gap: 10px; margin-top: 20px; }
+.written-rubric label.is-checked { border-color: var(--green); background: color-mix(in srgb, var(--green) 14%, var(--paper)); }
+.written-rubric input { position: absolute; opacity: 0; pointer-events: none; }
+.written-rubric label > span { display: grid; width: 36px; height: 36px; place-items: center; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--blue); font-size: var(--text-xs); font-weight: 900; }
+.written-rubric label > strong { font-size: var(--text-xs); line-height: 1.45; }
+.written-stage__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
+.written-stage__actions :is(a, button) { width: 100%; margin: 0; }
+.written-stage__actions button:disabled { cursor: not-allowed; filter: grayscale(0.8); opacity: 0.45; }
+.written-result__score { display: flex; width: 160px; height: 160px; margin: 20px auto; align-items: center; justify-content: center; gap: 5px; border: 3px solid var(--ink); border-radius: 50%; background: conic-gradient(var(--purple) calc(var(--score, 0) * 1%), var(--paper) 0); box-shadow: 5px 6px 0 var(--ink); }
+.written-result__score strong { font-size: 2.6rem; }
+.written-result__score span { font-size: var(--text-xs); font-weight: 850; line-height: 1.4; text-align: left; }
+.written-result__message { margin: 0 auto; max-width: 560px; font-size: 0.77rem; font-weight: 750; line-height: 1.6; }
+.written-result__breakdown { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
+.written-result__breakdown b { font-size: 0.78rem; }
+.written-result__notice { margin: 18px 0 0; padding: 12px; border-radius: 14px; background: color-mix(in srgb, var(--yellow) 16%, transparent); color: var(--muted); font-size: var(--text-xs); font-weight: 700; line-height: 1.55; }
+.written-simulator-page .test-primary-action { background: var(--written-accent); color: #fff; }
+
+@media (min-width: 700px) {
+  .written-language-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .written-question { padding: 18px; }
+}
+
+@media (max-width: 430px) {
+  .written-stage__actions { grid-template-columns: 1fr; }
+  .written-result__breakdown { grid-template-columns: 1fr; }
+}
