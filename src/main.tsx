@@ -15,6 +15,7 @@ import "@/styles/language-culture.css";
 import "@/styles/language-motion.css";
 import "@/styles/storybook.css";
 import "@/styles/content-layout.css";
+import "@/styles/short-screens.css";
 import { requestPersistentStorage } from "@/infrastructure/data/storage-persistence";
 import { registerServiceWorker } from "@/infrastructure/pwa/register-service-worker";
 import { preloadInitialLocale } from "@/application/i18n/I18nContext";

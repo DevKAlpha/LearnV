@@ -205,3 +205,11 @@
   .answer-option { min-height: 68px; padding-right: 16px; padding-left: 16px; }
   .session-takeaway > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Phones held sideways (Phase 9.6, see short-screens.css): the task statement moves up. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 899px) {
+  :root .app-shell.app-shell--storybook .language-culture--badge { margin-bottom: 8px; }
+  :root .app-shell.app-shell--storybook .question-stage { margin-top: 14px; padding-top: 14px; }
+  :root .app-shell.app-shell--storybook .production-mode-icon { width: 44px; height: 44px; margin-top: 10px; border-radius: 14px; }
+  :root .app-shell.app-shell--storybook .production-mode-icon .app-icon { width: 24px; height: 24px; }
+}

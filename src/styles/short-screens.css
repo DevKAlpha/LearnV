@@ -1,0 +1,23 @@
+/*
+ * Phones held sideways (Phase 9.6): about 340-500px of height. The storybook layout stays; it just
+ * spends less height on chrome so the heading and the first action fit on the first screen.
+ * Imported last, so these rules win over the layered navigation and page sheets.
+ */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 899px) {
+  /* Bottom navigation: icon and label side by side, close to the edge (78px -> 52px). */
+  :root .app-shell.app-shell--storybook .bottom-nav {
+    bottom: max(6px, env(safe-area-inset-bottom));
+    min-height: 0;
+    height: auto;
+    padding: 4px;
+  }
+  :root .app-shell.app-shell--storybook .bottom-nav .nav-item { min-height: 44px; }
+  :root .app-shell.app-shell--storybook .bottom-nav .nav-item__motion { flex-direction: row; justify-content: center; gap: 6px; }
+
+  /* Less height above the content: chapter line and page top padding. */
+  :root .app-shell.app-shell--storybook .story-folio { padding-bottom: 6px; }
+  :root .app-shell.app-shell--storybook .page { padding-top: 12px; padding-bottom: 84px; }
+
+  /* Display headings capped to the screen height (Home's small route title keeps its size). */
+  :root .app-shell.app-shell--storybook .page h1:not(.home-route-title) { font-size: clamp(1.6rem, 7vh, 2.1rem); }
+}
