@@ -9,10 +9,11 @@ import { openReady, prepare, ROUTES, routeSlug, isKnownConsoleNoise } from "./he
  * device projects of playwright.config.ts.
  *
  * Every run writes its measurements to test-results/device-findings/ (summarise them with
- * `node scripts/device-report.mjs`). DEVICES=strict turns the targets into assertions; the
- * Phase 9 adaptation work makes strict the default once they pass.
+ * `node scripts/device-report.mjs`). The targets are assertions since Phase 9.6 (no overflow, no
+ * launcher over the heading or first action, no target under 24 px, no text under 12 px);
+ * DEVICES=lenient only measures, to survey a work in progress.
  */
-const STRICT = process.env.DEVICES === "strict";
+const STRICT = process.env.DEVICES !== "lenient";
 const outDir = path.join("test-results", "device-findings");
 
 type Findings = {
@@ -58,11 +59,11 @@ for (const route of ROUTES) {
       let floatingOverlap = 0;
       if (floating && visible(floating)) {
         const tools = [...floating.querySelectorAll("button, a")].filter(visible).map((element) => element.getBoundingClientRect());
-        for (const target of [h1, firstAction]) {
-          if (!target || !visible(target)) continue;
-          const box = target.getBoundingClientRect();
-          for (const tool of tools) floatingOverlap += overlap(box, tool);
-        }
+        // The heading counts by its text lines (its box spans the whole width even when the words
+        // stop short of a launcher); the first action counts by its whole box.
+        const headingLines = h1 && visible(h1) ? (() => { const range = document.createRange(); range.selectNodeContents(h1); return [...range.getClientRects()]; })() : [];
+        const actionBox = firstAction && visible(firstAction) ? [firstAction.getBoundingClientRect()] : [];
+        for (const box of [...headingLines, ...actionBox]) for (const tool of tools) floatingOverlap += overlap(box, tool);
       }
 
       const interactive = [...document.querySelectorAll("a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=radio], [role=checkbox]")]

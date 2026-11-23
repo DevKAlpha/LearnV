@@ -4,10 +4,14 @@
  * sizes set elsewhere; the :root .app-shell prefix wins over the storybook minimums.
  * Utility-based components use Tailwind's pointer-coarse: variant instead.
  */
+/* Every pointer (WCAG 2.5.8, 24px minimum): links that stand on their own line, outside running text. */
+:root .app-shell.app-shell--storybook :is(.source-link, .interview-video__copy > a, .profile-cycle a) { display: inline-flex; min-height: 24px; align-items: center; column-gap: 0.3em; }
+:root .app-shell.app-shell--storybook :is(.gks-priority > a, .interview-sources > a, .test-source-note a, .profile-credit__button) { min-height: 24px; }
+
 @media (pointer: coarse) {
   :root .app-shell.app-shell--storybook :is(.language-option, .theme-toggle, .app-guide-trigger) { min-width: 44px; min-height: 44px; }
   :root .app-shell.app-shell--storybook :is(.mobile-brand, .type-chip, .language-card__action, .quote-card__action, .learning-recommendation a, .resource-actions > a, .resource-actions > button, .interview-timer-controls button, .interview-self-check label, .profile-credit__button, .starter-steps a, .gks-priority > a, .test-source-note a) { min-height: 44px; }
-  :root .app-shell.app-shell--storybook :is(.test-back-link, .source-link, .interview-video__copy > a, .interview-sources > a, .profile-cycle a) { display: inline-flex; min-height: 44px; align-items: center; }
+  :root .app-shell.app-shell--storybook :is(.test-back-link, .source-link, .interview-video__copy > a, .interview-sources > a, .profile-cycle a) { display: inline-flex; min-height: 44px; align-items: center; column-gap: 0.3em; }
 }
 /* Narrow touch screens (fold, SE): inactive bottom-nav icons reach 44px wide and the logo link
    reaches 44px; the active item keeps its label (smoke test: labels are not cut at 280px). */
