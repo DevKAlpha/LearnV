@@ -818,10 +818,9 @@ html.app-visual-loading {
 
 .home-plan-complete > span { display: grid; width: 44px; height: 44px; place-items: center; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--green); box-shadow: 2px 2px 0 var(--ink); font-weight: 950; }
 
-.page--home > :is(.learning-journey, .alert-card, .objectives-section, .quote-card) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 240px;
-}
+/* Phase 9.5: the Home cards below the fold no longer use content-visibility. One 240px placeholder
+   for cards of 126-420px made the page height depend on load timing and jump on first scroll;
+   the cards are light, so skipping their paint saved almost nothing. */
 
 :root[data-theme="dark"] .task-card--priority {
   border-color: rgba(235, 195, 244, 0.5);
