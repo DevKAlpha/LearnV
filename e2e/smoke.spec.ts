@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { openReady, prepare, ROUTES } from "./helpers";
+import { openReady, prepare, ROUTES, isKnownConsoleNoise } from "./helpers";
 
 const WIDTHS = [320, 390, 1280] as const;
 
@@ -13,7 +13,7 @@ for (const width of WIDTHS) {
       test(`opens ${route} directly without errors or horizontal scroll`, async ({ page }) => {
         const errors: string[] = [];
         page.on("pageerror", (error) => errors.push(error.message));
-        page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+        page.on("console", (message) => { if (message.type() === "error" && !isKnownConsoleNoise(message.text())) errors.push(message.text()); });
         await prepare(page);
         await openReady(page, route);
         await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();

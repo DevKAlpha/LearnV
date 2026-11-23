@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { openReady, prepare, ROUTES, routeSlug } from "./helpers";
+import { openReady, prepare, ROUTES, routeSlug, isKnownConsoleNoise } from "./helpers";
 
 /**
  * Device matrix (Phase 9): phones with touch (WebKit and Chromium), a folded 280 px screen,
@@ -35,7 +35,7 @@ for (const route of ROUTES) {
   test(`device check ${route}`, async ({ page }, testInfo) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+    page.on("console", (message) => { if (message.type() === "error" && !isKnownConsoleNoise(message.text())) errors.push(message.text()); });
     await prepare(page);
     await openReady(page, route);
     await page.waitForTimeout(300);

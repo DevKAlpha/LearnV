@@ -40,3 +40,9 @@ export async function openReady(page: Page, route: string) {
 
 /** File-name slug for a route: "/" becomes "home", "/study/review" becomes "study-review". */
 export const routeSlug = (route: string) => route === "/" ? "home" : route.slice(1).replace(/\//g, "-");
+
+/**
+ * Console errors that are not failures. WebKit reports the viewport key it does not implement
+ * (interactive-widget, used by Chromium and Firefox for the on-screen keyboard) as an error.
+ */
+export const isKnownConsoleNoise = (text: string) => /Viewport argument key "interactive-widget" not recognized/.test(text);
