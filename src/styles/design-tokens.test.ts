@@ -10,7 +10,8 @@ const dir = new URL("./", import.meta.url);
 const sheets = readdirSync(dir, { recursive: true, encoding: "utf8" }).map((file) => file.replaceAll("\\", "/")).filter((file) => file.endsWith(".css")).map((file) => [file, readFileSync(new URL(file, dir), "utf8")] as const);
 
 /** Media-query widths in use (px). Only these may appear; remove entries as layouts converge. */
-const ALLOWED_WIDTHS = [330, 345, 359, 380, 430, 479, 559, 560, 599, 600, 640, 641, 650, 700, 719, 720, 850, 899, 900, 960, 1000, 1100, 1120, 1599];
+// 1600 (Phase 9.6, large-screens.css) is the min-width side of the existing 1599 boundary.
+const ALLOWED_WIDTHS = [330, 345, 359, 380, 430, 479, 559, 560, 599, 600, 640, 641, 650, 700, 719, 720, 850, 899, 900, 960, 1000, 1100, 1120, 1599, 1600];
 /** Colour literals (hex, rgb/rgba/hsl) outside custom-property definitions, all sheets together. */
 const MAX_COLOUR_LITERALS = 1454;
 
