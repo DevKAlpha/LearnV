@@ -299,3 +299,83 @@ Se harán al reescribir cada componente con primitivas y tokens semánticos; los
 - **Matriz de dispositivos (150 combinaciones):** sin overflow ni errores, y ningún texto de menos de 12 px.
   - Al quitar esa altura de línea, «Repasar ahora →» (Home) bajó de 24 px. Ahora tiene `min-h-6` y los objetivos de menos de 24 px vuelven a la línea base de 9.0 en los 10 proyectos.
   - El bloque flotante y los objetivos de menos de 44 px siguen para 9.6.
+
+## 9.5 · Componentes, estados y CSS por pantalla (2026-11-22)
+
+**JS de arranque: React Router de producción.**
+- React Router 7 publica `dist/production`, sin avisos de desarrollo, pero su `exports` solo apunta a `dist/development`. El build de producción aplica un alias al especificador `react-router` para usar la entrada de producción.
+- El JS de arranque baja de 393.456 B / 129.886 gzip a 392.157 B / 129.365 gzip, y el margen pasa de 114 a 635 B.
+- `startup-budget.mjs` falla si la build de desarrollo vuelve al grafo de arranque.
+
+**`app.css` dividido por pantalla:**
+- Unas 900 reglas (100 KB) que solo coinciden con DOM de una pantalla diferida pasan a 15 hojas en `src/styles/routes/`.
+- Cada hoja se importa la primera en su módulo diferido, de modo que queda justo detrás de `app.css` en la cascada. Lo fija `route-sheets.test.ts`.
+- **Criterio para mover una regla** (análisis con sourcemaps y postcss):
+  1. Cada alternativa del selector, también los argumentos de `:is()`/`:where()`, contiene una clase que solo renderiza un chunk diferido y que ningún módulo de arranque menciona.
+  2. Ninguna regla posterior con la misma especificidad, ni de `app.css` ni de otra hoja, puede sobrescribir el mismo elemento en una propiedad compartida.
+
+  El detector se afinó tres veces con fallos reales de la red visual:
+  - la especificidad de `:is()` es el máximo de sus argumentos, no la suma;
+  - un selector de atributo como `[class$="-card"]` puede coincidir con el mismo elemento;
+  - `.page { padding }` gana a `.language-study-page`, porque el elemento lleva las dos clases.
+- **Comprobación:** los estilos calculados de cada elemento (más de 70 propiedades) coinciden con la build anterior en 16 rutas y 6 estados interactivos (chat abierto, salida del test, simulador escrito, test de nivel, recorrido y fuentes del radar), en los dos temas y a 390 y 1280 px. Las 300 capturas no cambian.
+- **CSS de arranque:** de 282.701 B / 53.131 gzip a 199.202 B / 40.196 gzip. El objetivo del plan (≤ 260 KB) queda superado.
+- El presupuesto baja a 205.000 / 41.400 B (medido + 3 %). Los ratchets de colores, anchos, tipografía y overrides de tema leen también `styles/routes`.
+
+**Lighthouse móvil, A/B con el mismo script** (`PERF_RUNS=5`, mediana; final de 9.4 en un worktree contra la build actual):
+
+| Ruta | FCP 9.4 → 9.5 | LCP 9.4 → 9.5 | Bytes 9.4 → 9.5 |
+| --- | --- | --- | --- |
+| `/` | 2,36 → 2,36 s | 3,42 → 3,34 s | 288 → 276 KB |
+| `/study/korean` | 3,06 → 2,52 s | 3,98 → 3,35 s | 360 → 282 KB |
+| `/tests/en/en-reading-01` | 2,52 → 2,73 s | 3,79 → 3,94 s | 374 → 390 KB |
+| `/profile` | 2,22 → 2,73 s | 3,21 → 3,56 s | 281 → 325 KB |
+
+- Mejora clara solo en `/study/korean`.
+- En el resto, la diferencia está dentro del ruido de esta máquina. Una pasada anterior de la build actual dio en `/profile` 2,20 s / 3,19 s y 269 KB.
+- El TBT sigue dominado por la tarea «Unattributable» de 1–2 s, así que no se compara.
+- El LCP < 2,5 s sigue fuera de alcance sin prerender (react-dom: 174 KB).
+
+**Estados:**
+- **Hover:** los 26 `:hover` sin guarda van dentro de `@media (hover: hover)`, en su sitio. En táctil, una tarjeta u opción pulsada ya no se queda con el aspecto de hover.
+  - Las listas mixtas se separan para que el foco y el estado abierto de los disparadores de biblioteca y tablero sigan valiendo en todas partes.
+  - Lo fija `hover-guard.test.ts`.
+- **Movimiento reducido:**
+  - Desaparece el corte global que ponía todas las transiciones a 0,01 ms.
+  - Cada una de las 46 reglas cuya transición mueve algo (transform, posición, tamaño o espaciado) tiene detrás una gemela con `prefers-reduced-motion: reduce` que solo conserva color, opacidad y sombra.
+  - El cambio de estado sigue ocurriendo, sin desplazamientos. Las animaciones con keyframes siguen cortadas de forma global.
+  - Comprobado en el navegador: el lanzador del chat pasa de `transform 0.18s, box-shadow 0.18s` a `box-shadow 0.18s`.
+  - Lo fija `reduced-motion.test.ts`.
+- **Sin animación de layout:**
+  - El hover de los campos del perfil desplaza el texto con `transform`, en vez de animar `padding-left`.
+  - La barra inferior pierde un `will-change` permanente; sigue en su capa por `translateZ(0)`.
+  - Las 6 barras de progreso mantienen la transición de `width`: con `scaleX` se deformarían sus extremos redondeados.
+- **Esqueletos:** `LoadingSkeleton` sustituye los cuatro «Preparando contenido…» (plan del día, apoyo de Estudiar, catálogo de certificados y guía).
+  - Es una tarjeta de papel tenue que reserva el sitio, con `role="status"`.
+  - Se tiñe con `--fg`/`--edge` (`--ink` es oscura en los dos temas). Revisada en claro y oscuro.
+
+**Primitivas compartidas** (`styles/tailwind-primitives.css`, con `@utility`):
+- `ui-btn`, `ui-chip`, `ui-panel` y `ui-field` contienen solo lo común: forma, altura táctil de 44 px, borde de tinta, anillo de teclado y cursor `not-allowed` si está desactivado.
+- Tamaño, color y opacidad de desactivado siguen en cada uso.
+- Sustituyen 42 cadenas de clases en 21 componentes. Los estilos calculados no cambian.
+- `primitives.test.ts` impide volver a escribir la receta completa.
+
+**Fallos encontrados al endurecer:**
+- **Home:** las cuatro tarjetas bajo el pliegue usaban `content-visibility: auto` con un único marcador de 240 px.
+  - Las capturas de página completa las guardaban vacías, así que la red visual nunca comparó su contenido.
+  - La altura de la página dependía del tiempo de carga y saltaba al hacer scroll.
+  - Se quitó, se aceptaron de nuevo las 20 capturas de Home tras revisarlas (ahora con contenido) y `content-visibility.test.ts` impide un uso nuevo sin decidirlo.
+- **Hangul:** el teclado decorativo y el `select` «Final» atravesaban el borde de la tarjeta hasta unos 430 px de ancho. Un ancestro los recortaba, así que la página no tenía scroll y el smoke no lo veía.
+  - Ahora los paneles usan una columna `minmax(0, 1fr)`, las teclas pueden encoger y los `select` llenan su pista. En escritorio miden lo mismo.
+  - El test de smoke por ruta también falla si un elemento de `main` sobrepasa el borde fuera de un contenedor con scroll.
+- **Textos largos y zoom:** las 15 rutas, en es/en/ko, a 280, 320 y 640 px (1280 al 200 %), ya no dejan nada fuera de la pantalla.
+- **Colores forzados:** revisados Home, Estudiar, una sesión de test y Perfil. Se ven bordes, iconos, navegación y progreso. Los enlaces con aspecto de botón aparecen como texto de enlace, que es lo estándar en ese modo.
+
+**Pruebas:**
+- Vitest 1.126/1.126, lint limpio, smoke y red visual 401/401.
+- Matriz de dispositivos igual que en 9.4: sin overflow ni errores, sin texto de menos de 12 px.
+- Pendientes para 9.6: el bloque flotante (6–9 rutas en móvil) y los objetivos de menos de 44 px.
+
+**Queda fuera de 9.5 (decisión documentada):**
+- **Reescribir en Tailwind las páginas heredadas** (GksPage, TestSessionPage, WrittenSimulatorPage, chat, tablero y guía cultural). Su CSS ya no está en el arranque: cada una carga su hoja. Reescribirlas cambiaría muchos píxeles sin beneficio para el usuario. Se hará pantalla a pantalla cuando haya cambios de producto en ellas, con las primitivas.
+- **Bajar los overrides de tema** (308 oscuros / 51 claros). Exige pasar componentes a tokens semánticos con revisión visual uno a uno; los ratchets impiden que crezcan. Pasa a 9.6/9.7 junto con el contraste de axe.
