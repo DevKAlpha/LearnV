@@ -17,6 +17,7 @@ import "@/styles/storybook.css";
 import "@/styles/content-layout.css";
 import "@/styles/small-screens.css";
 import "@/styles/touch.css";
+import "@/styles/large-screens.css";
 import { requestPersistentStorage } from "@/infrastructure/data/storage-persistence";
 import { registerServiceWorker } from "@/infrastructure/pwa/register-service-worker";
 import { preloadInitialLocale } from "@/application/i18n/I18nContext";

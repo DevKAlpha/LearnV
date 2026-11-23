@@ -63,3 +63,10 @@
   .floating-tools-toggle:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
   .learning-floating-tools:not([data-open]) .floating-tools-items { display: none; }
 }
+
+/* Tablets in portrait (Phase 9.6): as on desktop, the launchers get their own gutter instead of
+   sitting on the right edge of cards and lists. */
+@media (min-width: 600px) and (max-width: 899px) and (min-height: 761px) {
+  .learning-floating-tools { --floating-right: 16px; --floating-chat-size: 56px; }
+  :root .app-shell .page { padding-inline-end: 88px; }
+}
