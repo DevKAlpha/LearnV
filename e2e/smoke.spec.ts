@@ -198,6 +198,18 @@ test.describe("on a phone with a notch and a home indicator", () => {
 test.describe("on a touch phone", () => {
   test.use({ viewport: { width: 412, height: 839 }, hasTouch: true, isMobile: true });
 
+  test("a board task moves with the touch controls (drag and drop is a mouse extra)", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-11-13T10:00:00"));
+    await prepare(page);
+    await openReady(page, "/checklist");
+    const row = page.getByRole("listitem").filter({ hasText: "Pasaporte vigente" });
+    await row.getByRole("button", { name: "Añadir al tablero" }).tap();
+    await page.locator(".task-board-trigger").tap();
+    const move = page.getByRole("combobox", { name: /Pasaporte vigente/ });
+    await move.selectOption("doing");
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("learnv-task-board-v1") ?? "{}").tasks?.[0]?.status)).toBe("doing");
+  });
+
   test("typing hides the bottom navigation and the launchers until the field loses focus", async ({ page }) => {
     await prepare(page);
     await openReady(page, "/study/writing-lab");
