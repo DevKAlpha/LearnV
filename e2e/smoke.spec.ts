@@ -19,6 +19,15 @@ for (const width of WIDTHS) {
         await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow, "horizontal overflow in px").toBeLessThanOrEqual(1);
+        // Content cut off by an ancestor does not scroll the page, so check boxes too (Phase 9.5):
+        // nothing in main may pass the screen edge unless it sits in a horizontal scroller.
+        const outside = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((element) => {
+          const box = element.getBoundingClientRect();
+          if (box.width === 0 || getComputedStyle(element).position === "fixed" || (box.right <= innerWidth + 1 && box.left >= -1)) return false;
+          for (let parent = element.parentElement; parent; parent = parent.parentElement) if (/auto|scroll/.test(getComputedStyle(parent).overflowX)) return false;
+          return true;
+        }).map((element) => `${element.tagName.toLowerCase()}.${[...element.classList].join(".")}`).slice(0, 5));
+        expect(outside, "elements past the screen edge").toEqual([]);
         expect(errors).toEqual([]);
       });
     }

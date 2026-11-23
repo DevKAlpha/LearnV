@@ -30,7 +30,8 @@ const LIAISON: [string, string][] = [["음악", "으막"], ["한국어", "한구
 const QUIZ_POOL = [..."가나다라마바사아자차카타파하고노도로모보소오조구누두루무부수우주학생한국글밥물산강집책문길꽃옷밤빵떡쌀커피김치"];
 const QUIZ_LENGTH = 8;
 
-const section = "ui-panel gap-3 p-[clamp(16px,4vw,28px)]";
+// One flexible column: a wide child (the keyboard) shrinks instead of pushing the panel past the screen.
+const section = "ui-panel grid-cols-[minmax(0,1fr)] gap-3 p-[clamp(16px,4vw,28px)]";
 const heading = "m-0 text-[clamp(1.25rem,4vw,1.6rem)] leading-tight";
 const tile = "grid min-h-20 min-w-0 cursor-pointer place-items-center gap-0.5 rounded-2xl border-2 px-2 py-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current";
 const button = "ui-btn px-5 py-2 disabled:opacity-50";
@@ -59,17 +60,17 @@ function BlockBuilder({ copy, speak }: { copy: Copy; speak: (text: string) => vo
   const [vowel, setVowel] = useState("ㅏ");
   const [final, setFinal] = useState("ㄴ");
   const syllable = compose(initial, vowel, final) ?? "";
-  const select = "min-h-11 rounded-xl border-2 border-edge bg-paper px-2 text-xl text-fg";
+  const select = "min-h-11 w-full min-w-0 rounded-xl border-2 border-edge bg-paper px-2 text-xl text-fg";
   return (
     <div className="grid items-center gap-4 sm:grid-cols-[1fr_auto]">
       <div className="grid grid-cols-3 gap-2">
-        <label className="grid gap-1 font-bold" htmlFor={`${id}-i`}>{copy.initial}
+        <label className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 font-bold" htmlFor={`${id}-i`}>{copy.initial}
           <select id={`${id}-i`} className={select} lang="ko" value={initial} onChange={(event) => setInitial(event.target.value)}>{INITIALS.map((value) => <option key={value} value={value}>{value}</option>)}</select>
         </label>
-        <label className="grid gap-1 font-bold" htmlFor={`${id}-v`}>{copy.vowel}
+        <label className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 font-bold" htmlFor={`${id}-v`}>{copy.vowel}
           <select id={`${id}-v`} className={select} lang="ko" value={vowel} onChange={(event) => setVowel(event.target.value)}>{VOWELS.map((value) => <option key={value} value={value}>{value}</option>)}</select>
         </label>
-        <label className="grid gap-1 font-bold" htmlFor={`${id}-f`}>{copy.final}
+        <label className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 font-bold" htmlFor={`${id}-f`}>{copy.final}
           <select id={`${id}-f`} className={select} lang="ko" value={final} onChange={(event) => setFinal(event.target.value)}>{FINALS.map((value) => <option key={value || "none"} value={value}>{value || copy.none}</option>)}</select>
         </label>
       </div>
@@ -215,11 +216,11 @@ export function HangulPage() {
         <section className={section} aria-labelledby="hangul-keyboard">
           <h2 id="hangul-keyboard" className={heading}>{copy.keyboardTitle}</h2>
           <p className="m-0">{copy.keyboardText}</p>
-          <div className="grid gap-1.5" aria-hidden="true">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-1.5" aria-hidden="true">
             {KEYBOARD_ROWS.map((row, rowIndex) => (
               <div key={rowIndex} className="flex justify-center gap-1" style={{ paddingInlineStart: `${rowIndex * 0.9}rem` }}>
                 {row.map(([key, jamo, shifted]) => (
-                  <span key={key} className="relative grid aspect-square w-[min(8vw,3rem)] place-items-center rounded-xl border-2 border-edge bg-cream text-[clamp(0.95rem,4vw,1.35rem)] font-black" lang="ko">
+                  <span key={key} className="relative grid aspect-square min-w-0 flex-[0_1_min(8vw,3rem)] place-items-center rounded-xl border-2 border-edge bg-cream text-[clamp(0.95rem,4vw,1.35rem)] font-black" lang="ko">
                     {jamo}
                     <small className="absolute bottom-0.5 right-1 text-xs font-bold uppercase opacity-70">{key}</small>
                     {shifted && <small className="absolute left-1 top-0.5 text-xs opacity-70">{shifted}</small>}
