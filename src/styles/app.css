@@ -101,6 +101,7 @@ body {
   margin: 0;
   min-width: min(320px, 100%);
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: clip;
   background:
     radial-gradient(circle at 7% 6%, rgba(166, 99, 194, 0.22), transparent 23rem),
@@ -200,6 +201,7 @@ input:focus-visible + span {
 .app-shell {
   width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .app-chrome {

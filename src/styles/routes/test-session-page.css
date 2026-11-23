@@ -193,7 +193,7 @@
 .answer-review-item > div { padding: 4px 14px 16px; border-top: 1px solid var(--line); }
 .answer-review-prompt { margin: 13px 0; font-size: var(--text-xs); font-weight: 800; line-height: 1.4; }
 .test-disclaimer { margin: 24px 0 0; padding: 13px; border-left: 4px solid var(--test-accent); border-radius: 0 13px 13px 0; background: var(--test-soft); color: var(--muted); font-size: var(--text-xs); font-weight: 750; line-height: 1.45; }
-.test-exit-modal { position: fixed; z-index: var(--z-exit-dialog); inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(12,10,17,0.68); backdrop-filter: blur(8px); }
+.test-exit-modal { position: fixed; z-index: var(--z-exit-dialog); inset: 0; display: grid; place-items: center; --layer-pad: 20px; padding: max(var(--layer-pad), env(safe-area-inset-top)) max(var(--layer-pad), env(safe-area-inset-right)) max(var(--layer-pad), env(safe-area-inset-bottom)) max(var(--layer-pad), env(safe-area-inset-left)); background: rgba(12,10,17,0.68); backdrop-filter: blur(8px); }
 .test-exit-modal h2 { margin: 0; font-size: 1.3rem; }
 .test-exit-modal p { color: var(--muted); font-size: var(--text-xs); line-height: 1.5; }
 .test-exit-modal section > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }

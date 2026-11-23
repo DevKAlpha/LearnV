@@ -6,7 +6,7 @@
   --floating-gap: 12px;
   position: fixed;
   z-index: var(--z-floating);
-  right: var(--floating-right);
+  right: max(var(--floating-right), env(safe-area-inset-right));
   bottom: var(--floating-bottom);
   display: grid;
   grid-auto-rows: max-content;

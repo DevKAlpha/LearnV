@@ -157,6 +157,40 @@ test("the Hangul builder composes syllables from letters", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^글\s*geul/ })).toBeVisible();
 });
 
+test.describe("on a phone with a notch and a home indicator", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("full-screen dialogs stay inside the safe area", async ({ page }) => {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 47, bottom: 34, left: 0, right: 0 } });
+    await prepare(page);
+    await openReady(page, "/");
+    for (const [trigger, dialog] of [[".library-quick-trigger", ".library-dialog"], [".task-board-trigger", ".task-board-dialog"]] as const) {
+      await page.locator(trigger).first().click();
+      const box = (await page.locator(dialog).first().boundingBox())!;
+      expect(box.y, `${dialog} top`).toBeGreaterThanOrEqual(47);
+      expect(box.y + box.height, `${dialog} bottom`).toBeLessThanOrEqual(844 - 34);
+      await page.keyboard.press("Escape");
+      await expect(page.locator(dialog)).toBeHidden();
+    }
+  });
+});
+
+test.describe("on a touch phone", () => {
+  test.use({ viewport: { width: 412, height: 839 }, hasTouch: true, isMobile: true });
+
+  test("typing hides the bottom navigation and the launchers until the field loses focus", async ({ page }) => {
+    await prepare(page);
+    await openReady(page, "/study/writing-lab");
+    const hidden = () => page.evaluate(() => [".bottom-nav", ".learning-floating-tools"].map((selector) => getComputedStyle(document.querySelector(selector)!).visibility));
+    expect(await hidden()).toEqual(["visible", "visible"]);
+    await page.locator("textarea").first().focus();
+    expect(await hidden()).toEqual(["hidden", "hidden"]);
+    await page.locator("textarea").first().blur();
+    expect(await hidden()).toEqual(["visible", "visible"]);
+  });
+});
+
 test("the writing lab reviews a draft and keeps saved versions", async ({ page }) => {
   await prepare(page);
   await openReady(page, "/study/writing-lab?task=ielts-task2-abroad");
