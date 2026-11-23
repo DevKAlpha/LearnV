@@ -28,6 +28,7 @@ import { LibraryQuickAccess } from "@/app/layout/LibraryQuickAccess";
 import { SeasonalTheme } from "@/app/layout/SeasonalTheme";
 import { SecretWords } from "@/app/layout/SecretWords";
 import { TaskBoardQuickAccess } from "@/app/layout/TaskBoardQuickAccess";
+import { FloatingTools } from "@/app/layout/FloatingTools";
 import "@/styles/learning-floating-tools.css";
 
 const SectionTour = lazy(() => import("@/app/layout/SectionTour").then((module) => ({ default: module.SectionTour })));
@@ -108,7 +109,7 @@ export function App() {
         </VisualReadinessGate>
       </main>
 
-      <div className="learning-floating-tools">
+      <FloatingTools>
         <TaskBoardQuickAccess />
         {!isImmersiveLearningExperience && (
           <>
@@ -119,7 +120,7 @@ export function App() {
             />
           </>
         )}
-      </div>
+      </FloatingTools>
 
       {tourReady && visuallyReadyRoute === location.pathname && <Suspense fallback={null}><SectionTour /></Suspense>}
     </div>

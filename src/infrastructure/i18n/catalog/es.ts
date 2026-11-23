@@ -13,6 +13,7 @@ export const es = {
     certifiedTranslation: "Traducción certificada",
     minutes: "min",
     loading: "Cargando pantalla", loadingContent: "Preparando contenido…",
+    tools: "Herramientas", showTools: "Mostrar herramientas: tablero, biblioteca y entrevista", hideTools: "Ocultar herramientas",
   },
   guide: {
     open: "Cómo funciona LearnV",

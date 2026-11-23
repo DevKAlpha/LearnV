@@ -3,7 +3,7 @@ import type { TranslationCatalog } from "./es";
 export const ko: TranslationCatalog = {
   app: { tagline: "우리의 한국으로 가는 길", languageLabel: "앱 언어", skipLink: "본문으로 건너뛰기", lightTheme: "라이트", darkTheme: "다크", switchToLight: "라이트 테마로 전환", switchToDark: "다크 테마로 전환" },
   nav: { home: "홈", gks: "장학금", study: "학습", documents: "서류", profile: "프로필", mainAria: "주요 탐색" },
-  common: { officialSource: "공식 출처", verified: "확인일", required: "필수", optional: "선택", mark: "체크", unmark: "체크 해제", apostille: "아포스티유", certifiedTranslation: "공인 번역", minutes: "분", loading: "화면 불러오는 중", loadingContent: "내용 준비 중…" },
+  common: { officialSource: "공식 출처", verified: "확인일", required: "필수", optional: "선택", mark: "체크", unmark: "체크 해제", apostille: "아포스티유", certifiedTranslation: "공인 번역", minutes: "분", loading: "화면 불러오는 중", loadingContent: "내용 준비 중…", tools: "도구", showTools: "도구 보기: 보드, 서재, 면접", hideTools: "도구 숨기기" },
   guide: {
     open: "LearnV 사용 안내", close: "안내 닫기", title: "첫 화면부터 명확하게.", intro: "어디서 시작할지 고민되나요? 현재 화면의 도움말을 열거나 영역을 고르세요. 할 수 있는 일과 저장되는 내용을 안내합니다.", localNote: "LearnV는 진행 상황, 초안과 체크 상태를 이 기기에 저장합니다. 동기화를 위해 계정에 로그인할 때만 암호화되어 기기 밖으로 나갑니다. 개인 서류는 업로드하지 않습니다.", controlsTitle: "빠른 조작", controls: ["ES / EN / 한은 인터페이스 언어를 바꿉니다.", "해와 달 버튼은 화면 테마를 바꿉니다.", "연습에 들어가면 학습 중인 언어로 자동 전환됩니다."],
     sections: [
