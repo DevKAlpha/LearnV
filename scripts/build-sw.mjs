@@ -26,7 +26,7 @@ export const CORE_CHUNKS = [
   "DailyPlanCard", "GksCycleCard", "WordOfDayCard", "CulturalCalendarCard", "MilestoneVolumes", "ContextualPageHelp",
   "SectionTour", "celebration", "GksPage", "StudyPage", "LearningAnalysisPanel", "AdaptiveRecommendationCenter",
   "LanguageStudyPage", "ReviewPage", "HangulPage", "TestPathPage", "TestSessionPage", "ChecklistPage", "ProfilePage",
-  "TaskBoardPanel", "LibraryPanel",
+  "TaskBoardPanel", "LibraryPanel", "AppGuideDialog",
 ];
 
 export function selectPrecache(files) {

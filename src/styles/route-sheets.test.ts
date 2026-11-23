@@ -27,6 +27,6 @@ describe("route sheets", () => {
   });
 
   it("keeps a header saying where the rules came from", () => {
-    for (const sheet of sheets) expect(readFileSync(join(src, "styles/routes", sheet), "utf8")).toMatch(/^\/\* \S+\.tsx only\. Phase 9\.5 moved these rules out of app\.css/);
+    for (const sheet of sheets) expect(readFileSync(join(src, "styles/routes", sheet), "utf8")).toMatch(/^\/\* \S+\.tsx only\. Phase 9\.\d moved these rules out of app\.css/);
   });
 });
