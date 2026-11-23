@@ -85,7 +85,7 @@ export function DeviceBackupPanel({ locale }: { locale: Locale }) {
           <span aria-hidden="true" className={`inline-grid size-[22px] place-items-center rounded-full font-black text-white ${persisted ? "bg-[#3d7a4d]" : "bg-[#9a5a10]"}`}>{persisted ? <AppIcon name="check" className="app-icon--glyph" /> : "!"}</span>
           <span className="min-w-0 flex-[1_1_12rem]">{persisted ? text.protectedYes : text.protectedNo}</span>
           {!persisted && (
-            <button type="button" className="min-h-8 cursor-pointer border-0 bg-transparent px-1 font-extrabold text-inherit underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-current" onClick={() => void requestPersistentStorage().then((value) => setPersisted(value))}>
+            <button type="button" className="min-h-8 cursor-pointer pointer-coarse:min-h-11 border-0 bg-transparent px-1 font-extrabold text-inherit underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-current" onClick={() => void requestPersistentStorage().then((value) => setPersisted(value))}>
               {text.protect}
             </button>
           )}

@@ -78,7 +78,7 @@ function TaskWorkspace({ task, copy, locale }: { task: WritingLabTask; copy: Cop
       {task.context && <blockquote className="m-0 whitespace-pre-line rounded-2xl border-l-4 border-edge bg-cream p-3 leading-relaxed" lang={task.language}>{task.context}</blockquote>}
       {task.chart && <ChartTable chart={task.chart} copy={copy} locale={locale} />}
       <details className="rounded-2xl border-2 border-current/30 p-3">
-        <summary className="cursor-pointer font-extrabold">{copy.outline}</summary>
+        <summary className="cursor-pointer font-extrabold pointer-coarse:py-[11px]">{copy.outline}</summary>
         <ol className="mb-0 mt-2 grid gap-1 pl-5">{task.outline.map((step) => <li key={step.en}>{pick(step)}</li>)}</ol>
       </details>
 
@@ -116,7 +116,7 @@ function TaskWorkspace({ task, copy, locale }: { task: WritingLabTask; copy: Cop
 
       {task.model && (
         <details className="rounded-2xl border-2 border-current/30 p-3">
-          <summary className="cursor-pointer font-extrabold">{copy.model}</summary>
+          <summary className="cursor-pointer font-extrabold pointer-coarse:py-[11px]">{copy.model}</summary>
           <p className="mb-0 mt-2 whitespace-pre-line" lang={task.language}>{task.model}</p>
         </details>
       )}

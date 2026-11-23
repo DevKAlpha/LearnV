@@ -195,7 +195,7 @@ export function HangulPage() {
                     <td className="p-2" lang="ko">
                       <span className="flex flex-wrap gap-1.5">
                         {row.examples.map(([word, sounds]) => (
-                          <button key={word} type="button" className="min-h-9 cursor-pointer rounded-full border border-edge bg-cream px-2.5 text-fg" onClick={() => speak(word)}>{word}{sounds ? ` [${sounds}]` : ""}</button>
+                          <button key={word} type="button" className="min-h-9 cursor-pointer pointer-coarse:min-h-11 pointer-coarse:min-w-11! rounded-full border border-edge bg-cream px-2.5 text-fg" onClick={() => speak(word)}>{word}{sounds ? ` [${sounds}]` : ""}</button>
                         ))}
                       </span>
                     </td>

@@ -50,7 +50,7 @@ export function WordOfDayCard() {
           <span className="eyebrow">{copy.kicker}</span>
           <h2 id="word-of-day-title" className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{copy.title}</h2>
         </div>
-        <Link className="inline-flex min-h-6 items-center gap-1 font-extrabold text-fg underline underline-offset-4" to="/study/review">{copy.practice} <AppIcon name="arrow-right" className="app-icon--glyph" /></Link>
+        <Link className="inline-flex min-h-6 items-center pointer-coarse:min-h-11 gap-1 font-extrabold text-fg underline underline-offset-4" to="/study/review">{copy.practice} <AppIcon name="arrow-right" className="app-icon--glyph" /></Link>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Word card={ko} label={copy.korean} listen={copy.listen(ko.prompt)} speak={korean.speak} available={korean.available} />

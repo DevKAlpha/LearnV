@@ -1,0 +1,20 @@
+/*
+ * Touch screens (Phase 9.6): every control is at least 44 x 44 px where the pointer is a finger.
+ * Mouse and trackpad layouts keep their compact sizes. min-width/min-height win over the fixed
+ * sizes set elsewhere; the :root .app-shell prefix wins over the storybook minimums.
+ * Utility-based components use Tailwind's pointer-coarse: variant instead.
+ */
+@media (pointer: coarse) {
+  :root .app-shell.app-shell--storybook :is(.language-option, .theme-toggle, .app-guide-trigger) { min-width: 44px; min-height: 44px; }
+  :root .app-shell.app-shell--storybook :is(.mobile-brand, .type-chip, .language-card__action, .quote-card__action, .learning-recommendation a, .resource-actions > a, .resource-actions > button, .interview-timer-controls button, .interview-self-check label, .profile-credit__button, .starter-steps a, .gks-priority > a, .test-source-note a) { min-height: 44px; }
+  :root .app-shell.app-shell--storybook :is(.test-back-link, .source-link, .interview-video__copy > a, .interview-sources > a, .profile-cycle a) { display: inline-flex; min-height: 44px; align-items: center; }
+}
+/* Narrow touch screens (fold, SE): inactive bottom-nav icons reach 44px wide and the logo link
+   reaches 44px; the active item keeps its label (smoke test: labels are not cut at 280px). */
+@media (pointer: coarse) and (max-width: 359px) {
+  :root .app-shell.app-shell--storybook .bottom-nav { right: max(4px, env(safe-area-inset-right)); left: max(4px, env(safe-area-inset-left)); width: auto; max-width: none; padding-inline: 4px; gap: 0; }
+  :root .app-shell.app-shell--storybook .bottom-nav .nav-item--active { flex-grow: 2; }
+  :root .app-shell.app-shell--storybook .mobile-brand { min-width: 44px; }
+  /* Three 44px language options do not fit beside brand, theme and help at 280px: keep 36px wide. */
+  :root .app-shell.app-shell--storybook .language-option { min-width: 36px; }
+}
