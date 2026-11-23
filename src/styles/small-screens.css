@@ -1,7 +1,9 @@
 /*
- * Phones held sideways (Phase 9.6): about 340-500px of height. The storybook layout stays; it just
- * spends less height on chrome so the heading and the first action fit on the first screen.
- * Imported last, so these rules win over the layered navigation and page sheets.
+ * Small screens (Phase 9.6). The storybook layout stays; it spends less room on chrome so the
+ * heading and the first action fit. Imported last, so these rules win over the layered sheets.
+ * - Phones held sideways (about 340-500px of height): compact navigation and headings.
+ * - Narrow phones and folded screens (up to 359px): display headings shrink with the width so
+ *   their longest word never breaks mid-word.
  */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 899px) {
   /* Bottom navigation: icon and label side by side, close to the edge (78px -> 52px). */
@@ -20,4 +22,9 @@
 
   /* Display headings capped to the screen height (Home's small route title keeps its size). */
   :root .app-shell.app-shell--storybook .page h1:not(.home-route-title) { font-size: clamp(1.6rem, 7vh, 2.1rem); }
+}
+
+@media (max-width: 359px) {
+  /* Words move below the hero emblem instead of breaking beside it (overflow-wrap: anywhere). */
+  :root .app-shell.app-shell--storybook .page h1:not(.home-route-title) { font-size: min(2.25rem, 11.5vw); overflow-wrap: normal; }
 }

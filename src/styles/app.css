@@ -133,6 +133,9 @@ body {
   }
 }
 
+/* Korean headings break between words, not between the syllables of a word (Phase 9.6). */
+:lang(ko) :is(h1, h2, h3) { word-break: keep-all; }
+
 .app-icon {
   display: block;
   width: 1em;
