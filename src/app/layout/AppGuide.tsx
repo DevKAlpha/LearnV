@@ -8,6 +8,7 @@ import { isImmersiveLearningRoute } from "@/application/i18n/learning-locale";
 import { requestPageTour } from "@/application/controllers/pageHelpEvents";
 import { recordLearningError, resolveLearningDiagnosticArea } from "@/infrastructure/data/learning-error-log";
 import { AppIcon } from "@/shared/ui/AppIcon";
+import { LoadingSkeleton } from "@/shared/ui/LoadingSkeleton";
 
 const ContextualPageHelp = lazy(() => import("./ContextualPageHelp").then((module) => ({ default: module.ContextualPageHelp })));
 const labels = {
@@ -56,7 +57,7 @@ export function AppGuide() {
             </header>
             <p className="app-guide-dialog__intro">{copy.guide.intro}</p>
             <HelpContentBoundary key={pathname} route={pathname} fallback={<p role="alert">{text.loadError}</p>}>
-              <Suspense fallback={<p role="status">{copy.common.loadingContent}</p>}><ContextualPageHelp key={pathname} /></Suspense>
+              <Suspense fallback={<LoadingSkeleton label={copy.common.loadingContent} />}><ContextualPageHelp key={pathname} /></Suspense>
             </HelpContentBoundary>
             <button className="app-guide-tour-button" type="button" onClick={() => {
               setOpen(false);

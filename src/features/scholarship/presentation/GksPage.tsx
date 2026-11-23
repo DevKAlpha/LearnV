@@ -17,6 +17,7 @@ import { GksCycleTimeline } from "./GksCycleTimeline";
 import { RadarSourceStatus } from "./RadarSourceStatus";
 import { gksProfileCopy } from "@/infrastructure/i18n/gks-profile-copy";
 import { AppIcon } from "@/shared/ui/AppIcon";
+import { LoadingSkeleton } from "@/shared/ui/LoadingSkeleton";
 const CertificationOpportunityCatalog = lazy(() => import("./CertificationOpportunityCatalog").then((module) => ({ default: module.CertificationOpportunityCatalog })));
 
 const dateLocales = { es: "es-ES", en: "en-GB", ko: "ko-KR" } as const;
@@ -299,7 +300,7 @@ export function GksPage() {
             <p>{copy.gks.certifications.validity}</p>
           </div>
 
-          <Suspense fallback={<p role="status">{copy.common.loadingContent}</p>}><CertificationOpportunityCatalog /></Suspense>
+          <Suspense fallback={<LoadingSkeleton label={copy.common.loadingContent} lines={4} />}><CertificationOpportunityCatalog /></Suspense>
         </section>}
       </details>
 

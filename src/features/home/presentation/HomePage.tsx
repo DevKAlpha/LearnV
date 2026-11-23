@@ -12,6 +12,7 @@ import { isLearningQa } from "@/application/qa/qa-learning-scope";
 import { SceneArt } from "@/shared/ui/SceneArt";
 import { storybookCopy } from "@/infrastructure/i18n/storybook-copy";
 import { AppIcon } from "@/shared/ui/AppIcon";
+import { LoadingSkeleton } from "@/shared/ui/LoadingSkeleton";
 
 // Lazy: the plan carries the review deck, which must stay out of the startup bundle.
 const DailyPlanCard = lazy(() => import("@/features/home/presentation/DailyPlanCard").then((module) => ({ default: module.DailyPlanCard })));
@@ -81,7 +82,7 @@ export function HomePage({ score, progress, toggleTask, learning }: Props) {
             <h2 id="today-title">{copy.home.today}</h2>
           </div>
         </div>
-        <Suspense fallback={<p className="section-intro" role="status">{copy.common.loadingContent}</p>}>
+        <Suspense fallback={<LoadingSkeleton label={copy.common.loadingContent} lines={5} />}>
           <DailyPlanCard ticked={progress.completedTasks} toggle={toggleTask} streak={learning.journey.currentStreak} shieldUsed={learning.shieldUsedThisWeek} onStatus={setPlan} />
         </Suspense>
       </section>

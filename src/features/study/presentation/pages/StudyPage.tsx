@@ -13,6 +13,7 @@ import { LanguageCulture } from "@/shared/ui/LanguageCulture";
 import { SceneArt } from "@/shared/ui/SceneArt";
 import { DailyReviewCard } from "@/shared/ui/DailyReviewCard";
 import { AppIcon } from "@/shared/ui/AppIcon";
+import { LoadingSkeleton } from "@/shared/ui/LoadingSkeleton";
 
 const LearningAnalysisPanel = lazy(() => import("@/features/study/presentation/components/LearningAnalysisPanel").then((module) => ({ default: module.LearningAnalysisPanel })));
 const AdaptiveRecommendationCenter = lazy(() => import("@/features/study/presentation/components/AdaptiveRecommendationCenter").then((module) => ({ default: module.AdaptiveRecommendationCenter })));
@@ -128,7 +129,7 @@ export function StudyPage({ learning }: { learning: LearningJourneyController })
         </summary>
         {supportOpen && (
           <div className="study-support-drawer__content">
-            <Suspense fallback={<p role="status">{copy.common.loadingContent}</p>}>
+            <Suspense fallback={<LoadingSkeleton label={copy.common.loadingContent} lines={4} />}>
               <LearningAnalysisPanel learning={learning} />
               <AdaptiveRecommendationCenter learning={learning} />
             </Suspense>
