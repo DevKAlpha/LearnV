@@ -1,0 +1,40 @@
+/*
+ * Print (Phase 9.6). Loaded through a media="print" link (app/print-support.ts), so screens never
+ * wait for it. Ink on white, no app chrome or floating tools, external links show their address,
+ * cards and headings do not split across pages. Works the same from the light and dark themes.
+ */
+@media print {
+  @page { margin: 16mm 14mm; }
+  :root { color-scheme: light; }
+  html, body, #root, .app-shell, .page { background: white !important; color: black !important; }
+
+  /* App chrome, navigation, launchers and overlays are for the screen only. */
+  :is(.app-chrome, .mobile-header, .bottom-nav, .learning-floating-tools, .story-folio, .skip-link, .season-ribbon,
+    .section-tour, .section-tour-invite, .celebration-toast, .celebration-confetti, .route-loader, #learnv-bootstrap-loader,
+    .theme-toggle, .language-switcher, .app-guide-trigger, .immersion-toggle, .qa-preview-notice) { display: none !important; }
+
+  .app-shell { width: auto !important; min-height: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+  .page { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+
+  /* Ink on white: no fills, glows or shadows; outlines in black. */
+  *, *::before, *::after {
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    color: black !important;
+    border-color: black !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  html, body { background: white !important; }
+
+  /* Keep blocks whole and headings with what follows. */
+  :is(section, article, details, fieldset, figure, li, .ui-panel, .question-stage) { break-inside: avoid; }
+  :is(h1, h2, h3, h4, summary) { break-after: avoid; }
+  img, svg { max-width: 100% !important; }
+
+  /* External links print their address. */
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; font-weight: 400; overflow-wrap: anywhere; }
+}

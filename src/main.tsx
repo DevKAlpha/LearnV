@@ -22,6 +22,7 @@ import { requestPersistentStorage } from "@/infrastructure/data/storage-persiste
 import { registerServiceWorker } from "@/infrastructure/pwa/register-service-worker";
 import { preloadInitialLocale } from "@/application/i18n/I18nContext";
 import { scopedStorageKey } from "@/infrastructure/config/app-scope";
+import { installPrintSupport } from "@/app/print-support";
 
 // Render once the start-up language is available (Spanish is bundled; EN/KO are small chunks).
 void preloadInitialLocale().then(() => {
@@ -34,6 +35,9 @@ void preloadInitialLocale().then(() => {
   );
   scheduleKoreanFont({ urgent: document.documentElement.lang === "ko" || isKoreanRoute(window.location.pathname) });
 });
+
+// Printable pages: lazy print sheet, closed sections open while printing.
+installPrintSupport();
 
 // Installable and usable offline (production builds only).
 registerServiceWorker();

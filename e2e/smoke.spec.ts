@@ -157,6 +157,25 @@ test("the Hangul builder composes syllables from letters", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^글\s*geul/ })).toBeVisible();
 });
 
+test.describe("printing", () => {
+  for (const route of ["/study/writing-lab", "/checklist"]) {
+    test(`prints ${route} as ink on white without the app chrome`, async ({ page }) => {
+      await prepare(page, { theme: "dark" });
+      await openReady(page, route);
+      await expect(page.locator("link[data-learnv-print]")).toHaveCount(1);
+      await page.emulateMedia({ media: "print" });
+      const printed = await page.evaluate(() => ({
+        hidden: [".bottom-nav", ".learning-floating-tools", ".app-chrome"].map((selector) => document.querySelector(selector)).filter(Boolean).every((element) => getComputedStyle(element!).display === "none"),
+        background: getComputedStyle(document.body).backgroundColor,
+        heading: getComputedStyle(document.querySelector("main h1")!).color,
+      }));
+      expect(printed).toEqual({ hidden: true, background: "rgb(255, 255, 255)", heading: "rgb(0, 0, 0)" });
+      const pdf = await page.pdf({ format: "A4" });
+      expect(pdf.byteLength).toBeGreaterThan(10_000);
+    });
+  }
+});
+
 test.describe("on a phone with a notch and a home indicator", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
