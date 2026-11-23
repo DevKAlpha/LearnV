@@ -279,6 +279,9 @@ Tarjeta de tomo con una escena ilustrada arriba (8:5), el número de tomo y el t
 - **Do** respetar el movimiento reducido con alternativas que conserven el cambio de estado: cada transición que mueve algo lleva justo detrás su gemela en `@media (prefers-reduced-motion: reduce)`, solo con color, opacidad y sombra (`reduced-motion.test.ts`).
 - **Do** poner los `:hover` dentro de `@media (hover: hover)` (`hover-guard.test.ts`).
 - **Do** construir botones, chips, paneles y campos con `ui-btn`, `ui-chip`, `ui-panel` y `ui-field` (`styles/tailwind-primitives.css`), con tamaño y color en cada uso.
+- **Do** dar 44 px a todo control con `pointer: coarse` (`touch.css` o `pointer-coarse:`) y 24 px con cualquier puntero a los enlaces que van solos en su línea; la matriz de dispositivos lo exige (`DEVICES` estricto por defecto).
+- **Do** respetar la safe area en todo lo fijo: `max(relleno, env(safe-area-inset-*))` (patrón `--layer-pad` en las capas modales).
+- **Do** dejar que pantallas pequeñas, en horizontal, de tablet y grandes ganen espacio sin cambiar de concepto (`small-screens.css`, `large-screens.css`); el chrome en px no escala.
 - **Do** poner el CSS que solo usa una pantalla diferida en `styles/routes/<pantalla>.css`, importado el primero en su módulo; `app.css` es solo para lo que pinta el arranque.
 
 ### Don't:

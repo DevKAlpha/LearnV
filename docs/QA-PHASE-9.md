@@ -379,3 +379,95 @@ Se harán al reescribir cada componente con primitivas y tokens semánticos; los
 **Queda fuera de 9.5 (decisión documentada):**
 - **Reescribir en Tailwind las páginas heredadas** (GksPage, TestSessionPage, WrittenSimulatorPage, chat, tablero y guía cultural). Su CSS ya no está en el arranque: cada una carga su hoja. Reescribirlas cambiaría muchos píxeles sin beneficio para el usuario. Se hará pantalla a pantalla cuando haya cambios de producto en ellas, con las primitivas.
 - **Bajar los overrides de tema** (308 oscuros / 51 claros). Exige pasar componentes a tokens semánticos con revisión visual uno a uno; los ratchets impiden que crezcan. Pasa a 9.6/9.7 junto con el contraste de axe.
+
+## 9.6 · Adaptación a dispositivos (2026-11-23)
+
+**Matriz de dispositivos (150 combinaciones de ruta y dispositivo), de 9.5 a 9.6.** Desde esta etapa sus objetivos son aserciones por defecto: `DEVICES=lenient` solo mide.
+
+| Proyecto | Flotante tapa | Objetivos < 24 px | Objetivos < 44 px |
+| --- | --- | --- | --- |
+| iphone 393×659 | 3 → 0 | 14 → 0 | 180 → 0 |
+| iphone-se 320×568 | 9 → 0 | 9 → 0 | 176 → 33 |
+| fold 280×653 | 6 → 0 | 7 → 0 | 229 → 33 |
+| pixel 412×839 | 0 → 0 | 14 → 0 | 175 → 0 |
+| iphone-landscape 734×343 | 5 → 0 | 17 → 0 | 148 → 0 |
+| pixel-landscape 863×360 | 5 → 0 | 17 → 0 | 153 → 0 |
+| ipad 768×1024 | 2 → 0 | 17 → 0 | 153 → 0 |
+| ipad-landscape 1024×768 | 0 → 0 | 15 → 0 | 137 → 0 |
+| desktop-1920 / 2560 | 0 → 0 | 17 → 0 | (puntero fino) |
+
+En todas las combinaciones: sin overflow, sin texto de menos de 12 px y sin errores de consola. Los 33 objetivos de menos de 44 px en SE y fold son las tres opciones de idioma, que a 359 px o menos se quedan en 36 px de ancho junto al logo, el tema y la ayuda (36 px supera el mínimo AA de 24 px).
+
+**Herramientas flotantes:**
+- **Móviles pequeños o bajos** (hasta 760 px de alto o 359 px de ancho, y en horizontal):
+  - tablero, biblioteca y entrevista se pliegan tras un único botón de 52 px (`FloatingTools`, con `aria-expanded`);
+  - se cierra con Escape o tocando fuera, pero nunca mientras está abierto el diálogo de una herramienta;
+  - abierto, despliega las herramientas en columna, o en fila en horizontal.
+- **Tablet en vertical:** las herramientas tienen su propio margen de 88 px, como en escritorio, y ya no tapan el borde de las tarjetas.
+- **Medida:** la matriz cuenta el titular por sus líneas de texto, no por su caja de ancho completo.
+
+**Móvil en horizontal (340–500 px de alto):**
+- La barra inferior pasa de 78 a 54 px, con icono y etiqueta en línea; los elementos siguen midiendo 44 px.
+- Se compactan la línea de capítulo y el relleno superior.
+- Titulares con tope de `clamp(1.6rem, 7vh, 2.1rem)`.
+- A 844×390, el titular de Documentos cabe sobre la barra y el enunciado de una práctica empieza en y=302 en vez de 378.
+
+**Táctil** (`pointer: coarse`; `touch.css` para las clases heredadas y `pointer-coarse:` de Tailwind en los componentes con utilidades):
+- Todos los controles miden 44 px.
+- A 359 px o menos, la barra gana ancho (márgenes de 4 px, sin huecos): los iconos inactivos llegan a 44 px y la etiqueta activa cabe en es/en/ko a 280 y 320 px.
+- Con cualquier puntero, los enlaces sueltos llegan a 24 px (WCAG 2.5.8).
+
+**Pantallas estrechas:**
+- Hasta 359 px, los titulares escalan con el ancho (`min(2.25rem, 11.5vw)`) y cortan de forma normal. «Everything» ya no se parte junto al emblema del héroe; antes se partía a 280 px en inglés, también en 9.5.
+- Los titulares en coreano usan `word-break: keep-all`.
+
+**Teclado, muesca y giro:**
+- El viewport pide `interactive-widget=resizes-content` (Chromium y Firefox): el teclado encoge la maquetación y el chat y los campos quedan visibles.
+  - En móvil táctil, la barra y las herramientas se ocultan mientras un campo de texto tiene el foco.
+  - WebKit ignora esa clave y lo anota como error de consola. Rompió la matriz de iPhone/iPad en d26ed82; b067c6e lo filtra como aviso conocido.
+- Las capas de biblioteca, tablero, guía y salida de práctica rellenan `max(su relleno, safe area)` por cada lado, y los diálogos a pantalla completa restan lo mismo.
+  - Sin muesca miden igual que antes.
+  - Con 47/34 px emulados por CDP, quedan entre ambos (test de smoke).
+- `body` y el shell usan `100dvh`, y el manifest permite girar (`orientation: any`).
+
+**Pantallas grandes (1600 px o más):**
+- La escala de lectura sigue de 19 a 22 px, en vez de volver a 16 px, y el shell y la página crecen con ella (67,4 rem / 59 rem).
+- El chrome en px no cambia.
+- Home pone el plan de hoy junto a las tarjetas de ciclo GKS y palabra del día.
+- El texto corrido se corta a 75 caracteres.
+- **GKS sigue a una columna:** el radar y la línea temporal están maquetados para el ancho completo y a media página se apretarían.
+
+**Impresión:**
+- `print.css` entra con un `link media="print"`, así que el CSS de arranque no cambia.
+- Sin chrome ni herramientas, tinta sobre blanco desde cualquier tema, URL visibles en los enlaces externos y sin cortes dentro de tarjetas o titulares.
+- Los `<details>` se abren al imprimir y se cierran después.
+- Tests: PDF del laboratorio y del checklist en tema oscuro (smoke) y un test jsdom.
+
+**Tablero en táctil:**
+- El asa de arrastre usa drag and drop de HTML5, que los navegadores táctiles no ofrecen. El camino táctil son el `select` de estado y el botón de siguiente paso de cada nota.
+- Test en un móvil emulado: un documento del checklist pasa a «en curso».
+- No se añadió arrastre táctil: sería una funcionalidad nueva.
+
+**Presupuestos:**
+- La guía de la app carga al primer uso (`AppGuideDialog`, dentro de los chunks núcleo del service worker): −797 B gzip de JS y −2,8 KB de CSS. El CSS se movió con el análisis de cascada de 9.5, y los estilos calculados de la ventana abierta coinciden con 9.5.
+- Se eliminaron 18 reglas muertas (`.home-plan-drawer` y la clase base `.program-card`): −2,6 KB.
+  - Un primer intento con regex borró además una regla `:is()` mixta.
+  - La red visual lo detectó en oscuro antes del commit y se rehízo con expansión de `:is()`.
+- **JS de arranque:** 391.015 B / 129.203 gzip (límite 130.000).
+- **CSS de arranque:** 203.913 B / 40.818 gzip (límite 205.000 / 41.400).
+
+**Capturas:** la red visual se revisó y aceptó por partes:
+- fold, SE y horizontal: el bloque plegado, los titulares y la barra compacta;
+- tablet: el margen de las herramientas;
+- 1920 y 2560: la escala, Home a dos columnas y la medida de lectura;
+- las rutas con enlaces de 24 px.
+
+Las 300 capturas y los 105 tests de smoke pasan (405/405).
+
+**Fallos propios corregidos en la etapa:**
+- d26ed82 rompió la matriz WebKit; lo arregla b067c6e.
+- 41ededa añadió el ancho 1600 sin el ratchet de anchos; lo arregla 4465c52.
+
+**Pendiente o fuera de alcance:**
+- Container queries y convergencia de breakpoints. Las piezas se ven bien en todos los anchos medidos y los ratchets impiden que crezcan los anchos.
+- Prueba en dispositivos reales. Todo lo anterior es emulación: viewport, toque, puntero, safe areas por CDP y WebKit de Playwright.
