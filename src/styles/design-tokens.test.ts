@@ -13,7 +13,7 @@ const sheets = readdirSync(dir, { recursive: true, encoding: "utf8" }).map((file
 // 1600 (Phase 9.6, large-screens.css) is the min-width side of the existing 1599 boundary.
 const ALLOWED_WIDTHS = [330, 345, 359, 380, 430, 479, 559, 560, 599, 600, 640, 641, 650, 700, 719, 720, 850, 899, 900, 960, 1000, 1100, 1120, 1599, 1600];
 /** Colour literals (hex, rgb/rgba/hsl) outside custom-property definitions, all sheets together. */
-const MAX_COLOUR_LITERALS = 1454;
+const MAX_COLOUR_LITERALS = 1442;
 
 describe("design tokens", () => {
   it("stacks every layer above 3 through a --z-* token", () => {

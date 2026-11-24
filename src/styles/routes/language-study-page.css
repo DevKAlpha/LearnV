@@ -20,6 +20,7 @@
   border-radius: 15px;
   background: linear-gradient(145deg, rgba(255,255,255,0.86), rgba(176,217,255,0.56));
   box-shadow: var(--glass-highlight), 3px 4px 0 var(--ink);
+  color: var(--ink);
   font-size: 0.78rem;
   font-weight: 950;
 }

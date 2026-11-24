@@ -62,7 +62,7 @@
   font-size: 1.15rem;
   font-weight: 950;
 }
-.document-card--done .document-check { background: var(--green); }
+.document-card--done .document-check { background: var(--green-strong); }
 .document-title {
   display: flex;
   flex-wrap: wrap;
@@ -80,6 +80,7 @@
   font-size: var(--text-xs);
   font-weight: 950;
   text-transform: uppercase;
+  color: var(--ink);
 }
 .optional-pill { background: var(--blue); }
 .document-tags {
@@ -110,9 +111,6 @@ html[data-theme="dark"] .document-check {
 html[data-theme="dark"] .document-card--done {
   background: linear-gradient(145deg, rgba(48,77,62,0.92), rgba(25,42,34,0.94));
   opacity: 0.88;
-}
-html[data-theme="dark"] .document-card--done .document-check {
-  background: #52784d;
 }
 html[data-theme="dark"] .document-tags span {
   border-color: rgba(255,255,255,0.22);

@@ -1,4 +1,4 @@
-.interview-preparation { margin: 24px 0; padding: 24px; border: 1px solid var(--line); border-left: 4px solid var(--purple); border-radius: 6px 22px 6px 6px; background: var(--paper); color: var(--ink); }
+.interview-preparation { margin: 24px 0; padding: 24px; border: 1px solid var(--line); border-left: 4px solid var(--purple); border-radius: 6px 22px 6px 6px; background: var(--paper); color: var(--fg); }
 .interview-preparation header { display: grid; grid-template-columns: minmax(0,1fr) 200px; align-items: center; gap: 20px; }
 .interview-preparation h2 { margin: 8px 0; }
 .interview-scene { display: block; width: 100%; height: auto; color: var(--ink); }

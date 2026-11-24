@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
  * theme system drifted. New styles must use the semantic tokens in tokens.css (which follow
  * the active theme) instead. These ceilings may only go down; lower them when you remove some.
  */
-const MAX_DARK_OVERRIDES = 308;
+const MAX_DARK_OVERRIDES = 301;
 const MAX_LIGHT_OVERRIDES = 51;
 
 const dir = new URL("./", import.meta.url);

@@ -53,7 +53,7 @@
 .page--study-library > :is(section, article) + :is(section, article) {
   margin-top: clamp(34px, 3.2vw, 46px);
 }
-.study-support-drawer__symbol { display: grid; width: 46px; height: 46px; place-items: center; border: 2px solid var(--ink); border-radius: 15px; background: var(--blue); box-shadow: 3px 3px 0 var(--ink); font-size: 1.25rem; font-weight: 950; }
+.study-support-drawer__symbol { display: grid; width: 46px; height: 46px; place-items: center; border: 2px solid var(--ink); border-radius: 15px; background: var(--blue); box-shadow: 3px 3px 0 var(--ink); font-size: 1.25rem; font-weight: 950; color: var(--ink); }
 .study-support-drawer__content { display: grid; gap: 24px; padding: 20px; }
 .study-practice-labs__grid {
   display: grid;
@@ -81,7 +81,7 @@
 .interview-entry p { margin: 0; color: var(--muted); font-size: var(--text-xs); font-weight: 700; line-height: 1.5; }
 .interview-entry ul { display: grid; gap: 7px; margin: 16px 0 0; padding: 0; list-style: none; }
 .interview-entry li { display: flex; align-items: center; gap: 8px; font-size: var(--text-xs); font-weight: 850; }
-.interview-entry li::before { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: var(--yellow); content: "✓"; font-size: var(--text-xs); }
+.interview-entry li::before { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: var(--yellow); color: var(--ink); content: "✓"; font-size: var(--text-xs); }
 :root[data-theme="dark"] .interview-entry { background: radial-gradient(circle at 90% 7%, rgba(255,213,38,0.18), transparent 33%), rgba(31,43,61,0.92); }
 
 @media (min-width: 720px) {
@@ -113,7 +113,7 @@
 .written-entry p { margin: 0; color: var(--muted); font-size: var(--text-xs); font-weight: 700; line-height: 1.55; }
 .written-entry ul { display: grid; gap: 7px; margin: 15px 0 0; padding: 0; list-style: none; }
 .written-entry li { display: flex; align-items: center; gap: 8px; font-size: var(--text-xs); font-weight: 850; }
-.written-entry li::before { display: grid; width: 20px; height: 20px; flex: 0 0 20px; place-items: center; border-radius: 50%; background: var(--blue); content: "✓"; font-size: var(--text-xs); }
+.written-entry li::before { display: grid; width: 20px; height: 20px; flex: 0 0 20px; place-items: center; border-radius: 50%; background: var(--blue); color: var(--ink); content: "✓"; font-size: var(--text-xs); }
 
 /* Crisp, device-pixel-friendly card outlines */
 

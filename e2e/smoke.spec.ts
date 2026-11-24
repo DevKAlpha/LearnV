@@ -42,9 +42,9 @@ for (const theme of ["light", "dark"] as const) {
         await prepare(page, { theme });
         await openReady(page, route);
         const results = await new AxeBuilder({ page })
+          // Contrast included since Phase 9.7: text on accent fills carries ink in both themes.
+          // Where axe cannot sample (gradients, glass), the elements were measured by pixels (docs/QA-PHASE-9.md).
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-          // Contrast is covered by the theme token tests; decorative glass layers confuse axe's sampling.
-          .disableRules(["color-contrast"])
           .analyze();
         const serious = results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical");
         expect(serious.map((violation) => `${violation.id}: ${violation.nodes.length} × ${violation.help}`)).toEqual([]);
