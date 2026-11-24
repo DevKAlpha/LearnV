@@ -173,7 +173,15 @@ Paleta de tulipán en dos luces. Los colores de acento son pocos y siempre de la
 ### Named Rules
 **The Tulip Family Rule.** Todo color nuevo sale de la paleta de su tema; un componente nuevo no introduce tonos propios. Los nombres heredados son engañosos (`--blue` es miel de día y lila de noche; `--cobalt` es terracota de día). Se usan los alias semánticos de `tokens.css` (`--color-*`, `--fg`, `--edge`).
 
-**The Ink-On-Honey Rule.** Sobre miel, oro o melocotón el texto es siempre Journal Ink, también de noche. `--ink` no cambia entre temas precisamente para eso.
+**The Ink-On-Honey Rule.** Sobre miel, oro, melocotón, lila, verde y cualquier ficha de cristal claro, el texto y los iconos son siempre Journal Ink, también de noche. `--ink` no cambia entre temas precisamente para eso. Una regla que pinta un relleno de acento declara también `color: var(--ink)`; si no, de noche hereda Night Text y el contraste cae a 1,5–2:1 (Phase 9.7).
+
+**The Readable Accent Rule.** Un acento usado como texto se elige por tema, no a mano (Phase 9.7):
+- `--accent-text`: terracota profunda de día, orquídea de noche.
+- `--test-accent-text`: el acento de la ruta de prueba, mezclado al 75 % con `--fg`.
+- `--green-fill`: verde que lleva tinta; de día es una tinta más clara del verde, con 5,8:1.
+- `--green-strong`: verde bajo checks blancos; de noche es más profundo.
+
+axe comprueba `color-contrast` en las 15 rutas y en los dos temas. Donde axe no puede muestrear (degradados, cristal), se mide por píxeles antes de aceptar un cambio.
 
 ## Typography
 

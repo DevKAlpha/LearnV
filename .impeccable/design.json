@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-17T12:00:00.000Z",
+  "generatedAt": "2026-11-24T12:00:00.000Z",
   "title": "Design System: LearnV",
   "extensions": {
     "colorMeta": {
@@ -119,7 +119,8 @@
     ],
     "rules": [
       { "name": "The Tulip Family Rule", "body": "Todo color nuevo sale de la paleta de su tema; un componente nuevo no introduce tonos propios.", "section": "colors" },
-      { "name": "The Ink-On-Honey Rule", "body": "Sobre miel, oro o melocotón el texto es siempre Journal Ink, también de noche.", "section": "colors" },
+      { "name": "The Ink-On-Honey Rule", "body": "Sobre miel, oro, melocotón, lila, verde y fichas de cristal claro, el texto y los iconos son siempre Journal Ink, también de noche: una regla que pinta un relleno de acento declara color: var(--ink).", "section": "colors" },
+      { "name": "The Readable Accent Rule", "body": "Un acento usado como texto usa su token por tema (--accent-text, --test-accent-text); el verde que lleva tinta usa --green-fill y el que lleva checks blancos --green-strong. axe comprueba color-contrast en las 15 rutas y en los dos temas.", "section": "colors" },
       { "name": "The 12px Floor Rule", "body": "Ningún texto baja de 0,75rem (12 px), tampoco dentro de clamp() ni del shorthand font:.", "section": "typography" },
       { "name": "The Right Lang Rule", "body": "El texto en inglés o coreano lleva su lang, para que voz, fuente y separación de palabras sean correctas.", "section": "typography" },
       { "name": "The Ink Shadows Lead Rule", "body": "La profundidad se dibuja con sombras desplazadas y bordes de tinta; el desenfoque queda reservado a piezas pequeñas y fijas.", "section": "elevation" },
