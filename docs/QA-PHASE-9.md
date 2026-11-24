@@ -471,3 +471,115 @@ Las 300 capturas y los 105 tests de smoke pasan (405/405).
 **Pendiente o fuera de alcance:**
 - Container queries y convergencia de breakpoints. Las piezas se ven bien en todos los anchos medidos y los ratchets impiden que crezcan los anchos.
 - Prueba en dispositivos reales. Todo lo anterior es emulación: viewport, toque, puntero, safe areas por CDP y WebKit de Playwright.
+
+## 9.7 · Accesibilidad y cierre (2026-11-24)
+
+### Contraste
+
+**Antes:** axe tenía `color-contrast` desactivado. Al activarlo salieron 98 nodos en 390 y 1280 px: 96 en oscuro y 2 en claro.
+
+**Método:**
+- **axe** en las 15 rutas, los dos temas y dos anchos.
+- **Escaneo propio por píxeles** para lo que axe deja «incomplete» (3.074 nodos, por degradados, pseudoelementos y cristal):
+  - oculta el texto (o el icono), captura su caja y compara el color con cada píxel;
+  - usa la mediana, porque el percentil 10 incluye el borde de tinta;
+  - los iconos se miden a 3:1.
+- Los elementos que viven en `<details>` cerrados se midieron abiertos.
+
+**Causas y arreglos:**
+- **Rellenos de acento sin color de texto** (50 reglas: números de tarea, pastillas, insignias, chips de cristal claro, checks en pseudoelementos):
+  - de noche heredaban el texto claro del tema, con contraste de 1,4 a 2,5:1;
+  - ahora declaran `color: var(--ink)`, que es oscuro en los dos temas;
+  - el tema claro no cambia.
+- **Enlaces con `text-ink`:** la regla `a { color: inherit }` sin capa ganaba a la utilidad. Pasa a `@layer base`.
+- **Preparación de la entrevista** (`interview-preparation.css`) y las etiquetas de sus tarjetas usaban `--ink` como color de texto sobre papel nocturno (1,01:1). Usan `--fg`.
+- **Tokens nuevos:**
+  - `--green-fill`: verde que lleva tinta; de día es una tinta más clara (5,8:1).
+  - `--green-strong`: verde bajo checks blancos; de noche, `#52784d`. Sustituye un override oscuro.
+  - `--accent-text`: terracota profunda de día, orquídea de noche. Corrige el naranja de 2,5:1 en «Apoyo cuando lo necesites».
+  - `--test-accent-text`: el acento de la ruta, mezclado al 75 % con `--fg`.
+- **Héroe de entrevista:** su atardecer solo se ve de noche, porque el tema claro pinta el suyo. Usa paradas más profundas de los mismos tonos y el texto blanco pasa de 1,4–4:1 a 5:1 o más.
+- **Etiqueta de idioma de la ruta coreana** (tema claro): el rosa, profundizado un 10 % con tinta, lleva blanco a 5:1.
+
+**Después:**
+- axe: 0 violaciones en 390 y 1280 px, en las 15 rutas y los dos temas.
+- El smoke mantiene `color-contrast` activado.
+- El escaneo por píxeles solo deja casos que pasan por mediana, más el `✦` decorativo del folio (`aria-hidden`, adorno).
+
+**Ratchets bajados:** overrides oscuros de 308 a 301 y literales de color de 1.454 a 1.442.
+
+### Landmarks
+
+La regla `region` de buenas prácticas marcaba el grupo de herramientas flotantes en todas las rutas. Ahora es un `<aside>` etiquetado «Herramientas». Con WCAG 2.2 AA y las buenas prácticas, axe da 0 violaciones en las 15 rutas y los dos temas.
+
+### Lighthouse antes y después
+
+Móvil con throttling simulado, mediana de 5. Las dos builds se midieron en la misma sesión con `scripts/perf-report.mjs`. «Antes» es el final de la Fase 8 (`539c4f1`, la línea base de 9.0), compilado en un worktree con sus propias dependencias.
+
+| Ruta | Puntuación | FCP | LCP | CLS | Bytes | Peticiones |
+| --- | --- | --- | --- | --- | --- | --- |
+| `/` | 58 → **67** | 3.49 → **2.35 s** | 4.13 → **3.30 s** | 0 → 0 | 407 → **277 KB** | 47 → 58 |
+| `/study/korean` | 80 → 81 | 3.36 → **2.96 s** | 3.72 → 3.67 s | 0 → 0 | 396 → **348 KB** | 30 → 41 |
+| `/tests/en/en-reading-01` | 82 → 81 | 3.02 → **2.81 s** | 4.08 → 4.24 s | 0 → 0 | 413 → 413 KB | 29 → 43 |
+| `/profile` | 83 → **90** | 3.03 → **2.15 s** | 3.57 → **3.19 s** | 0 → 0 | 351 → **270 KB** | 36 → 48 |
+
+**Lectura:**
+- El FCP baja en las cuatro rutas.
+- El LCP baja en Home y Perfil. En las otras dos rutas la diferencia queda dentro del ruido (±0,4 s).
+- Hay más peticiones porque el JS y el CSS se dividen por ruta; son más pequeñas y se sirven por HTTP/2.
+- El TBT no se usa: la tarea «Unattributable» de esta máquina (9.2) lo hace variar de 160 a 1.900 ms con la misma build.
+- **LCP < 2,5 s no alcanzado:**
+  - En Home el LCP es la escena de la portada: 1,7 s de retraso de render, de los que 1,5 s son la tarea «Unattributable» y 0,9 s estilo y layout.
+  - En la práctica de inglés es el `h1` de la pregunta, que espera al JS de la ruta.
+  - Bajarlo exige prerenderizar el HTML, un cambio de arquitectura.
+
+### Presupuestos (9.0 → 9.7)
+
+| Recurso | 9.0 | 9.7 |
+| --- | --- | --- |
+| JS de arranque | 390.816 B (129.295 gzip), 1 chunk | 391.017 B (129.214 gzip), 8 chunks |
+| CSS de arranque | 377.826 B (81.037 gzip) | **204.844 B (40.984 gzip)** |
+| Precarga del service worker | 90 ficheros, 2,14 MB | 88 ficheros, 1,59 MB |
+
+El CSS de arranque queda a 156 B de su presupuesto (205.000).
+
+### Auditoría final (impeccable `audit`): 16/20, Good
+
+| # | Dimensión | 9.0 | 9.7 | Hallazgo clave |
+| --- | --- | --- | --- | --- |
+| 1 | Accesibilidad | 3 | **4** | axe con contraste: 0 violaciones en los dos temas; contraste por píxeles donde axe no llega; landmarks completos. |
+| 2 | Rendimiento | 2 | **3** | CSS de arranque −46 %, FCP de −0,2 a −1,1 s, sin cristal en superficies que se desplazan. LCP aún en 3,2–4,2 s. |
+| 3 | Temas | 2 | 2 | El oscuro ya pasa contraste, pero siguen 301/51 overrides y 1.442 literales; el detector marca 1.010 colores fuera de paleta. |
+| 4 | Responsive | 2 | **4** | Matriz estricta de 150 combinaciones sin fallos; 24 px con cualquier puntero y 44 px en táctil; safe areas, teclado, giro, pantallas grandes e impresión. |
+| 5 | Integridad | 2 | **3** | Un sistema de iconos, un tulipán, primitivas y hojas por ruta. Siguen 327 radios y 242 tamaños fuera de escala. |
+
+- **Objetivo de 18/20 no alcanzado.** Faltan los temas (overrides a tokens) y el LCP.
+- **Hallazgos:** P0 0 · P1 1 (LCP) · P2 4 (overrides, margen de CSS, escala, breakpoints) · P3 1 (opciones de idioma de 36 px a 359 px o menos).
+- **Detector:** 1.621 avisos (1.637 en 9.0).
+- **Informe completo:** `.impeccable/audit/2026-11-24T17-53-39Z__src.md` (local).
+
+### Reducción de overrides de tema: no hecha
+
+- Un análisis de reglas `[data-theme]` cuyas clases ya no existen en el código (expandiendo `:is()`) no encontró ninguna muerta.
+- Bajar de 301 exige convertir componentes a tokens semánticos y revisar cada uno en la red visual. Es el siguiente trabajo recomendado (`$impeccable polish`).
+- Hasta entonces, los ratchets impiden que crezcan.
+
+### Verificación
+
+- Vitest 1.141/1.141, lint, `tsc` y arquitectura.
+- Smoke y red visual: 406/406.
+  - Se revisaron y aceptaron 34 capturas nocturnas de entrevistas, inglés, coreano y simulador escrito: chips en tinta, héroe más profundo y preparación legible.
+  - Las demás diferencias de contraste quedan dentro de la tolerancia de la red visual.
+- **Matriz de dispositivos estricta:** 150/150 en dos ejecuciones seguidas. Una ejecución anterior dio 149/150 y no guardé qué combinación falló.
+- **Revisión «manual» a 280, 390, 844×390, 1024, 1920 y 2560 en los dos temas:** se hizo sobre las capturas de la red visual, no en una sesión de Chrome a mano.
+- **Arrastre en el tablero con toque sintetizado en WebKit:** no se hizo. El asa es drag and drop de HTML5. El camino táctil (`select` de estado) está probado en Chromium con emulación táctil (9.6).
+
+### Pendiente al cerrar la Fase 9
+
+- **LCP < 2,5 s:** prerenderizado del shell y de Home.
+- **Overrides de tema a tokens:** 301 oscuros, 51 claros.
+- **Margen de CSS de arranque:** llevar a su pantalla las reglas que solo usa una ruta.
+- **Escala:** radios y tamaños sueltos.
+- **Breakpoints:** convergencia y container queries.
+- **Prueba en dispositivos reales.**
+- **Decisiones del responsable:** variantes oscuras de las ilustraciones, versiones mayores de GitHub Actions, eyebrows, React 19.3 (+30 KB sobre el presupuesto) y el fichero `VERSION`.
