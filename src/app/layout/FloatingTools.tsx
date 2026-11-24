@@ -12,7 +12,7 @@ export function FloatingTools({ children }: { children: ReactNode }) {
   const text = { tools: copy.common.tools, open: copy.common.showTools, close: copy.common.hideTools };
   const [open, setOpen] = useState(false);
   const id = useId();
-  const root = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -33,11 +33,12 @@ export function FloatingTools({ children }: { children: ReactNode }) {
   }, [open]);
 
   return (
-    <div ref={root} className="learning-floating-tools" data-open={open ? "true" : undefined}>
-      <div className="floating-tools-items" id={id} role="group" aria-label={text.tools}>{children}</div>
+    // A labelled landmark, so every part of the page sits in one (axe "region", Phase 9.7).
+    <aside ref={root} className="learning-floating-tools" aria-label={text.tools} data-open={open ? "true" : undefined}>
+      <div className="floating-tools-items" id={id} role="group">{children}</div>
       <button type="button" className="floating-tools-toggle" aria-expanded={open} aria-controls={id} aria-label={open ? text.close : text.open} title={open ? text.close : text.open} onClick={() => setOpen((value) => !value)}>
         <AppIcon name={open ? "close" : "sparkle"} />
       </button>
-    </div>
+    </aside>
   );
 }
