@@ -86,6 +86,8 @@ function TestSession({ onRestart }: { onRestart: () => void }) {
   const recordingRef = useRef<ReturnType<typeof createLearningRecording> | null>(null);
   const timed = runNumber > 1;
   const question = questions[questionIndex];
+  // Speaking stages: the model to shadow. Advanced stages name it; others shadow the first passage.
+  const spokenModel = stage.productionTask.speakingModel ?? stage.questions[0]?.passage ?? stage.productionTask.prompt;
   const selectedAnswer = answers[question.id];
   const selectedIsCorrect = selectedAnswer !== undefined && selectedAnswer === question.correctIndex;
   const selectedFeedback = selectedAnswer === undefined ? null : question.optionFeedback[selectedAnswer];
@@ -315,7 +317,7 @@ function TestSession({ onRestart }: { onRestart: () => void }) {
           )
         ) : (
           <div className="speaking-recorder">
-            <LearningAudioPlayer text={stage.questions[0]?.passage ?? stage.productionTask.prompt} language={language} stageId={stage.id} label={learningVoiceCopy[locale].model} disabled={isRecording || recordingPending} />
+            <LearningAudioPlayer text={spokenModel} language={language} stageId={stage.id} label={learningVoiceCopy[locale].model} disabled={isRecording || recordingPending} />
             <div className={isRecording ? "recording-status recording-status--active" : "recording-status"}>
               <span aria-hidden="true" />
               <strong>{isRecording ? copy.tests.recording : `${stage.productionTask.targetSeconds ?? 60}s`}</strong>
@@ -330,7 +332,7 @@ function TestSession({ onRestart }: { onRestart: () => void }) {
             {recordingUrl && <audio controls src={recordingUrl} aria-label={copy.tests.playRecording} />}
             {recordingUrl && <label className="practice-without-recording"><input type="checkbox" checked={recordingReviewed} onChange={(event) => setRecordingReviewed(event.target.checked)} /><span>{language === "ko" ? "녹음을 다시 듣고 한 가지 개선점을 찾았습니다." : "I listened back and identified one improvement."}</span></label>}
             {microphoneError && <p role="alert">{copy.tests.microphoneUnavailable}</p>}
-            {!isRecording && !recordingPending && <SpeechCheck language={language} model={stage.questions[0]?.passage ?? stage.productionTask.prompt} stageId={stage.id} />}
+            {!isRecording && !recordingPending && <SpeechCheck language={language} model={spokenModel} stageId={stage.id} />}
             <label className="practice-without-recording">
               <input type="checkbox" checked={speakingPractised} onChange={(event) => setSpeakingPractised(event.target.checked)} />
               <span>{copy.tests.practiceWithoutRecording}</span>

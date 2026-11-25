@@ -132,7 +132,15 @@ describe.each(["en", "ko"] as const)("automatic advanced path: %s", (language) =
         if (language === "en") expect(stage.productionTask.minimumWords).toBeGreaterThanOrEqual(220);
         else expect(stage.productionTask.minimumCharacters).toBeGreaterThanOrEqual(500);
       }
-      if (stage.skill === "pronunciation") expect(stage.productionTask.targetSeconds).toBeGreaterThanOrEqual(90);
+      if (stage.skill === "pronunciation") {
+        expect(stage.productionTask.targetSeconds).toBeGreaterThanOrEqual(90);
+        // The learner shadows a short model, not the whole two-source text of the scenario.
+        const model = stage.productionTask.speakingModel ?? "";
+        expect(model.length).toBeGreaterThan(40);
+        expect(model.length).toBeLessThan(260);
+        expect(stage.questions[0]!.passage).not.toBe(model);
+        expect(model).not.toMatch(/ \/ |\b[A-Z]{2,}\b/u);
+      }
       if (stage.skill === "listening") {
         expect(stage.productionTask.listeningScript?.length).toBeGreaterThan(language === "ko" ? 400 : 900);
         expect(stage.questions.slice(0, 4).every((question) => !question.passage && !question.audioText)).toBe(true);

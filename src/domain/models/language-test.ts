@@ -15,6 +15,8 @@ export type ProductionTask = {
   retakeInstruction?: string;
   listeningScript?: string;
   context?: string;
+  /** What the learner shadows and SpeechCheck compares with, when it is not the first question's passage. */
+  speakingModel?: string;
 };
 
 export type LearningBridge = {
