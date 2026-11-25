@@ -130,3 +130,63 @@ La comparación honesta de antes y después solo será posible con un piloto vol
 - `content-audit.test.ts`: 5 pruebas.
 - `tsc -b`, ESLint y arquitectura en verde.
 - `node scripts/content-audit.mjs` reproduce las cifras de esta sección.
+
+## 10.1 · Dominio y arreglo rápido (2026-11-25)
+
+### Arreglo: la pronunciación avanzada (a118264)
+
+- **El fallo:** en las 6 etapas C1 de pronunciación, el modelo que se escuchaba y que `SpeechCheck` comparaba era el pasaje de la primera pregunta, es decir, el texto completo del escenario. Se pedía repetir un artículo entero.
+- **Arreglo:** `ProductionTask` gana `speakingModel`.
+  - Esas etapas usan los ejemplos de pronunciación de su propio escenario.
+  - Las marcas de pausa « / » pasan a comas y las MAYÚSCULAS de acento a minúsculas, para que la voz sintética las lea con naturalidad.
+- **Test:** el modelo mide entre 40 y 260 caracteres, no es el pasaje y no contiene marcas.
+- **`speakingKeywords` no se añadió:** `SpeechCheck` ya saca las palabras clave del modelo.
+
+### Modelos de dominio (d2fab90, 3b09e7b, f4e82cd)
+
+- **`exercise.ts`:** unión discriminada de 14 tipos de actividad.
+  - Cada ítem lleva conceptos, nivel del 1 al 5, escalera socrática, porqué por opción y ayuda en es/en/ko.
+  - `fromLegacyQuestion` adapta las preguntas actuales. Un test comprueba que las 300 etapas producen ítems válidos, con al menos 5 por etapa y la explicación como último peldaño.
+- **`answer-check.ts`, corrección tolerante:**
+  - nunca cuentan las mayúsculas, la puntuación final ni los espacios repetidos;
+  - en coreano se acepta el 띄어쓰기, con una nota;
+  - en inglés, un desliz dentro de una palabra de 5 letras o más se acepta como errata anotada, pero nunca en sus dos últimas letras, donde está la gramática (studies/studied es un error);
+  - a una terminación (inglés) o a un jamo (coreano) de distancia es «casi»: sigue siendo incorrecto, pero la escalera empieza con «revisa una sola letra»;
+  - las respuestas erróneas conocidas devuelven su malentendido.
+- **`socratic.ts`:**
+  - el primer peldaño es la pregunta de la opción elegida, el diagnóstico del texto escrito o el aviso de «casi»;
+  - después vienen el contraste, acotar (quita opciones) y la explicación;
+  - tras la explicación hay que producir la respuesta;
+  - puntuación 1 / 0,5 / 0; evidencia 1 / 0,6 / 0,3 / 0;
+  - «¿Por qué?» en 1 de cada 4 aciertos (en 1 de cada 2 con conceptos nuevos y siempre con «dudando»), sembrado.
+- **`learner-model.ts`** (`learnv-learner-model-v1`, store en `learner-model-store.ts`, mezcla en `sync-merge.ts`):
+  - Elo por concepto;
+  - una tarjeta FSRS por concepto;
+  - trazas por ítem y totales por día;
+  - normalizador con límite de 1.500 ítems y 60 días.
+- **`adaptive-selection.ts`:**
+  - prefiere ítems con un acierto previsto entre 0,75 y 0,92 y aparta los últimos vistos;
+  - un concepto no ocupa más de media sesión e intercala conceptos;
+  - baraja las opciones y reasigna la respuesta y la escalera;
+  - escalera de formato: baja tras 2 fallos, sube tras 3 aciertos a la primera.
+- **`cycle.ts`:**
+  - ciclos de 5, 10 o 20 minutos;
+  - calentamiento con lo que se olvida (vacío para un alumno nuevo);
+  - en lectura, gramática y vocabulario, los ciclos de 5 y 10 minutos piden 1–3 frases (12 palabras o 30 caracteres) en lugar de un párrafo.
+
+### Cambios respecto al plan
+
+- **Criterio de «dominado».** El plan pedía p ≥ 0,85 y recuerdo ≥ 0,9.
+  - Con el Elo, 40 aciertos seguidos apenas llevan p a 0,86 (25 aciertos: 0,82), así que declararía el dominio muy tarde.
+  - Ahora se exigen 8 de las últimas 10 respuestas a la primera (con al menos 6 respuestas) y recuerdo ≥ 0,9, que es la evidencia que mostrará el mapa de dominio.
+  - θ solo sirve para elegir ítems.
+- **Prioridad de la selección.** Si los ítems nuevos son todos de un concepto, gana no repetir: se usan esos ítems aunque se pase el tope de concepto, antes que recuperar ítems recién vistos.
+- **Ubicación de las pruebas.** Las pruebas del ciclo con bancos reales están en `src/infrastructure/data/practice-cycle.test.ts`, porque el dominio no puede importar infraestructura (`check-architecture.mjs`).
+
+### Verificación
+
+- Vitest: 1.197 pruebas (51 nuevas en el dominio, 6 del ciclo con bancos reales, 1 de sincronización).
+- `tsc`, ESLint y arquitectura en verde.
+- Build: JS de arranque 391.017 B (sin cambio en bytes; el dominio nuevo no entra en el arranque) y CSS 204.844 B.
+- Smoke y red visual: 406/406. Dispositivos: 150/150.
+- 10.1 no cambia nada visible: la sesión nueva llega en 10.2.
