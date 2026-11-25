@@ -1,3 +1,5 @@
+import type { ContentReview, ExerciseItem, StageInput } from "./exercise";
+
 export type TestLanguage = "en" | "ko";
 export type TestSkill = "reading" | "grammar" | "vocabulary" | "writing" | "listening" | "pronunciation";
 export type ProductionMode = "speaking" | "writing" | "listening";
@@ -71,6 +73,14 @@ export type TestStage = {
   productionTask: ProductionTask;
   questions: TestQuestion[];
   challengeQuestions: TestQuestion[];
+  /** Phase 10: authored exercise items. Without them the cycle adapts `questions` (see cycle.ts). */
+  pool?: ExerciseItem[];
+  /** Concepts the stage trains, e.g. "en:present-perfect". */
+  concepts?: string[];
+  /** Short input of the cycle: a text or audio script. */
+  input?: StageInput;
+  /** Content provenance of an authored pool. */
+  review?: ContentReview;
 };
 
 export type TestTrack = {

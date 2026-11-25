@@ -1,4 +1,5 @@
 import { normalizeTestProgress } from "./language-path";
+import { normalizeLearnerModel } from "./learner-model";
 import { normalizeLearningJourney, sortRecentActivities } from "./learning-journey";
 import { normalizeReviewState } from "./review-deck";
 import { normalizeStickers } from "./milestones";
@@ -174,6 +175,12 @@ export const syncMergeSpecs: Record<string, MergeSpec> = {
     // A card's memory state only makes sense as a whole: keep the most recently reviewed one.
     rules: [[/^cards\.[^.]+$/, latestBy("lastReview")], [/^(days|introduced)\.[^.]+$/, "sum"]],
     finalize: (merged) => normalizeReviewState(merged) as unknown as Json,
+  },
+  "learnv-learner-model-v1": {
+    // A concept's ability and memory, and an item's trace, only make sense whole: keep the most
+    // recently seen one. Daily practice totals add up across devices.
+    rules: [[/^(concepts|items)\.[^.]+$/, latestBy("lastSeen")], [/^days\.[^.]+\.[a-zA-Z]+$/, "sum"]],
+    finalize: (merged) => normalizeLearnerModel(merged) as unknown as Json,
   },
   "learnv-stickers-v1": {
     // A sticker earned on two devices keeps the first date.

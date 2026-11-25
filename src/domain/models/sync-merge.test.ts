@@ -93,6 +93,24 @@ describe("LearnV entries", () => {
     expect(merged.days).toEqual({ "2026-11-01": 6 });
   });
 
+  it("merges the learner model by concept and item, and adds up the days", () => {
+    const memory = (id: string, lastReview: string) => ({ id, due: "2026-11-30T00:00:00.000Z", stability: 3, difficulty: 5, reps: 1, lapses: 0, lastReview });
+    const concept = (id: string, theta: number, lastSeen: string) => ({ theta, n: 3, recent: "110", lastSeen, memory: memory(id, lastSeen) });
+    const item = (lastSeen: string) => ({ seen: 1, lastSeen, last: 2 });
+    const day = (cycles: number) => ({ cycles, seconds: cycles * 300, firstTry: cycles * 4, graded: cycles * 5 });
+    const base = { version: 1, concepts: { "en:a": concept("en:a", 0.1, "2026-11-20T10:00:00.000Z") }, items: {}, days: { "2026-11-24": day(1) } };
+    const phone = { ...base, concepts: { ...base.concepts, "en:a": concept("en:a", 0.9, "2026-11-25T09:00:00.000Z") }, items: { "i-1": item("2026-11-25T09:00:00.000Z") }, days: { "2026-11-24": day(2) } };
+    const laptop = { ...base, concepts: { "en:a": concept("en:a", 0.4, "2026-11-24T09:00:00.000Z"), "ko:b": concept("ko:b", -0.5, "2026-11-24T09:00:00.000Z") }, items: { "i-2": item("2026-11-24T09:00:00.000Z") }, days: { "2026-11-24": day(3) } };
+    const merged = parse(mergeStoredText("learnv-learner-model-v1", text(base), text(phone), text(laptop), "remote"));
+    const concepts = merged.concepts as Record<string, { theta: number }>;
+    // The phone saw "en:a" last, so its whole trace wins; the laptop's new concept and items stay.
+    expect(concepts["en:a"]!.theta).toBe(0.9);
+    expect(concepts["ko:b"]!.theta).toBe(-0.5);
+    expect(Object.keys(merged.items as object).sort()).toEqual(["i-1", "i-2"]);
+    // One cycle on each device on top of the shared one.
+    expect((merged.days as Record<string, { cycles: number }>)["2026-11-24"]!.cycles).toBe(4);
+  });
+
   it("merges board tasks by their own update time and bumps the revision", () => {
     const task = (id: string, title: string, updatedAt: number) => ({ id, title, area: "gks", status: "todo", dueDate: null, createdAt: 1, updatedAt });
     const base = { version: 1, revision: 4, tasks: [task("a", "Old", 10), task("b", "B", 10)] };
