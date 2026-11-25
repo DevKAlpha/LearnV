@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { advancedPracticeTracks } from "./advanced-practice-tests";
+import { auditTracks, hasGenericFeedback, promptShape } from "./content-audit";
+import { practiceTestTracks } from "./practice-tests";
+
+/*
+ * Ratchet (Phase 10.0): the Phase 10 content waves rewrite template prompts and generic
+ * feedback. These ceilings are the counts measured before the reform; they may only go down.
+ * Lower them when a wave lands. Report: `node scripts/content-audit.mjs`.
+ */
+const MAX_TEMPLATE_PROMPTS = 1220;
+const MAX_GENERIC_FEEDBACK = 1253;
+const MAX_WEAK_ITEMS = 1622;
+/** Average characters shown after an answer (feedback, lesson, example, transfer). */
+const MAX_FEEDBACK_CHARACTERS = 396;
+
+describe("content audit heuristics", () => {
+  it("ignores the stage-specific parts of a prompt", () => {
+    expect(promptShape("Which sentence best summarises the earlier stage (Cohesion with purpose)?"))
+      .toBe(promptShape("Which sentence best summarises the earlier stage (A focused paragraph)?"));
+    expect(promptShape("Write 120 words")).toBe(promptShape("Write 150 words"));
+    expect(promptShape("Choose the verb")).not.toBe(promptShape("Choose the noun"));
+  });
+
+  it("tells one explanation for every wrong option from a reason per option", () => {
+    const options = ["went", "go", "gone", "going"];
+    const generic = options.map((option, index) => index === 0 ? "Correct." : `“${option}” does not fit. Past simple for finished time.`);
+    const specific = ["Correct.", "Present: the time is finished.", "Participle needs an auxiliary.", "-ing needs be."];
+    expect(hasGenericFeedback({ options, correctIndex: 0, optionFeedback: generic })).toBe(true);
+    expect(hasGenericFeedback({ options, correctIndex: 0, optionFeedback: specific })).toBe(false);
+  });
+});
+
+describe("content audit ratchet", () => {
+  const audit = auditTracks([
+    { track: practiceTestTracks.en, advanced: false },
+    { track: practiceTestTracks.ko, advanced: false },
+    { track: advancedPracticeTracks.en, advanced: true },
+    { track: advancedPracticeTracks.ko, advanced: true },
+  ]);
+
+  it("covers every stage of both languages", () => {
+    expect(audit.totals.stages).toBe(300);
+  });
+
+  it("does not add template prompts, generic feedback or weak items", () => {
+    expect(audit.totals.templatePrompts).toBeLessThanOrEqual(MAX_TEMPLATE_PROMPTS);
+    expect(audit.totals.genericFeedback).toBeLessThanOrEqual(MAX_GENERIC_FEEDBACK);
+    expect(audit.totals.weakItems).toBeLessThanOrEqual(MAX_WEAK_ITEMS);
+  });
+
+  it("does not lengthen the text shown after an answer", () => {
+    expect(audit.totals.feedbackCharacters).toBeLessThanOrEqual(MAX_FEEDBACK_CHARACTERS);
+  });
+});
