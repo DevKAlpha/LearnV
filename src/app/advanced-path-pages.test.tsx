@@ -6,7 +6,7 @@ import { advancedPathCopy } from "@/infrastructure/i18n/advanced-path-copy";
 import { practiceTestTracks } from "@/infrastructure/data/practice-tests";
 import { advancedPracticeTracks } from "@/infrastructure/data/advanced-practice-tests";
 import { TestPathPage } from "@/features/study/presentation/pages/TestPathPage";
-import { TestSessionPage } from "@/features/study/presentation/pages/TestSessionPage";
+import { CycleSessionPage } from "@/features/study/presentation/pages/CycleSessionPage";
 import { LanguageStudyPage } from "@/features/study/presentation/pages/LanguageStudyPage";
 import { TestTrackCards } from "@/features/study/presentation/components/TestTrackCards";
 import type { TestProgressState } from "@/domain/models/language-test";
@@ -18,7 +18,7 @@ vi.mock("@/infrastructure/data/learning-error-log", () => ({ recordLearningError
 
 const complete = (language: "en" | "ko", advanced = false) => Object.fromEntries([...practiceTestTracks[language].stages, ...(advanced ? advancedPracticeTracks[language].stages : [])].map((stage) => [stage.id, { attempts: 1, bestScore: 100, lastScore: 100, passed: true, lastCompletedAt: "2026-10-12T12:00:00.000Z" }]));
 const pathHtml = (route: string) => renderToStaticMarkup(<MemoryRouter initialEntries={[route]}><Routes><Route path="/tests/:language" element={<TestPathPage />} /></Routes></MemoryRouter>);
-const sessionHtml = (route: string) => renderToStaticMarkup(<MemoryRouter initialEntries={[route]}><Routes><Route path="/tests/:language/:stageId" element={<TestSessionPage />} /></Routes></MemoryRouter>);
+const sessionHtml = (route: string) => renderToStaticMarkup(<MemoryRouter initialEntries={[route]}><Routes><Route path="/tests/:language/:stageId" element={<CycleSessionPage />} /></Routes></MemoryRouter>);
 
 beforeEach(() => { scenario.progress = { en: {}, ko: {} }; });
 describe.each(["es", "en", "ko"] as const)("advanced navigation in %s", (locale) => {
@@ -70,9 +70,10 @@ describe.each(["es", "en", "ko"] as const)("advanced navigation in %s", (locale)
     expect(html).not.toContain("<main");
     expect(html).toContain(advancedPathCopy[locale].criteria);
     expect(html).toContain(advancedPathCopy[locale].notice);
-    expect(html).toContain(language === "en" ? "220–260 words" : "500–700");
-    expect(html).toContain("<textarea");
-    expect(html).toContain("disabled=\"\"");
+    // The plan names the full task's length before the cycle starts; the draft comes at the end.
+    expect(html).toContain(language === "en" ? "220–260" : "500–700");
+    expect(html).toContain('class="cycle-goals"');
+    expect(html).not.toContain("<textarea");
     expect(html).toContain("language-culture--badge"); // Keep the existing badge; no extra hero animation in exercises.
   });
 });

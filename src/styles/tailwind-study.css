@@ -16,6 +16,16 @@
 @source "../features/study/presentation/pages/WritingLabPage.tsx";
 @source "../features/study/presentation/components/WritingFeedbackPanel.tsx";
 @source "../features/study/presentation/components/SpeechCheck.tsx";
+@source "../features/study/presentation/components/HangulKeyboard.tsx";
+@source "../features/study/presentation/components/exercises/ChoiceExercise.tsx";
+@source "../features/study/presentation/components/exercises/TypedExercise.tsx";
+@source "../features/study/presentation/components/exercises/OrderExercise.tsx";
+@source "../features/study/presentation/components/exercises/MatchExercise.tsx";
+@source "../features/study/presentation/components/exercises/SpotErrorExercise.tsx";
+@source "../features/study/presentation/components/exercises/DialogueExercise.tsx";
+@source "../features/study/presentation/components/exercises/ShadowExercise.tsx";
+@source "../features/study/presentation/components/exercises/ItemCoach.tsx";
+@source "../features/study/presentation/components/cycle/CycleApplyView.tsx";
 @source "../features/study/presentation/pages/PlacementPage.tsx";
 @source "../shared/ui/GksCycleCard.tsx";
 @source "../features/scholarship/presentation/GksCycleTimeline.tsx";

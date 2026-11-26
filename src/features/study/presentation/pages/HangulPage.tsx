@@ -4,11 +4,12 @@ import { Link } from "react-router-dom";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { trackLearning } from "@/application/controllers/learningJourneyEvents";
 import { useQuickSpeech } from "@/application/controllers/useQuickSpeech";
-import { compose, FINALS, INITIALS, KEYBOARD_ROWS, readingQuiz, romanize, VOWELS, type FinalSound } from "@/domain/models/hangul";
+import { compose, FINALS, INITIALS, readingQuiz, romanize, VOWELS, type FinalSound } from "@/domain/models/hangul";
 import { seededRandom } from "@/domain/models/random";
 import { hangulCopy } from "@/infrastructure/i18n/hangul-copy";
 import { PageEmblem } from "@/shared/ui/PageEmblem";
 import { AppIcon } from "@/shared/ui/AppIcon";
+import { HangulKeyboard } from "../components/HangulKeyboard";
 
 type Copy = (typeof hangulCopy)[keyof typeof hangulCopy];
 
@@ -216,19 +217,7 @@ export function HangulPage() {
         <section className={section} aria-labelledby="hangul-keyboard">
           <h2 id="hangul-keyboard" className={heading}>{copy.keyboardTitle}</h2>
           <p className="m-0">{copy.keyboardText}</p>
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-1.5" aria-hidden="true">
-            {KEYBOARD_ROWS.map((row, rowIndex) => (
-              <div key={rowIndex} className="flex justify-center gap-1" style={{ paddingInlineStart: `${rowIndex * 0.9}rem` }}>
-                {row.map(([key, jamo, shifted]) => (
-                  <span key={key} className="relative grid aspect-square min-w-0 flex-[0_1_min(8vw,3rem)] place-items-center rounded-xl border-2 border-edge bg-cream text-[clamp(0.95rem,4vw,1.35rem)] font-black" lang="ko">
-                    {jamo}
-                    <small className="absolute bottom-0.5 right-1 text-xs font-bold uppercase opacity-70">{key}</small>
-                    {shifted && <small className="absolute left-1 top-0.5 text-xs opacity-70">{shifted}</small>}
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
+          <HangulKeyboard />
         </section>
 
         <section className={section} aria-labelledby="hangul-quiz">

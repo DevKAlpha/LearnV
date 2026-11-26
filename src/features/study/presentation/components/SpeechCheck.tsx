@@ -7,13 +7,19 @@ import { recordLearningError } from "@/infrastructure/data/learning-error-log";
 import { speechCheckCopy } from "@/infrastructure/i18n/speech-check-copy";
 import { AppIcon } from "@/shared/ui/AppIcon";
 
-type Props = { language: SpeechLanguage; model: string; stageId: string };
+type Props = {
+  language: SpeechLanguage;
+  model: string;
+  stageId: string;
+  /** Reports each finished check, so a practice cycle can count it as evidence. */
+  onResult?: (analysis: SpeechAnalysis) => void;
+};
 type Status = "idle" | "listening" | "done" | "error";
 
 const button = "ui-btn w-fit px-5 py-2";
 
 /** Optional speech-to-text check for the shadowing loop: model → own version → compare. */
-export function SpeechCheck({ language, model, stageId }: Props) {
+export function SpeechCheck({ language, model, stageId, onResult }: Props) {
   const { locale } = useI18n();
   const copy = speechCheckCopy[locale];
   const [status, setStatus] = useState<Status>("idle");
@@ -28,8 +34,10 @@ export function SpeechCheck({ language, model, stageId }: Props) {
     capture.current = startSpeechCapture(language === "ko" ? "ko-KR" : "en-GB", {
       onDone: (transcript, seconds) => {
         capture.current = null;
-        setResult({ transcript, analysis: analyzeSpeech(transcript, seconds, language, keywords) });
+        const analysis = analyzeSpeech(transcript, seconds, language, keywords);
+        setResult({ transcript, analysis });
         setStatus("done");
+        onResult?.(analysis);
       },
       onError: (code) => {
         capture.current = null;

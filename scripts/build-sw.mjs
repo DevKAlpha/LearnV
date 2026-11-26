@@ -25,7 +25,7 @@ const PRECACHE = [/^index\.html$/, /^manifest\.webmanifest$/, /^favicon\.svg$/, 
 export const CORE_CHUNKS = [
   "DailyPlanCard", "GksCycleCard", "WordOfDayCard", "CulturalCalendarCard", "MilestoneVolumes", "ContextualPageHelp",
   "SectionTour", "celebration", "GksPage", "StudyPage", "LearningAnalysisPanel", "AdaptiveRecommendationCenter",
-  "LanguageStudyPage", "ReviewPage", "HangulPage", "TestPathPage", "TestSessionPage", "ChecklistPage", "ProfilePage",
+  "LanguageStudyPage", "ReviewPage", "HangulPage", "TestPathPage", "CycleSessionPage", "ChecklistPage", "ProfilePage",
   "TaskBoardPanel", "LibraryPanel", "AppGuideDialog",
 ];
 

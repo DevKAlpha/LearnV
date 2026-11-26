@@ -25,7 +25,7 @@ const loadHangulPage = recoverable(() => import("@/features/study/presentation/p
 const loadWritingLabPage = recoverable(() => import("@/features/study/presentation/pages/WritingLabPage").then((module) => ({ default: module.WritingLabPage })));
 const loadPlacementPage = recoverable(() => import("@/features/study/presentation/pages/PlacementPage").then((module) => ({ default: module.PlacementPage })));
 const loadTestPathPage = recoverable(() => import("@/features/study/presentation/pages/TestPathPage").then((module) => ({ default: module.TestPathPage })));
-const loadTestSessionPage = recoverable(() => import("@/features/study/presentation/pages/TestSessionPage").then((module) => ({ default: module.TestSessionPage })));
+const loadCycleSessionPage = recoverable(() => import("@/features/study/presentation/pages/CycleSessionPage").then((module) => ({ default: module.CycleSessionPage })));
 const loadChecklistPage = recoverable(() => import("@/features/documents/presentation/ChecklistPage").then((module) => ({ default: module.ChecklistPage })));
 const loadProfilePage = recoverable(() => import("@/features/profile/presentation/ProfilePage").then((module) => ({ default: module.ProfilePage })));
 const loadAccountVerifyPage = recoverable(() => import("@/features/profile/presentation/AccountVerifyPage").then((module) => ({ default: module.AccountVerifyPage })));
@@ -40,7 +40,7 @@ const HangulPage = lazy(loadHangulPage);
 const WritingLabPage = lazy(loadWritingLabPage);
 const PlacementPage = lazy(loadPlacementPage);
 const TestPathPage = lazy(loadTestPathPage);
-const TestSessionPage = lazy(loadTestSessionPage);
+const CycleSessionPage = lazy(loadCycleSessionPage);
 const ChecklistPage = lazy(loadChecklistPage);
 const ProfilePage = lazy(loadProfilePage);
 const AccountVerifyPage = lazy(loadAccountVerifyPage);
@@ -58,7 +58,7 @@ export async function preloadAppRoute(pathname: string): Promise<boolean> {
     else if (pathname === "/study/writing-lab") await loadWritingLabPage.preload();
     else if (pathname === "/study/level-test") await loadPlacementPage.preload();
     else if (/^\/tests\/(en|ko)$/.test(pathname)) await loadTestPathPage.preload();
-    else if (/^\/tests\/(en|ko)\/.+/.test(pathname)) await loadTestSessionPage.preload();
+    else if (/^\/tests\/(en|ko)\/.+/.test(pathname)) await loadCycleSessionPage.preload();
     else if (pathname === "/checklist") await loadChecklistPage.preload();
     else if (pathname === "/profile") await loadProfilePage.preload();
     return true;
@@ -91,7 +91,7 @@ export function AppRoutes({ location, progress, learning }: AppRoutesProps) {
       <Route path="/study/writing-lab" element={<WritingLabPage />} />
       <Route path="/study/level-test" element={<PlacementPage />} />
       <Route path="/tests/:language" element={<TestPathPage />} />
-      <Route path="/tests/:language/:stageId" element={<TestSessionPage />} />
+      <Route path="/tests/:language/:stageId" element={<CycleSessionPage />} />
       {!isLearningQa && <Route path="/checklist" element={<ChecklistPage {...progress} />} />}
       {!isLearningQa && <Route path="/profile" element={<ProfilePage score={progress.score} learning={learning} />} />}
       {syncApiBase && <Route path="/account/verify" element={<AccountVerifyPage />} />}

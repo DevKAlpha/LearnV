@@ -6,7 +6,8 @@ import type { WrittenSimulatorStep } from "@/domain/models/written-simulator";
 
 export type HelpContext = {
   phase?: "foundation" | "advanced";
-  practice?: "production" | "questions" | "result";
+  /** Phase of a practice cycle (Phase 10.2). */
+  practice?: "plan" | "input" | "items" | "apply" | "result";
   mode?: "writing" | "listening" | "speaking";
   retake?: boolean;
   introOpen?: boolean;
@@ -23,10 +24,10 @@ const step = (selector: string, title: LocalizedText, text: LocalizedText): Tour
 function baseDefinition(pathname: string): TourDefinition {
   if (/^\/tests\/(en|ko)\/.+/.test(pathname)) return {
     key: "practice", title: t("Cómo completar una práctica", "How to complete a practice", "연습 완료 방법"), steps: [
-      step(".session-topbar", t("Progreso de sesión", "Session progress", "세션 진행"), t("Aquí ves el avance, el intento y el tiempo. El cronómetro solo aparece desde el segundo intento.", "See progress, attempt and time here. The timer starts from the second attempt.", "진행도, 응시 횟수와 시간을 확인합니다. 타이머는 두 번째 응시부터 시작됩니다.")),
-      step(".question-stage", t("Primero produce", "Produce first", "먼저 수행하세요"), t("Escribe, escucha o graba según la habilidad. Esta evidencia es necesaria para desbloquear la siguiente prueba.", "Write, listen or record for the skill. This evidence is required to unlock the next test.", "기능에 따라 쓰고, 듣거나 녹음하세요. 다음 시험을 열려면 이 수행 증거가 필요합니다.")),
-      step(".production-checklist", t("Comprueba con honestidad", "Check honestly", "솔직하게 확인하세요"), t("Marca cada criterio únicamente después de revisarlo en tu respuesta.", "Tick each criterion only after checking it in your response.", "답변에서 실제로 확인한 기준만 체크하세요.")),
-      step(".session-action-bar", t("Continúa cuando esté listo", "Continue when ready", "준비되면 계속하세요"), t("El botón se activa cuando la tarea y sus comprobaciones están completas.", "The button activates when the task and its checks are complete.", "과제와 확인 항목을 완료하면 버튼이 활성화됩니다.")),
+      step(".session-topbar", t("Progreso del ciclo", "Cycle progress", "사이클 진행"), t("Aquí ves el avance y el intento. No hay cronómetro salvo que actives el modo examen.", "See progress and the attempt here. There is no timer unless you turn on exam mode.", "진행도와 응시 횟수를 확인합니다. 시험 모드를 켜지 않으면 타이머가 없습니다.")),
+      step(".cycle-goals", t("Elige tu tiempo", "Choose your time", "시간 고르기"), t("Cinco minutos bastan para mantener el hábito; veinte incluyen la tarea completa. El ciclo se ajusta a tu elección.", "Five minutes keep the habit going; twenty include the full task. The cycle adapts to your choice.", "5분이면 습관을 이어 가고, 20분이면 전체 과제까지 합니다. 사이클이 선택에 맞춰집니다.")),
+      step(".cycle-contents", t("Qué incluye", "What it contains", "구성"), t("Repaso de lo que se olvida, práctica guiada y una aplicación final. Si fallas, verás una pregunta guía, no la solución.", "Review of what is fading, guided practice and a final application. A miss shows a guiding question, not the solution.", "잊혀 가는 내용 복습, 안내 연습, 마지막 적용으로 구성됩니다. 틀리면 정답 대신 안내 질문이 나옵니다.")),
+      step(".session-action-bar", t("Empieza cuando quieras", "Start when ready", "준비되면 시작"), t("El botón principal empieza el ciclo y después comprueba cada respuesta.", "The main button starts the cycle and then checks each answer.", "주 버튼으로 사이클을 시작하고, 이후 답을 하나씩 확인합니다.")),
     ],
   };
   if (/^\/tests\/(en|ko)$/.test(pathname)) return {
@@ -110,15 +111,18 @@ function baseDefinition(pathname: string): TourDefinition {
 
 const interviewAccess = step(".interview-chat-launcher", t("Entrevista a petición", "Interview on demand", "필요할 때 면접 연습"), t("El bocadillo abre el chat de entrevista. Elige idioma, responde y revisa el informe. Sus preguntas, tiempo y puntuación son práctica de LearnV, no criterios oficiales de GKS.", "The speech bubble opens interview chat. Choose a language, answer and review the report. Questions, timing and scores are LearnV practice, not official GKS criteria.", "말풍선에서 면접 채팅을 여세요. 언어를 고르고 답한 뒤 보고서를 보세요. 질문, 시간과 점수는 LearnV 연습이며 GKS 공식 기준이 아닙니다."));
 
-const writingHelp = t("Escribe tu respuesta según las instrucciones y el mínimo indicado. Revisa el borrador y marca solo los criterios que cumple; no se guarda al salir de esta práctica.", "Write to the instructions and stated minimum. Review the draft and tick only criteria it meets; it is not saved when leaving this practice.", "지시와 표시된 최소 분량에 맞게 쓰세요. 초안을 검토하고 충족한 기준만 체크하세요. 이 연습을 나가면 초안은 저장되지 않습니다.");
-const listeningHelp = t("Escucha el audio o el tramo indicado y comprueba las evidencias. La transcripción sirve de apoyo: leerla sin escuchar permite practicar, pero no verifica comprensión auditiva para desbloquear la ruta.", "Listen to the audio or stated excerpt and check evidence. The transcript supports practice; reading it without listening does not verify listening for path unlocks.", "오디오나 지정 구간을 듣고 근거를 확인하세요. 대본만 읽어 연습할 수 있지만 듣기 수행 확인이나 경로 잠금 해제에는 충분하지 않습니다.");
-const speakingHelp = t("Graba, detén y escucha tu voz antes de confirmar la revisión. Practicar sin grabar permite continuar las preguntas, pero no verifica la producción necesaria para desbloquear la siguiente actividad.", "Record, stop and listen back before confirming review. Practising without recording allows questions but does not verify production needed to unlock the next activity.", "녹음하고 정지한 뒤 다시 들어 검토를 확인하세요. 녹음 없이 문항 연습은 가능하지만 다음 활동을 여는 수행 확인은 되지 않습니다.");
+const writingHelp = t("Escribe sin ayuda primero. La app comprueba la longitud y los bloques pedidos; los criterios sirven para revisar. El borrador no se guarda al salir.", "Write without help first. The app checks the length and required chunks; the criteria help you review. The draft is not saved when you leave.", "먼저 도움 없이 쓰세요. 앱이 분량과 요구 표현을 확인하고, 기준은 검토용입니다. 나가면 초안은 저장되지 않습니다.");
+const listeningHelp = t("Resume en una o dos frases lo que escuchaste. Si abriste la transcripción del audio, la escucha no queda verificada para desbloquear la ruta.", "Sum up what you heard in one or two sentences. If you opened the audio transcript, listening is not verified for path unlocks.", "들은 내용을 한두 문장으로 요약하세요. 오디오 대본을 열었다면 경로 잠금 해제를 위한 듣기 확인이 되지 않습니다.");
+const speakingHelp = t("Graba tu versión. La comprobación de voz verifica si dice la mitad de las palabras clave; sin ella, escúchate y marca la mejora: queda como autoevaluado.", "Record your version. The speech check verifies it when half the key words are recognised; without it, listen back and mark your improvement: it counts as self-assessed.", "내 버전을 녹음하세요. 음성 확인에서 핵심어 절반이 인식되면 확인됩니다. 없으면 다시 듣고 개선점을 표시하세요. 자기 평가로 기록됩니다.");
 
 /** The same catalogue powers the help summary and the highlighted tour. */
 export function getDefinition(pathname: string, context: HelpContext = {}): TourDefinition {
   const base = baseDefinition(pathname);
   let steps = [...base.steps];
   if (/^\/tests\/(en|ko)\/.+/.test(pathname)) {
+    const timer = context.retake
+      ? t("El modo examen está activo: el tiempo sigue corriendo mientras consultas la ayuda. Si llega a cero, se corrige lo que hayas hecho.", "Exam mode is on: time keeps running while help is open. At zero, whatever you have done is graded.", "시험 모드입니다. 도움말을 열어도 시간은 계속 흐르고, 0이 되면 한 부분까지 채점합니다.")
+      : t("Sin cronómetro: avanza a tu ritmo. El resultado se registra al terminar el ciclo.", "No timer: work at your pace. The result is recorded when the cycle ends.", "타이머가 없습니다. 내 속도로 진행하고, 사이클이 끝나면 결과를 기록합니다.");
     if (context.practice === "result") {
       steps = [
         step(".result-hero", t("Resultado de práctica", "Practice result", "연습 결과"), t("La puntuación y la producción verificada determinan la aprobación. No es una certificación de idioma ni una predicción de admisión.", "Score and verified production determine passing. This is not language certification or an admission prediction.", "점수와 수행 확인으로 통과를 판단합니다. 공인 어학 인증이나 합격 예측이 아닙니다.")),
@@ -126,17 +130,25 @@ export function getDefinition(pathname: string, context: HelpContext = {}): Tour
         step(".answer-review", t("Aprende del feedback", "Learn from feedback", "피드백으로 학습"), t("Abre cada respuesta para revisar explicación, ejemplo y mejora. El resultado conservado es el mejor de tus intentos.", "Expand answers for explanations, examples and improvements. Your best attempt result is kept.", "각 답을 펼쳐 설명, 예시와 개선점을 보세요. 응시 중 최고 결과를 보존합니다.")),
         step(".result-actions", t("Decide el siguiente paso", "Choose the next step", "다음 단계 선택"), t("Repite para mejorar, vuelve al mapa o abre la siguiente actividad si se ha desbloqueado. El reintento no borra tu mejor resultado.", "Repeat, return to the map or open the next activity if unlocked. Retaking does not erase your best result.", "재응시하거나 지도로 돌아가세요. 열렸다면 다음 활동을 시작하세요. 재응시는 최고 결과를 지우지 않습니다.")),
       ];
-    } else if (context.practice === "questions") {
+    } else if (context.practice === "input") {
       steps = [
-        step(".session-topbar", t("Avance y tiempo", "Progress and time", "진행과 시간"), context.retake
-          ? t("Estás en un reintento: el tiempo corre durante las preguntas y sigue corriendo mientras consultas la ayuda. Si llega a cero, se evalúa lo respondido.", "This is a retake: time runs during questions and keeps running while help is open. At zero, submitted answers are graded.", "재응시 문항의 시간은 도움말을 열어도 계속 흐릅니다. 0이 되면 응답한 내용으로 채점합니다.")
-          : t("El primer intento no tiene cronómetro. Avanza a tu ritmo; el resultado se registra al terminar.", "The first attempt is untimed. Work at your pace; the result is recorded at the end.", "첫 응시는 시간제한이 없습니다. 내 속도로 풀고 마지막에 결과를 기록합니다.")),
-        step(".question-stage", t("Responde y revisa", "Answer and review", "답하고 검토하기"), t("Elige una opción: después queda bloqueada y aparece feedback con explicación, ejemplo y una transferencia. Revisa antes de seguir.", "Choose an option: it then locks and feedback shows an explanation, example and transfer task. Review before continuing.", "선택하면 답이 잠기고 설명, 예시와 응용 과제가 나타납니다. 검토한 뒤 계속하세요.")),
-        step(".session-action-bar", t("Continúa o termina", "Continue or finish", "계속 또는 완료"), t("Selecciona una respuesta para activar el botón. La última pregunta muestra el resultado; no basta acertar si la producción no quedó verificada.", "Select an answer to enable the button. The last question opens results; correct answers alone do not replace verified production.", "답을 선택하면 버튼이 켜집니다. 마지막 문항 후 결과를 보며 정답만으로 수행 확인을 대체할 수 없습니다.")),
+        step(".cycle-input", t("Escucha primero", "Listen first", "먼저 듣기"), t("Las preguntas tratan sobre este audio o vídeo. Escúchalo antes de seguir; la transcripción es una ayuda, no la escucha.", "The questions are about this audio or video. Listen before going on; the transcript is a support, not listening.", "문제는 이 오디오나 영상에 관한 것입니다. 계속하기 전에 들으세요. 대본은 보조 자료이지 듣기가 아닙니다.")),
+        step(".session-action-bar", t("Pasa a las preguntas", "Go to the questions", "문제로 이동"), t("Continúa cuando hayas escuchado el tramo recomendado.", "Continue once you have listened to the recommended excerpt.", "권장 구간을 들은 뒤 계속하세요.")),
+      ];
+    } else if (context.practice === "items") {
+      steps = [
+        step(".session-topbar", t("Avance y tiempo", "Progress and time", "진행과 시간"), timer),
+        step(".question-stage", t("Responde y piensa", "Answer and think", "답하고 생각하기"), t("Elige o escribe y pulsa Comprobar. Si fallas, verás una pregunta guía, luego una pista y al final la explicación: la respuesta la das tú. A la primera vale 1, con pista 0,5.", "Choose or type and press Check. A miss shows a guiding question, then a hint, and finally the explanation: you give the answer. First time counts 1, with a hint 0.5.", "고르거나 쓴 뒤 확인을 누르세요. 틀리면 안내 질문, 힌트, 마지막에 설명이 나오고 답은 직접 합니다. 한 번에 맞으면 1점, 힌트로 맞으면 0.5점입니다.")),
+        step(".session-action-bar", t("Comprueba y continúa", "Check and continue", "확인하고 계속"), t("El botón comprueba tu respuesta; cuando aciertas pasa a Continuar. El último ítem lleva a aplicar lo aprendido.", "The button checks your answer; once right it becomes Continue. The last item leads to applying what you learned.", "버튼으로 답을 확인하고, 맞으면 계속으로 바뀝니다. 마지막 항목 뒤에는 배운 것을 적용합니다.")),
+      ];
+    } else if (context.practice === "apply") {
+      steps = [
+        step(".production-stage", t("Aplica lo aprendido", "Apply what you learned", "배운 것 적용"), context.mode === "listening" ? listeningHelp : context.mode === "speaking" ? speakingHelp : writingHelp),
+        step(".production-checklist", t("Revisa con los criterios", "Review against the criteria", "기준으로 검토"), t("Úsalos para mejorar tu respuesta antes de terminar. No hace falta marcarlos.", "Use them to improve your answer before finishing. There is nothing to tick.", "마치기 전에 답을 다듬는 데 쓰세요. 체크할 필요는 없습니다.")),
+        step(".session-action-bar", t("Termina el ciclo", "Finish the cycle", "사이클 마치기"), t("Se activa cuando la producción tiene la longitud pedida. Sin evidencia verificada puedes terminar, pero la actividad no se aprueba.", "It turns on once the production has the required length. Without verified evidence you can finish, but the activity is not passed.", "요구 분량을 채우면 켜집니다. 확인된 수행 없이 마칠 수는 있지만 통과하지 않습니다.")),
       ];
     } else {
-      steps[0] = step(".session-topbar", t("Intento y cronómetro", "Attempt and timer", "응시와 타이머"), t("El primer intento es sin tiempo. Desde el segundo, el cronómetro empieza al pasar de la tarea a las preguntas, no mientras preparas la producción.", "The first attempt is untimed. From the second, timing starts when moving from the task to questions, not during production preparation.", "첫 응시는 시간제한이 없습니다. 두 번째부터 수행 과제를 마치고 문항으로 넘어갈 때 시간이 시작됩니다."));
-      steps[1] = step(".production-stage", t("Prepara la evidencia", "Prepare your evidence", "수행 근거 준비"), context.mode === "listening" ? listeningHelp : context.mode === "speaking" ? speakingHelp : writingHelp);
+      steps[0] = step(".session-topbar", t("Progreso del ciclo", "Cycle progress", "사이클 진행"), timer);
     }
   }
   if (/^\/study\/(english|korean)$/.test(pathname)) {

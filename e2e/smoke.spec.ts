@@ -117,7 +117,7 @@ test("Korean practice keeps instructions in the learner's language until full im
 test("a practice session exposes progress and a safe exit dialog", async ({ page }) => {
   await prepare(page);
   await openReady(page, "/tests/en/en-reading-01");
-  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
   const exit = page.locator(".session-exit-button");
   await exit.click();
   const dialog = page.getByRole("dialog");
@@ -127,6 +127,62 @@ test("a practice session exposes progress and a safe exit dialog", async ({ page
   await expect(dialog).toHaveCount(0);
   await expect(exit).toBeFocused();
 });
+
+for (const theme of ["light", "dark"] as const) {
+  test(`a practice cycle climbs the Socratic ladder, applies and saves the result · ${theme}`, async ({ page }) => {
+    // A fixed day gives a fixed session seed, so the same options come first on every run.
+    await page.clock.setFixedTime(new Date("2026-11-26T10:00:00"));
+    await prepare(page, { theme });
+    await openReady(page, "/tests/en/en-reading-01");
+    const serious = async (phase: string) => {
+      // The page only: the desktop brand link of the app chrome is a separate, older finding (QA-PHASE-10).
+      const results = await new AxeBuilder({ page }).include("#main-content").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+      expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical").map((violation) => `${phase} · ${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)).toEqual([]);
+    };
+    await expect(page.locator(".cycle-goals")).toBeVisible();
+    await serious("plan");
+    await page.getByRole("radio", { name: /^5 min/ }).check({ force: true });
+    await page.getByRole("button", { name: /^Start/ }).click();
+
+    const action = page.locator(".session-action-bar button");
+    let rungs = 0;
+    for (let item = 1; item <= 3; item += 1) {
+      await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", String(item));
+      await expect(action).toBeDisabled();
+      // Always try the first option still open: a miss opens the next rung, never the answer.
+      while (!(await action.textContent())?.match(/Continue|Go to apply/)) {
+        await page.locator(".answer-option:not(.answer-option--locked) input").first().check({ force: true });
+        await action.click();
+        if (await page.locator(".cycle-rung").isVisible()) {
+          rungs += 1;
+          await expect(page.locator(".cycle-rung")).toContainText(/Guiding question|Hint|Explanation/);
+          if (rungs === 1) await serious("rung");
+        }
+      }
+      await expect(page.locator(".question-feedback--correct")).toBeVisible();
+      await expect(action).toBeFocused();
+      await action.click();
+    }
+    expect(rungs, "at least one miss in this seeded session").toBeGreaterThan(0);
+
+    await expect(page.locator(".cycle-apply")).toBeVisible();
+    await expect(action).toBeDisabled();
+    await serious("apply");
+    await page.locator(".cycle-apply textarea").fill("The library closes early on Friday, so students must return the reserved books before six.");
+    await action.click();
+
+    await expect(page.locator(".result-hero")).toBeVisible();
+    await expect(page.locator(".result-correct-count")).toContainText("first time");
+    await serious("result");
+    const stored = await page.evaluate(() => ({
+      tests: JSON.parse(localStorage.getItem("learnv-language-tests-v1") ?? "{}"),
+      model: JSON.parse(localStorage.getItem("learnv-learner-model-v1") ?? "{}"),
+    }));
+    expect(stored.tests.en["en-reading-01"].attempts).toBe(1);
+    expect(stored.model.concepts["en:reading"].n).toBeGreaterThanOrEqual(3);
+    expect(Object.values(stored.model.days)[0]).toMatchObject({ cycles: 1 });
+  });
+}
 
 test("a review session schedules a card and updates today's count", async ({ page }) => {
   await prepare(page);

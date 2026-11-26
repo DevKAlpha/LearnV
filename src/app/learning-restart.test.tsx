@@ -9,7 +9,7 @@ import { learningRestartCopy } from "@/infrastructure/i18n/learning-restart-copy
 import { getDefinition } from "@/app/layout/SectionTour";
 import { RestartToolCard } from "@/features/study/presentation/components/RestartToolCard";
 import { RestartToolNote } from "@/features/study/presentation/components/RestartToolNote";
-import { TestSessionPage } from "@/features/study/presentation/pages/TestSessionPage";
+import { CycleSessionPage } from "@/features/study/presentation/pages/CycleSessionPage";
 import { restartLessons, restartTargetId } from "@/infrastructure/data/learning-restart-lessons";
 import { getLanguageStageMetadata } from "@/infrastructure/data/language-path-summary";
 import type { TestProgressState } from "@/domain/models/language-test";
@@ -66,7 +66,7 @@ describe.each(["es", "en", "ko"] as const)("restart module with %s help", (local
 });
 it.each(["en", "ko"] as const)("limits %s tool support to first-attempt production, not retakes or unrelated activities", (language) => {
   scenario.locale = language; scenario.baseLocale = "es";
-  const session = (id: string) => renderToStaticMarkup(<MemoryRouter initialEntries={[`/tests/${language}/${id}`]}><Routes><Route path="/tests/:language/:stageId" element={<TestSessionPage />} /></Routes></MemoryRouter>);
+  const session = (id: string) => renderToStaticMarkup(<MemoryRouter initialEntries={[`/tests/${language}/${id}`]}><Routes><Route path="/tests/:language/:stageId" element={<CycleSessionPage />} /></Routes></MemoryRouter>);
   for (const lesson of restartLessons[language]) {
     const id = restartTargetId(language, lesson);
     expect(session(id)).toContain('class="restart-tool-note"');

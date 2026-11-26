@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
-import type { QuestionResult, TestLanguage } from "@/domain/models/language-test";
+import { helpText, type ExerciseItem } from "@/domain/models/exercise";
+import type { TestLanguage } from "@/domain/models/language-test";
 import {
   addMistakes,
   emptyReviewState,
@@ -24,23 +25,28 @@ export const reviewStore = createLocalStore<ReviewState>({
 });
 
 /**
- * Sends the questions answered wrongly in a practice test to the review deck. Called once
- * per finished attempt; questions already in the deck are not duplicated.
+ * Sends the items a practice cycle needed help with to the review deck: choice items become
+ * choice cards with the item's lesson as explanation. Called once per finished cycle; items
+ * already in the deck are not duplicated. Typed kinds get their own cards in Phase 10.4.
  */
-export function recordTestMistakes(language: TestLanguage, results: readonly QuestionResult[]) {
-  const wrong = results.filter((result) => !result.correct);
-  if (!wrong.length) return;
+export function recordCycleMistakes(language: TestLanguage, items: readonly ExerciseItem[]) {
+  const sources = items.flatMap((item) => {
+    if (item.kind !== "choice" && item.kind !== "listen-choice") return [];
+    const lesson = item.ladder.rungs.filter((rung) => rung.kind === "explain").at(-1);
+    return [{
+      questionId: item.id,
+      language,
+      prompt: helpText(item.prompt, language),
+      ...(item.passage ? { passage: item.passage } : {}),
+      ...(item.audio ? { audio: item.audio } : {}),
+      options: item.options.map((option) => option.text),
+      correctIndex: item.answer,
+      explanation: helpText(lesson?.text, language),
+    }];
+  });
+  if (!sources.length) return;
   reviewStore.refresh();
-  reviewStore.set((state) => addMistakes(state, wrong.map(({ question }) => ({
-    questionId: question.id,
-    language,
-    prompt: question.prompt,
-    passage: question.passage,
-    audio: question.audioText,
-    options: question.options,
-    correctIndex: question.correctIndex,
-    explanation: question.explanation,
-  }))));
+  reviewStore.set((state) => addMistakes(state, sources));
 }
 
 export function useReviewDeck(deck: readonly ReviewCard[]) {

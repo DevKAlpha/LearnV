@@ -1,0 +1,70 @@
+/*
+ * Practice cycle (Phase 10.2): plan, confidence, Socratic coach and option states.
+ * Loaded with CycleSessionPage. Builds on test-session-page.css (topbar, options, feedback,
+ * action bar) and uses theme tokens only, so both themes work without overrides.
+ */
+
+/* Plan: goal and exam mode. */
+.cycle-goals { display: grid; gap: 10px; margin: 18px 0 0; padding: 0; border: 0; }
+.cycle-goals legend { margin-bottom: 10px; font-weight: 900; }
+.cycle-goals__options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.cycle-goal {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  min-height: 44px;
+  padding: 12px 14px;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--fg);
+  cursor: pointer;
+}
+.cycle-goal input { position: absolute; opacity: 0; pointer-events: none; }
+.cycle-goal small { font-size: var(--text-xs); line-height: 1.35; }
+.cycle-goal--selected { background: var(--test-soft); box-shadow: 4px 5px 0 var(--ink); }
+.cycle-goal:focus-within, .cycle-exam:focus-within { outline: 3px solid var(--test-accent); outline-offset: 3px; }
+.cycle-contents { display: grid; gap: 6px; margin-top: 16px; }
+.cycle-contents p { margin: 0; line-height: 1.45; }
+.cycle-method { font-size: var(--text-sm); }
+.cycle-exam { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; cursor: pointer; }
+.cycle-exam input { flex: 0 0 auto; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--test-accent); }
+.cycle-exam span { display: grid; gap: 3px; }
+.cycle-exam small { font-size: var(--text-xs); line-height: 1.4; }
+
+/* Items: confidence before checking. */
+.cycle-confidence { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 14px; font-size: var(--text-sm); }
+.cycle-confidence span { font-weight: 800; }
+.cycle-confidence button {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--fg);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.cycle-confidence button[aria-pressed="true"] { background: var(--test-soft); box-shadow: 3px 3px 0 var(--ink); }
+
+/* Option states: tried and removed stay in place, struck through; the answer is marked once solved. */
+.answer-option--tried strong, .answer-option--removed strong { text-decoration: line-through; }
+.answer-option--correct { border-color: var(--ink); background: var(--test-soft); opacity: 1; }
+.answer-option--correct > span { background: var(--test-accent); color: white; }
+
+/* Socratic coach. */
+.cycle-coach:empty { display: none; }
+.cycle-rung__then { margin: 0; }
+.cycle-lesson summary { min-height: 44px; padding: 10px 0; font-weight: 900; cursor: pointer; }
+.cycle-lesson dl { display: grid; gap: 10px; margin: 0; }
+.cycle-lesson dt { font-size: var(--text-xs); font-weight: 900; text-transform: uppercase; }
+.cycle-lesson dd { margin: 2px 0 0; line-height: 1.45; }
+.cycle-lesson ul { margin: 0; padding-left: 18px; }
+.cycle-why { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; border: 0; }
+.cycle-why legend { margin-bottom: 10px; font-weight: 900; }
+.cycle-why p { margin: 0; font-weight: 700; }
+
+/* Result. */
+.cycle-calibration { margin: 6px 0 0; font-size: var(--text-sm); }
+.production-checklist ul { margin: 10px 0 0; }
