@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acceptedAnswers, fromLegacyQuestion, helpText, kindTier, type ExerciseItem } from "./exercise";
+import { acceptedAnswers, fromLegacyQuestion, helpLocaleOf, helpText, kindTier, type ExerciseItem } from "./exercise";
 import type { TestQuestion } from "./language-test";
 
 const legacy: TestQuestion = {
@@ -31,6 +31,7 @@ describe("exercise items", () => {
     const narrow = item.ladder.rungs[1]!;
     expect(narrow.kind === "narrow" && narrow.remove).toEqual([1, 2]);
     expect(item.ladder.rungs[2]!.text).toEqual({ en: legacy.lesson });
+    expect(item.example).toBe(legacy.example);
   });
 
   it("keeps an audio question as listen-choice", () => {
@@ -43,6 +44,9 @@ describe("exercise items", () => {
     expect(helpText({ es: "hola", en: "hi" }, "ko")).toBe("hola");
     expect(helpText({ ko: "안녕" }, "es")).toBe("안녕");
     expect(helpText(undefined, "es")).toBe("");
+    expect(helpLocaleOf({ es: "hola", en: "hi" }, "ko")).toBe("es");
+    expect(helpLocaleOf({ ko: "안녕" }, "en")).toBe("ko");
+    expect(helpLocaleOf(undefined, "en")).toBeNull();
   });
 
   it("ranks formats from recognising to producing", () => {

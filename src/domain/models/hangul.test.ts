@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compose, decompose, finalSound, hasFinal, readingQuiz, romanize } from "./hangul";
+import { compose, decompose, eraseJamo, finalSound, hasFinal, readingQuiz, romanize, typeJamo } from "./hangul";
 import { seededRandom } from "./random";
 
 describe("Hangul blocks", () => {
@@ -37,5 +37,35 @@ describe("Hangul blocks", () => {
       expect(new Set(question.options).size).toBe(question.options.length);
       expect(question.options.length).toBeGreaterThanOrEqual(3);
     }
+  });
+});
+
+describe("on-screen typing", () => {
+  const type = (keys: string, from = "") => [...keys].reduce(typeJamo, from);
+
+  it("builds blocks key by key like a 2-set IME", () => {
+    expect(type("ㅎㅏㄴㄱㅜㄱㅇㅓ")).toBe("한국어");
+    expect(type("ㄱㅏㅆㅇㅓㅇㅛ")).toBe("갔어요");
+    expect(type("ㅇㅗㅏ")).toBe("와");
+    expect(type("ㄷㅏㄹㄱ")).toBe("닭");
+    expect(type("ㄷㅏㄹㄱㅇㅣ")).toBe("닭이");
+    expect(type("ㄷㅏㄹㄱㅏ")).toBe("달가");
+    expect(type("ㄱㅏ ㄴㅏ")).toBe("가 나");
+  });
+
+  it("keeps letters that cannot join as separate jamo", () => {
+    expect(type("ㅏ")).toBe("ㅏ");
+    expect(type("ㄱㄴ")).toBe("ㄱㄴ");
+    expect(type("ㄱㅏㄸ")).toBe("가ㄸ");
+  });
+
+  it("erases one jamo at a time", () => {
+    expect(eraseJamo("닭")).toBe("달");
+    expect(eraseJamo("달")).toBe("다");
+    expect(eraseJamo("다")).toBe("ㄷ");
+    expect(eraseJamo("와")).toBe("오");
+    expect(eraseJamo("ㄷ")).toBe("");
+    expect(eraseJamo("")).toBe("");
+    expect(eraseJamo("hi")).toBe("h");
   });
 });

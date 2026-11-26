@@ -77,6 +77,56 @@ export const KEYBOARD_ROWS: readonly (readonly [key: string, jamo: string, shift
   [["z", "ㅋ"], ["x", "ㅌ"], ["c", "ㅊ"], ["v", "ㅍ"], ["b", "ㅠ"], ["n", "ㅜ"], ["m", "ㅡ"]],
 ];
 
+/** Vowels and finals that two keys combine into (ㅗ + ㅏ = ㅘ, ㄹ + ㄱ = ㄺ). */
+const VOWEL_PAIRS: Record<string, string> = { "ㅗㅏ": "ㅘ", "ㅗㅐ": "ㅙ", "ㅗㅣ": "ㅚ", "ㅜㅓ": "ㅝ", "ㅜㅔ": "ㅞ", "ㅜㅣ": "ㅟ", "ㅡㅣ": "ㅢ" };
+const FINAL_PAIRS: Record<string, string> = { "ㄱㅅ": "ㄳ", "ㄴㅈ": "ㄵ", "ㄴㅎ": "ㄶ", "ㄹㄱ": "ㄺ", "ㄹㅁ": "ㄻ", "ㄹㅂ": "ㄼ", "ㄹㅅ": "ㄽ", "ㄹㅌ": "ㄾ", "ㄹㅍ": "ㄿ", "ㄹㅎ": "ㅀ", "ㅂㅅ": "ㅄ" };
+const split = (pairs: Record<string, string>) => Object.fromEntries(Object.entries(pairs).map(([pair, joined]) => [joined, [...pair] as [string, string]]));
+const VOWEL_PARTS = split(VOWEL_PAIRS);
+const FINAL_PARTS = split(FINAL_PAIRS);
+const isInitial = (jamo: string) => (INITIALS as readonly string[]).includes(jamo);
+const isVowel = (jamo: string) => (VOWELS as readonly string[]).includes(jamo);
+const isFinal = (jamo: string) => jamo !== "" && (FINALS as readonly string[]).includes(jamo);
+
+/**
+ * On-screen 2-set typing for learners without a Korean keyboard: adds one jamo to the end of
+ * the text the way an IME does. A consonant becomes the final of the last block (or joins its
+ * final, ㄹ + ㄱ = ㄺ); a vowel after a final takes that consonant as its initial (각 + ㅏ = 가가).
+ */
+export function typeJamo(text: string, jamo: string): string {
+  const chars = [...text];
+  const last = chars.at(-1) ?? "";
+  const head = chars.slice(0, -1).join("");
+  const block = decompose(last);
+  if (isInitial(jamo)) {
+    if (block && !block.final && isFinal(jamo)) return head + compose(block.initial, block.vowel, jamo)!;
+    const joined = block?.final ? FINAL_PAIRS[block.final + jamo] : undefined;
+    if (block && joined) return head + compose(block.initial, block.vowel, joined)!;
+    return text + jamo;
+  }
+  if (!isVowel(jamo)) return text + jamo;
+  if (isInitial(last)) return head + compose(last, jamo)!;
+  if (block?.final) {
+    const [kept, moved] = FINAL_PARTS[block.final] ?? ["", block.final];
+    if (isInitial(moved)) return head + compose(block.initial, block.vowel, kept)! + compose(moved, jamo)!;
+  }
+  const vowel = block && !block.final ? VOWEL_PAIRS[block.vowel + jamo] : isVowel(last) ? VOWEL_PAIRS[last + jamo] : undefined;
+  if (vowel) return head + (block ? compose(block.initial, vowel)! : vowel);
+  return text + jamo;
+}
+
+/** Backspace for `typeJamo`: removes the last jamo typed, not the whole block. */
+export function eraseJamo(text: string): string {
+  const chars = [...text];
+  const last = chars.at(-1);
+  if (last === undefined) return text;
+  const head = chars.slice(0, -1).join("");
+  const block = decompose(last);
+  if (!block) return VOWEL_PARTS[last] ? head + VOWEL_PARTS[last][0] : head;
+  if (block.final) return head + compose(block.initial, block.vowel, FINAL_PARTS[block.final]?.[0] ?? "")!;
+  const parts = VOWEL_PARTS[block.vowel];
+  return head + (parts ? compose(block.initial, parts[0])! : block.initial);
+}
+
 export type ReadingQuestion = { syllable: string; options: string[]; correctIndex: number };
 
 /**

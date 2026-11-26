@@ -43,6 +43,8 @@ type ItemBase = {
   ladder: SocraticLadder;
   /** "Why does it work?": a choice of reasons offered after some correct answers. */
   why?: { options: Help[]; answer: number };
+  /** A model sentence in the target language, shown on demand after the item. */
+  example?: string;
   /** "contrast": the noticing step of a cycle. */
   role?: "contrast";
 };
@@ -85,6 +87,12 @@ export function helpText(help: Help | undefined, locale: HelpLocale): string {
   return help[locale] ?? help.es ?? help.en ?? help.ko ?? "";
 }
 
+/** The language `helpText` falls back to, for the `lang` attribute of the text shown. */
+export function helpLocaleOf(help: Help | undefined, locale: HelpLocale): HelpLocale | null {
+  if (!help) return null;
+  return help[locale] !== undefined ? locale : (["es", "en", "ko"] as const).find((candidate) => help[candidate] !== undefined) ?? null;
+}
+
 /** Generic first rung for legacy items, by skill, in the help languages. */
 const LEGACY_QUESTION: Record<TestSkill, Help> = {
   reading: { es: "¿Qué parte del texto responde exactamente a la pregunta?", en: "Which part of the text answers the question exactly?" },
@@ -116,6 +124,7 @@ export function fromLegacyQuestion(
     prompt: local(question.prompt),
     ...(question.passage ? { passage: question.passage } : {}),
     ...(question.audioText ? { audio: question.audioText } : {}),
+    ...(question.example ? { example: question.example } : {}),
     options: question.options.map((text, index) => ({ text, reason: local(question.optionFeedback[index] ?? question.explanation) })),
     answer: question.correctIndex,
     ladder: {

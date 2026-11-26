@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { practiceTestTracks } from "./practice-tests";
 import { advancedPracticeTracks } from "./advanced-practice-tests";
-import { applyStep, buildCycle, stageLevel, stagePool } from "../../domain/models/cycle";
+import { applyStep, buildCycle, stageInputKind, stageLevel, stagePool } from "../../domain/models/cycle";
 import { emptyLearnerModel, recordAnswer, reviewConcepts, type LearnerModel } from "../../domain/models/learner-model";
 
 const now = new Date("2026-11-25T10:00:00.000Z");
@@ -65,5 +65,17 @@ describe("practice cycle", () => {
     expect(applyStep(writing, "en", 5)).toEqual({ scope: "full", task: writing.productionTask });
     const korean = practiceTestTracks.ko.stages.find((stage) => stage.skill === "vocabulary")!;
     expect(applyStep(korean, "ko", 10).task.minimumCharacters).toBeLessThanOrEqual(30);
+  });
+
+  it("plays listening input before the items and applies it in a short summary", () => {
+    const media = en.find((stage) => stage.skill === "listening" && stage.media)!;
+    expect(stageInputKind(media)).toBe("media");
+    expect(stageInputKind(grammar)).toBeNull();
+    const summary = applyStep(media, "en", 10);
+    expect(summary.scope).toBe("summary");
+    expect(summary.task.mode).toBe("writing");
+    expect(summary.task.minimumWords).toBe(8);
+    const scripted = [...en, ...practiceTestTracks.ko.stages].find((stage) => stage.productionTask.listeningScript && !stage.media);
+    if (scripted) expect(stageInputKind(scripted)).toBe("script");
   });
 });

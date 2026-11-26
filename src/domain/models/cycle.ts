@@ -23,7 +23,18 @@ const SECONDS: Record<ExerciseKind, number> = {
   "cloze": 40, "dictation": 50, "transform": 50, "translate": 60, "describe": 120, "shadow": 60, "produce": 180,
 };
 
-export type ApplyStep = { task: ProductionTask; scope: "short" | "full" };
+/** "summary": listening stages apply what was heard in one or two written sentences. */
+export type ApplyStep = { task: ProductionTask; scope: "short" | "full" | "summary" };
+
+/** What the input step shows before the items: an authored text or audio, the stage video, or its audio script. */
+export type InputKind = "authored" | "media" | "script";
+
+export function stageInputKind(stage: Pick<TestStage, "input" | "media" | "productionTask">): InputKind | null {
+  if (stage.input?.text || stage.input?.audio) return "authored";
+  if (stage.productionTask.mode !== "listening") return null;
+  if (stage.media) return "media";
+  return stage.productionTask.listeningScript ? "script" : null;
+}
 
 export type CyclePlan = {
   stageId: string;
@@ -55,12 +66,19 @@ export function stagePool(stage: TestStage, language: TestLanguage): ExerciseIte
 }
 
 /**
- * The production step. Writing, speaking and listening stages keep their task; in reading,
- * grammar and vocabulary a 5- or 10-minute cycle asks for one to three sentences instead of a
- * paragraph, so applying the item does not cost more than practising it.
+ * The production step. Writing and speaking stages keep their task; in reading, grammar and
+ * vocabulary a 5- or 10-minute cycle asks for one to three sentences instead of a paragraph, so
+ * applying the item does not cost more than practising it. Listening stages heard their input
+ * before the items, so they apply it in a one- or two-sentence written summary.
  */
 export function applyStep(stage: TestStage, language: TestLanguage, goal: CycleGoal): ApplyStep {
   const task = stage.productionTask;
+  if (task.mode === "listening") {
+    return {
+      scope: "summary",
+      task: { mode: "writing", prompt: task.prompt, instructions: task.instructions, checklist: task.checklist, ...(language === "en" ? { minimumWords: 8 } : { minimumCharacters: 20 }) },
+    };
+  }
   const short = goal < 20 && task.mode === "writing" && (stage.skill === "reading" || stage.skill === "grammar" || stage.skill === "vocabulary");
   if (!short) return { task, scope: "full" };
   const { maximumWords: _maximumWords, maximumCharacters: _maximumCharacters, ...rest } = task;
@@ -73,9 +91,15 @@ export function applyStep(stage: TestStage, language: TestLanguage, goal: CycleG
 }
 
 function applySeconds(step: ApplyStep): number {
-  if (step.scope === "short") return 90;
+  if (step.scope !== "full") return 90;
   if (step.task.mode === "speaking") return (step.task.targetSeconds ?? 60) + 60;
-  return step.task.mode === "listening" ? 300 : 600;
+  return 600;
+}
+
+function inputSeconds(stage: TestStage): number {
+  const kind = stageInputKind(stage);
+  if (kind === "media") return (stage.media?.excerptMinutes ?? 3) * 60;
+  return kind ? 90 : 0;
 }
 
 export function buildCycle(input: {
@@ -116,6 +140,6 @@ export function buildCycle(input: {
     contrast,
     guided,
     apply,
-    estimatedSeconds: items.reduce((total, item) => total + SECONDS[item.kind], 0) + applySeconds(apply) + 30,
+    estimatedSeconds: items.reduce((total, item) => total + SECONDS[item.kind], 0) + inputSeconds(stage) + applySeconds(apply) + 30,
   };
 }
