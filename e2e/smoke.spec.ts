@@ -128,6 +128,25 @@ test("a practice session exposes progress and a safe exit dialog", async ({ page
   await expect(exit).toBeFocused();
 });
 
+test("an authored Korean listening cycle plays its own audio first and says it has no native review", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-11-26T10:00:00"));
+  await prepare(page, { theme: "dark" });
+  await openReady(page, "/tests/ko/ko-listening-01");
+  await expect(page.locator(".cycle-review-notice")).toContainText("sin revisión nativa");
+  await page.getByRole("radio", { name: /^5 min/ }).check({ force: true });
+  await page.getByRole("button", { name: /^Empezar/ }).click();
+  // Input first: the cycle's own audio; the original video stays as optional, ungraded listening.
+  await expect(page.locator(".cycle-input")).toBeVisible();
+  await expect(page.locator(".cycle-input .learning-audio-player")).toHaveCount(1);
+  await expect(page.locator(".cycle-extensive summary")).toHaveText("Escucha extensiva opcional (sin nota)");
+  const results = await new AxeBuilder({ page }).include("#main-content").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical").map((violation) => violation.id)).toEqual([]);
+  await page.getByRole("button", { name: /^Ya lo he escuchado/ }).click();
+  await expect(page.locator(".cycle-item")).toBeVisible();
+  await expect(page.locator(".cycle-item .learning-audio-player").first()).toContainText("Audio del ciclo");
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
+});
+
 for (const theme of ["light", "dark"] as const) {
   test(`a practice cycle climbs the Socratic ladder, applies and saves the result · ${theme}`, async ({ page }) => {
     // A fixed day gives a fixed session seed, so the same options come first on every run.

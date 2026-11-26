@@ -68,8 +68,12 @@ describe("practice cycle", () => {
   });
 
   it("plays listening input before the items and applies it in a short summary", () => {
-    const media = en.find((stage) => stage.skill === "listening" && stage.media)!;
+    const media = en.find((stage) => stage.skill === "listening" && stage.media && !stage.input)!;
     expect(stageInputKind(media)).toBe("media");
+    // Wave A stages play their own audio script first; the video stays as optional listening.
+    const authored = en.find((stage) => stage.id === "en-listening-01")!;
+    expect(stageInputKind(authored)).toBe("authored");
+    expect(authored.media).toBeDefined();
     expect(stageInputKind(grammar)).toBeNull();
     const summary = applyStep(media, "en", 10);
     expect(summary.scope).toBe("summary");

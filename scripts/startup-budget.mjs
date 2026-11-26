@@ -3,7 +3,8 @@ import { gzipSync } from "node:zlib";
 export const STARTUP_LIMITS = { bytes: 400_000, gzip: 130_000 };
 // Phase 9.5: vite.config.ts aliases react-router to its production files (dev warnings compiled out).
 const devRouter = /react-router\/dist\/development\//;
-const banks = /(?:^|\/)(?:practice-tests|foundation-practice-tests|extension-practice-tests|advanced-practice-tests)\.ts$/;
+// Phase 10.3: the authored exercise banks (one file per stage) are question banks too.
+const banks = /(?:^|\/)(?:(?:practice-tests|foundation-practice-tests|extension-practice-tests|advanced-practice-tests)\.ts|exercises\/(?:build|index|(?:en|ko)\/[\w-]+)\.ts)$/;
 
 /** Count the complete static entry graph, not lazy destinations or unrelated chunks. */
 export function inspectStartup(manifest, readAsset, limits = STARTUP_LIMITS) {

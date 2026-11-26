@@ -11,6 +11,7 @@ import { buildFoundationStages } from "./foundation-practice-tests";
 import { writingLengthFromPrompt } from "../../domain/models/language-test";
 import { buildExtensionStages } from "./extension-practice-tests";
 import { connectPracticeStages } from "./spiral-practice";
+import { withExercises } from "./exercises";
 
 type LegacyTestSkill = Extract<TestSkill, "writing" | "listening" | "pronunciation">;
 type RawTestQuestion = Omit<TestQuestion, "optionFeedback" | "lesson" | "example" | "transfer">;
@@ -367,7 +368,8 @@ function makeTrack(language: TestLanguage): TestTrack {
     sourceLabel: isKo ? "TOPIK official learning and IBT practice · pronunciation is GKS interview preparation" : "IELTS official Academic test format · adapted as non-official GKS preparation",
     sourceUrl: isKo ? "https://www.topik.go.kr/" : "https://ielts.org/organisations/ielts-for-organisations/test-types/ielts-academic-test/academic-test-format-in-detail",
     stages: [reading, grammar, vocabulary, writing, listening, pronunciation].flatMap((stages) =>
-      connectPracticeStages(language, [...stages, ...buildExtensionStages(language, stages[0].skill)])),
+      // Authored banks first, so the spiral bridge builds on each stage's new task and criteria.
+      connectPracticeStages(language, [...stages, ...buildExtensionStages(language, stages[0].skill)].map((stage) => withExercises(language, stage)))),
   };
 }
 
