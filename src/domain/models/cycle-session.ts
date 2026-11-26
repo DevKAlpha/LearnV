@@ -1,6 +1,6 @@
 import { adjustTier, type FormatTier } from "./adaptive-selection";
 import { missingChunks } from "./answer-check";
-import type { ApplyStep, CyclePlan, InputKind } from "./cycle";
+import type { ApplyStep, CyclePlan } from "./cycle";
 import { kindTier, type ExerciseItem } from "./exercise";
 import { SHADOW_KEYWORD_SHARE, type ItemCheck } from "./item-check";
 import { meetsWritingRequirements, type TestLanguage } from "./language-test";
@@ -26,8 +26,10 @@ export type ItemRecord = {
   tried: number[];
   /** The latest check, for the feedback line. */
   last: ItemCheck | null;
-  /** Self-assessed items (shadowing without recognition) are done but not graded. */
+  /** Self-assessed items (shadowing without recognition, or with the transcript opened) are done but not graded. */
   graded: boolean;
+  /** The item's audio transcript was opened: it was read, not heard. */
+  transcript: boolean;
   /** Dialogue items: the line on screen. */
   node: string | null;
   /** "Why does it work?": asked after a correct answer, and the reason chosen. */
@@ -62,6 +64,8 @@ export type CycleAction =
   | { type: "start"; plan: CyclePlan; timed: boolean; hasInput: boolean }
   | { type: "input-done" }
   | { type: "confidence"; value: Confidence | null }
+  /** The current item's transcript was opened before it was solved. */
+  | { type: "transcript" }
   | { type: "answer"; check: ItemCheck; option?: number }
   | { type: "ask-why" }
   | { type: "why"; choice: number }
@@ -72,7 +76,7 @@ export type CycleAction =
 export const initialCycleState: CycleState = { phase: "plan", plan: null, timed: false, hasInput: false, records: [], index: 0, tier: 0, history: [], production: null, timedOut: false };
 
 const record = (item: ExerciseItem, section: ItemSection): ItemRecord => ({
-  item, section, progress: startItem(), confidence: null, tried: [], last: null, graded: true,
+  item, section, progress: startItem(), confidence: null, tried: [], last: null, graded: true, transcript: false,
   node: item.kind === "dialogue" ? item.nodes[0]?.id ?? null : null, why: { asked: false, chosen: null },
 });
 
@@ -108,6 +112,8 @@ export function cycleReducer(state: CycleState, action: CycleAction): CycleState
       return state.phase === "input" ? { ...state, phase: state.records.length ? "items" : "apply" } : state;
     case "confidence":
       return state.phase === "items" ? update(state, (current) => (current.progress.attempts ? current : { ...current, confidence: action.value })) : state;
+    case "transcript":
+      return state.phase === "items" ? update(state, (current) => (current.progress.solved ? current : { ...current, transcript: true, graded: false })) : state;
     case "answer": {
       if (state.phase !== "items") return state;
       return update(state, (current) => {
@@ -228,9 +234,9 @@ export function applyEvidence(input: {
   language: TestLanguage;
   apply: ApplyStep;
   text: string;
-  chunks?: readonly string[];
   speech?: { share: number | null; recorded: boolean; listenedBack: boolean };
-  listening?: { kind: InputKind | null; played: boolean; transcriptUsed: boolean };
+  /** `audio`: the input was an audio (script or authored), so it must be played without its transcript. */
+  listening?: { audio: boolean; played: boolean; transcriptUsed: boolean };
 }): { evidence: ProductionEvidence; canFinish: boolean } {
   const { task, scope } = input.apply;
   if (task.mode === "speaking") {
@@ -239,8 +245,8 @@ export function applyEvidence(input: {
     return { evidence: { verified: checked || self, method: checked ? "checked" : self ? "self" : "none" }, canFinish: checked || self };
   }
   const meets = meetsWritingRequirements(input.language, task, input.text);
-  const missing = missingChunks(input.text, input.chunks ?? [], input.language);
-  const transcriptUsed = scope === "summary" && input.listening?.kind === "script" && (input.listening.transcriptUsed || !input.listening.played);
+  const missing = missingChunks(input.text, task.chunks ?? [], input.language);
+  const transcriptUsed = scope === "summary" && Boolean(input.listening?.audio) && (input.listening!.transcriptUsed || !input.listening!.played);
   const verified = meets && missing.length === 0 && !transcriptUsed;
   return {
     evidence: { verified, method: verified ? "checked" : "none", text: input.text.trim(), ...(transcriptUsed ? { transcriptUsed: true } : {}) },

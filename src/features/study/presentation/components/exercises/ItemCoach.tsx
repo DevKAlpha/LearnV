@@ -21,6 +21,7 @@ export function ItemCoach({ record, locale, copy, onWhy }: Props) {
     : [];
   return (
     <div className="cycle-coach" aria-live="polite">
+      {record.transcript && <p className="cycle-transcript-note">{copy.transcriptItem}</p>}
       {!progress.solved && rung && (
         <aside className={`question-feedback question-feedback--review cycle-rung cycle-rung--${rung.kind}`}>
           <header><span aria-hidden="true"><AppIcon name="sparkle" className="app-icon--glyph" /></span><strong>{copy.notYet} {copy.rung[rung.kind]}</strong></header>

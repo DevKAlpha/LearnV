@@ -17,6 +17,8 @@ export type ExerciseProps = {
   locale: HelpLocale;
   copy: CycleCopy;
   stageId: string;
+  /** The item audio's transcript was opened: the item is no longer graded. */
+  onTranscript: () => void;
   /** Id of the element holding the prompt, to label the inputs. */
   labelId: string;
 };

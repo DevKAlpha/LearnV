@@ -92,17 +92,28 @@ describe("practice cycle session", () => {
     expect(summarizeCycle(state, 70)).toMatchObject({ total: 1, unsolved: 1, score: 0 });
   });
 
+  it("keeps an item whose transcript was opened out of the score", () => {
+    let state = start(plan([choice("a"), choice("b")]));
+    state = cycleReducer(state, { type: "transcript" });
+    state = cycleReducer(pick(state, 0), { type: "next" });
+    expect(state.records[0]).toMatchObject({ transcript: true, graded: false });
+    state = cycleReducer(pick(state, 0), { type: "transcript" });
+    expect(state.records[1]).toMatchObject({ transcript: false, graded: true });
+    state = cycleReducer(cycleReducer(state, { type: "next" }), { type: "produce", evidence: { verified: true, method: "checked" } });
+    expect(summarizeCycle(state, 70)).toMatchObject({ total: 1, score: 100 });
+  });
+
   it("verifies the apply step from the production itself, not from ticked boxes", () => {
     const short = { task: { ...task, minimumWords: 6 }, scope: "short" as const };
     expect(applyEvidence({ language: "en", apply: short, text: "I study." })).toMatchObject({ canFinish: false, evidence: { verified: false } });
     expect(applyEvidence({ language: "en", apply: short, text: "I have lived here since May." })).toMatchObject({ canFinish: true, evidence: { verified: true, method: "checked" } });
-    expect(applyEvidence({ language: "en", apply: short, text: "I have lived here for years.", chunks: ["since"] }).evidence.verified).toBe(false);
+    expect(applyEvidence({ language: "en", apply: { ...short, task: { ...short.task, chunks: ["since"] } }, text: "I have lived here for years." }).evidence.verified).toBe(false);
 
     const summary = { task: { ...task, minimumWords: 6 }, scope: "summary" as const };
     const text = "The speaker explains why rest matters.";
-    expect(applyEvidence({ language: "en", apply: summary, text, listening: { kind: "script", played: true, transcriptUsed: true } }).evidence).toMatchObject({ verified: false, transcriptUsed: true });
-    expect(applyEvidence({ language: "en", apply: summary, text, listening: { kind: "script", played: true, transcriptUsed: false } }).evidence.verified).toBe(true);
-    expect(applyEvidence({ language: "en", apply: summary, text, listening: { kind: "media", played: false, transcriptUsed: false } }).evidence.verified).toBe(true);
+    expect(applyEvidence({ language: "en", apply: summary, text, listening: { audio: true, played: true, transcriptUsed: true } }).evidence).toMatchObject({ verified: false, transcriptUsed: true });
+    expect(applyEvidence({ language: "en", apply: summary, text, listening: { audio: true, played: true, transcriptUsed: false } }).evidence.verified).toBe(true);
+    expect(applyEvidence({ language: "en", apply: summary, text, listening: { audio: false, played: false, transcriptUsed: false } }).evidence.verified).toBe(true);
 
     const speaking = { task: { ...task, mode: "speaking" as const }, scope: "full" as const };
     expect(applyEvidence({ language: "ko", apply: speaking, text: "", speech: { share: 0.6, recorded: false, listenedBack: false } }).evidence.method).toBe("checked");

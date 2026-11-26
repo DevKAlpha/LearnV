@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useI18n } from "@/application/i18n/I18nContext";
+import { missingChunks } from "@/domain/models/answer-check";
 import type { ApplyStep } from "@/domain/models/cycle";
 import type { TestLanguage, TestStage } from "@/domain/models/language-test";
 import { analyzeWriting } from "@/domain/models/writing-feedback";
@@ -40,6 +41,7 @@ export function CycleApplyView(props: Props) {
   const minimum = (unit === "words" ? task.minimumWords : task.minimumCharacters) ?? 0;
   const maximum = unit === "words" ? task.maximumWords : task.maximumCharacters;
   const words = text.trim() ? text.trim().split(/\s+/u).length : 0;
+  const missing = task.chunks?.length ? missingChunks(text, task.chunks, language) : [];
   const analysis = useMemo(() => (!speaking && scope === "full" && text.trim().length >= 40
     ? analyzeWriting(text, { language, minimum, maximum })
     : null), [speaking, scope, text, language, minimum, maximum]);
@@ -77,6 +79,12 @@ export function CycleApplyView(props: Props) {
         </div>
       ) : (
         <div className="writing-response">
+          {task.chunks && task.chunks.length > 0 && (
+            <p className="m-0" aria-live="polite">
+              <strong>{missing.length && text.trim() ? copy.missingChunks : copy.useChunks}:</strong>{" "}
+              <span lang={language}>{(missing.length && text.trim() ? missing : task.chunks).join(" · ")}</span>
+            </p>
+          )}
           <textarea value={text} lang={language} spellCheck={false} autoCapitalize="off" autoCorrect="off" placeholder={app.tests.writingPlaceholder}
             aria-labelledby="cycle-apply-title" aria-describedby="cycle-apply-count" onChange={(event) => onText(event.target.value)} />
           <div id="cycle-apply-count">

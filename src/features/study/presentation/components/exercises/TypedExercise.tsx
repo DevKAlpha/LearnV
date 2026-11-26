@@ -20,7 +20,7 @@ export function submitOnEnter(event: KeyboardEvent<HTMLElement>, onSubmit: () =>
  * produce items. No spellcheck or autocorrect (they would answer for the learner); Korean items
  * offer an on-screen 2-set keyboard.
  */
-export function TypedExercise({ record, draft, onDraft, onSubmit, locked, copy, stageId, labelId }: ExerciseProps) {
+export function TypedExercise({ record, draft, onDraft, onSubmit, locked, copy, stageId, labelId, onTranscript }: ExerciseProps) {
   const { item } = record;
   const [keyboard, setKeyboard] = useState(false);
   const input = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
@@ -50,7 +50,7 @@ export function TypedExercise({ record, draft, onDraft, onSubmit, locked, copy, 
   return (
     <div className="grid gap-3">
       {source && <blockquote className="question-passage" lang={item.kind === "translate" ? undefined : item.language}>{source}</blockquote>}
-      {audio && <LearningAudioPlayer key={item.id} text={audio} language={item.language} stageId={stageId} questionId={item.id} label={copy.listen} />}
+      {audio && <LearningAudioPlayer key={item.id} text={audio} language={item.language} stageId={stageId} questionId={item.id} label={copy.listen} onTranscript={onTranscript} />}
       {item.kind === "describe" && (sceneNames as readonly string[]).includes(item.scene) && <SceneArt scene={item.scene as SceneName} className="max-h-64 w-auto justify-self-center" />}
       {item.kind === "describe" && <p className="m-0 font-bold">{copy.describeHelp}</p>}
       {chunks.length > 0 && (

@@ -26,7 +26,7 @@ function Harness({ item, removed = [], tried = [] }: { item: ExerciseItem; remov
   return (
     <>
       <h1 id="prompt">Prompt</h1>
-      <ExerciseView record={record} draft={draft} onDraft={setDraft} onSubmit={check} locked={false} removed={removed} locale="es" copy={copy} stageId="s" labelId="prompt" />
+      <ExerciseView record={record} draft={draft} onDraft={setDraft} onSubmit={check} locked={false} removed={removed} locale="es" copy={copy} stageId="s" labelId="prompt" onTranscript={() => {}} />
       <button type="button" onClick={check}>check</button>
       <output>{result}</output>
     </>

@@ -76,6 +76,7 @@ export function applyStep(stage: TestStage, language: TestLanguage, goal: CycleG
   if (task.mode === "listening") {
     return {
       scope: "summary",
+      // Without the stage's chunks: a summary uses what was heard, not set phrases.
       task: { mode: "writing", prompt: task.prompt, instructions: task.instructions, checklist: task.checklist, ...(language === "en" ? { minimumWords: 8 } : { minimumCharacters: 20 }) },
     };
   }

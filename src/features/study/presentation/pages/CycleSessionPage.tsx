@@ -31,6 +31,7 @@ import { CycleResultView } from "../components/cycle/CycleResultView";
 import { useStageRecording } from "../components/cycle/useStageRecording";
 import { ExerciseView } from "../components/exercises/ExerciseView";
 import { ItemCoach } from "../components/exercises/ItemCoach";
+import { LearningAudioPlayer } from "../components/LearningAudioPlayer";
 import { getLanguagePathHref } from "../components/learning-path-layout";
 
 function formatTime(seconds: number) {
@@ -96,11 +97,11 @@ function CycleSession({ onRestart }: { onRestart: () => void }) {
   const solved = Boolean(record?.progress.solved);
   const applyPlan = state.plan?.apply ?? plan.apply;
   const spokenModel = stage.productionTask.speakingModel ?? stage.questions[0]?.passage ?? stage.productionTask.prompt;
-  const chunks = stage.pool?.find((item) => item.kind === "produce")?.chunks;
+  const inputAudio = inputKind === "script" || (inputKind === "authored" && Boolean(stage.input?.audio));
   const production = applyEvidence({
-    language, apply: applyPlan, text, ...(chunks ? { chunks } : {}),
+    language, apply: applyPlan, text,
     speech: { share: speech?.share ?? null, recorded: Boolean(recording.url), listenedBack },
-    listening: { kind: inputKind, played, transcriptUsed },
+    listening: { audio: inputAudio, played, transcriptUsed },
   });
   const running = state.phase === "input" || state.phase === "items" || state.phase === "apply";
 
@@ -204,8 +205,13 @@ function CycleSession({ onRestart }: { onRestart: () => void }) {
               ))}
             </div>
           )}
+          {/* The cycle's own audio stays available while answering about it, as a second listening. */}
+          {record.section !== "warm-up" && stage.input?.audio && (
+            <LearningAudioPlayer text={stage.input.audio} language={language} stageId={stage.id} label={copy.inputReplay} onTranscript={() => setTranscriptUsed(true)} />
+          )}
           <ExerciseView key={`${state.index}-${record.item.id}`} record={record} draft={draft} onDraft={setDraft} onSubmit={check} locked={solved}
-            removed={removedOptions(record.item, record.progress)} locale={locale} copy={copy} stageId={stage.id} labelId="cycle-item-title" />
+            removed={removedOptions(record.item, record.progress)} locale={locale} copy={copy} stageId={stage.id} labelId="cycle-item-title"
+            onTranscript={() => dispatch({ type: "transcript" })} />
           <ItemCoach record={record} locale={locale} copy={copy} onWhy={(choice) => dispatch({ type: "why", choice })} />
         </section>
       )}

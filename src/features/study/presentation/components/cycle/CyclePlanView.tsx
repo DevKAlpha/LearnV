@@ -29,6 +29,7 @@ export function CyclePlanView({ stage, language, plan, goal, onGoal, timed, onTi
       <div className="question-meta"><span>{copy.planKicker}</span><span>{stage.focus}</span></div>
       <h1 id="cycle-plan-title">{stage.title}</h1>
       <p className="production-instructions">{stage.description}</p>
+      {language === "ko" && stage.review?.status === "automated" && <p className="cycle-review-notice" role="note">{copy.reviewNotice}</p>}
       {firstAttempt && <RestartToolNote key={stage.id} language={language} stageId={stage.id} />}
       <SpiralLearningNote stage={stage} />
 

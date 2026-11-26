@@ -106,6 +106,7 @@ export function CycleResultView({ language, stage, state, summary, trackProgress
         })}
       </section>
 
+      {language === "ko" && stage.review?.status === "automated" && <p className="cycle-review-notice" role="note">{copy.reviewNotice}</p>}
       {summary.passed && nextStage && <SpiralLearningNote stage={nextStage} next />}
       <p className="test-disclaimer">◎ {app.tests.nonOfficial}</p>
       <div className="result-actions">

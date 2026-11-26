@@ -13,7 +13,7 @@ import { normalizeTyped } from "./review-deck";
  * away, or an English answer one ending away, is wrong but a near miss, which the Socratic ladder
  * uses ("almost: check one letter") instead of the generic first question.
  */
-export type CheckNote = "spacing" | "typo";
+export type CheckNote = "spacing" | "typo" | "punctuation";
 export type CheckResult = {
   correct: boolean;
   notes: CheckNote[];
@@ -82,6 +82,9 @@ export function checkTyped(input: string, item: { language: TestLanguage; answer
   const answers = item.answers.map(normalizeTyped).filter(Boolean);
   if (!typed || answers.length === 0) return { correct: false, notes: [], nearMiss: false };
   if (answers.includes(typed)) return { correct: true, notes: [], nearMiss: false };
+  // Commas and semicolons inside the sentence are not what these items grade: accepted, and noted.
+  const unpunctuated = (text: string) => text.replace(/\s*[,;:]\s*/gu, " ").replace(/\s+/gu, " ").trim();
+  if (answers.some((answer) => unpunctuated(answer) === unpunctuated(typed))) return { correct: true, notes: ["punctuation"], nearMiss: false };
 
   if (item.language === "ko") {
     const compact = (text: string) => text.replace(/\s+/gu, "");

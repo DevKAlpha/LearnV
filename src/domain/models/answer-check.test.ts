@@ -6,6 +6,11 @@ describe("typed answers", () => {
     expect(checkTyped("  I Have  lived here.", { language: "en", answers: ["I have lived here"] })).toEqual({ correct: true, notes: [], nearMiss: false });
   });
 
+  it("accepts missing or extra commas inside the sentence, and notes them", () => {
+    expect(checkTyped("Moreover the programme is free", { language: "en", answers: ["Moreover, the programme is free"] })).toMatchObject({ correct: true, notes: ["punctuation"] });
+    expect(checkTyped("The fee is low; however, it is busy", { language: "en", answers: ["The fee is low. However, it is busy"] }).correct).toBe(false);
+  });
+
   it("accepts one slip inside a long English word, and notes it", () => {
     const result = checkTyped("I stayed becuase it was late", { language: "en", answers: ["I stayed because it was late"] });
     expect(result).toMatchObject({ correct: true, notes: ["typo"] });

@@ -56,6 +56,9 @@
 /* Socratic coach. */
 .cycle-coach:empty { display: none; }
 .cycle-rung__then { margin: 0; }
+.cycle-transcript-note, .cycle-review-notice { margin: 12px 0 0; font-size: var(--text-sm); font-weight: 700; }
+.cycle-extensive { margin-top: 16px; }
+.cycle-extensive summary { min-height: 44px; padding: 10px 0; font-weight: 900; cursor: pointer; }
 .cycle-lesson summary { min-height: 44px; padding: 10px 0; font-weight: 900; cursor: pointer; }
 .cycle-lesson dl { display: grid; gap: 10px; margin: 0; }
 .cycle-lesson dt { font-size: var(--text-xs); font-weight: 900; text-transform: uppercase; }

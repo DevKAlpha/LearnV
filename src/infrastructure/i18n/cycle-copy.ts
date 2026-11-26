@@ -24,6 +24,11 @@ export type CycleCopy = {
   inputScript: string;
   inputDone: string;
   excerpt: (minutes: number) => string;
+  inputReplay: string;
+  extensiveTitle: string;
+  extensiveHint: string;
+  transcriptItem: string;
+  reviewNotice: string;
 
   section: { "warm-up": string; contrast: string; guided: string };
   itemOf: (index: number, total: number) => string;
@@ -39,7 +44,7 @@ export type CycleCopy = {
   rung: { question: string; contrast: string; narrow: string; explain: string };
   nowAnswer: string;
   solved: { "first-try": string; assisted: string; "after-explanation": string };
-  notes: { spacing: string; typo: string };
+  notes: { spacing: string; typo: string; punctuation: string };
   lessonToggle: string;
   lesson: string;
   example: string;
@@ -119,6 +124,11 @@ const es: CycleCopy = {
   inputScript: "Escucha el audio. Abre la transcripción solo si la necesitas: entonces la escucha no cuenta como verificada.",
   inputDone: "Ya lo he escuchado",
   excerpt: (minutes) => `Tramo recomendado · ${minutes} min`,
+  inputReplay: "Audio del ciclo",
+  extensiveTitle: "Escucha extensiva opcional (sin nota)",
+  extensiveHint: "Un vídeo real para escuchar por placer otro acento y otro ritmo. No hay preguntas sobre él.",
+  transcriptItem: "Abriste la transcripción: este ítem cuenta como lectura y no puntúa.",
+  reviewNotice: "Contenido nuevo sin revisión nativa: está comprobado automáticamente (partículas y terminaciones), pero puede tener errores.",
 
   section: { "warm-up": "Repaso", contrast: "¿Qué notas?", guided: "Práctica guiada" },
   itemOf: (index, total) => `${index} de ${total}`,
@@ -134,7 +144,7 @@ const es: CycleCopy = {
   rung: { question: "Pregunta guía", contrast: "Compara", narrow: "Pista", explain: "Explicación" },
   nowAnswer: "Ahora da tú la respuesta.",
   solved: { "first-try": "Correcto a la primera.", assisted: "Correcto con pista.", "after-explanation": "Correcto tras la explicación." },
-  notes: { spacing: "Aceptado. Revisa los espacios entre palabras (띄어쓰기).", typo: "Aceptado con una errata: revisa la ortografía." },
+  notes: { spacing: "Aceptado. Revisa los espacios entre palabras (띄어쓰기).", typo: "Aceptado con una errata: revisa la ortografía.", punctuation: "Aceptado. Revisa las comas: no puntúan aquí, pero cuentan al escribir." },
   lessonToggle: "Ver lección y ejemplo",
   lesson: "Lección",
   example: "Ejemplo",
@@ -219,6 +229,11 @@ const en: CycleCopy = {
   inputScript: "Listen to the audio. Open the transcript only if you need it: then listening is not verified.",
   inputDone: "I have listened",
   excerpt: (minutes) => `Recommended excerpt · ${minutes} min`,
+  inputReplay: "Cycle audio",
+  extensiveTitle: "Optional extensive listening (not graded)",
+  extensiveHint: "A real video to enjoy another accent and rhythm. There are no questions about it.",
+  transcriptItem: "You opened the transcript: this item counts as reading and is not graded.",
+  reviewNotice: "New content without native review: it is checked automatically (particles and endings), but it may contain mistakes.",
 
   section: { "warm-up": "Review", contrast: "What do you notice?", guided: "Guided practice" },
   itemOf: (index, total) => `${index} of ${total}`,
@@ -234,7 +249,7 @@ const en: CycleCopy = {
   rung: { question: "Guiding question", contrast: "Compare", narrow: "Hint", explain: "Explanation" },
   nowAnswer: "Now give the answer yourself.",
   solved: { "first-try": "Right first time.", assisted: "Right with a hint.", "after-explanation": "Right after the explanation." },
-  notes: { spacing: "Accepted. Check the spaces between words (띄어쓰기).", typo: "Accepted with a typo: check the spelling." },
+  notes: { spacing: "Accepted. Check the spaces between words (띄어쓰기).", typo: "Accepted with a typo: check the spelling.", punctuation: "Accepted. Check the commas: they are not graded here, but they matter in writing." },
   lessonToggle: "Show lesson and example",
   lesson: "Lesson",
   example: "Example",
@@ -319,6 +334,11 @@ const ko: CycleCopy = {
   inputScript: "오디오를 들으세요. 대본은 필요할 때만 여세요. 대본을 열면 듣기는 확인되지 않습니다.",
   inputDone: "다 들었어요",
   excerpt: (minutes) => `권장 구간 · ${minutes}분`,
+  inputReplay: "사이클 오디오",
+  extensiveTitle: "선택 다독 듣기 (채점 없음)",
+  extensiveHint: "다른 억양과 리듬을 즐기며 듣는 실제 영상입니다. 영상에 관한 문제는 없습니다.",
+  transcriptItem: "대본을 열었기 때문에 이 항목은 읽기로 처리되어 채점되지 않아요.",
+  reviewNotice: "원어민 검토를 거치지 않은 새 콘텐츠입니다. 조사와 어미는 자동으로 확인했지만 오류가 있을 수 있어요.",
 
   section: { "warm-up": "복습", contrast: "무엇이 보이나요?", guided: "안내 연습" },
   itemOf: (index, total) => `${total}개 중 ${index}번째`,
@@ -334,7 +354,7 @@ const ko: CycleCopy = {
   rung: { question: "안내 질문", contrast: "비교", narrow: "힌트", explain: "설명" },
   nowAnswer: "이제 직접 답해 보세요.",
   solved: { "first-try": "한 번에 맞았어요.", assisted: "힌트로 맞았어요.", "after-explanation": "설명 후에 맞았어요." },
-  notes: { spacing: "정답으로 인정해요. 띄어쓰기를 확인하세요.", typo: "오타 하나와 함께 인정해요. 철자를 확인하세요." },
+  notes: { spacing: "정답으로 인정해요. 띄어쓰기를 확인하세요.", typo: "오타 하나와 함께 인정해요. 철자를 확인하세요.", punctuation: "정답으로 인정해요. 쉼표를 확인하세요. 여기서는 채점하지 않지만 글쓰기에서는 중요해요." },
   lessonToggle: "설명과 예문 보기",
   lesson: "설명",
   example: "예문",

@@ -19,6 +19,8 @@ export type ProductionTask = {
   context?: string;
   /** What the learner shadows and SpeechCheck compares with, when it is not the first question's passage. */
   speakingModel?: string;
+  /** Chunks the production must use (Phase 10.3), checked by the practice cycle. */
+  chunks?: string[];
 };
 
 export type LearningBridge = {
