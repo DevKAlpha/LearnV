@@ -144,3 +144,16 @@ El resultado lo dice tal cual: «4 a la primera · 1 con pista».
   - la práctica en coreano lo indica con un aviso visible;
   - el campo `review` de cada banco queda preparado para cuando haya un revisor.
 - **Auditoría.** `content-audit.test.ts` impide que crezcan los enunciados plantilla, el feedback genérico y el texto tras cada respuesta. Cada ola de contenido baja sus techos.
+- **Formato de los bancos (10.3):**
+  - un fichero por etapa en `src/infrastructure/data/exercises/{en,ko}/{habilidad}-{nn}.ts`, creado con `stageExercises` de `build.ts`;
+  - cada concepto tiene **una** escalera: una pregunta (`q`), un contraste opcional (`c`) y la explicación (`x`); los ítems de ese concepto la comparten;
+  - las pistas son preguntas de 140 caracteres como máximo y nunca contienen la respuesta; la explicación tiene 280 como máximo;
+  - la ayuda va en español y, en los ítems de inglés, también en inglés, porque la práctica de inglés se muestra en inglés.
+- **Reglas que comprueban los tests:**
+  - `exercise-content.test.ts` comprueba los mínimos y el formato;
+  - `korean-content-accuracy.test.ts` comprueba 은/는, 이/가, 을/를, 과/와, 아/야, 이에요/예요 y 습니다/ㅂ니다 con `hasFinal`;
+  - además, impide los pares mínimos que contrastan ㄱ/ㅋ/ㄲ y sus tríadas, aplazados hasta tener grabaciones nativas.
+- **Escucha:**
+  - el guion original se oye antes que los ítems, y el vídeo de YouTube queda como escucha extensiva opcional y sin nota;
+  - si se abre la transcripción de un ítem, ese ítem no puntúa;
+  - si se abre la del guion, el resumen final no verifica la escucha.

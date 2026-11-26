@@ -278,3 +278,86 @@ La comparación honesta de antes y después solo será posible con un piloto vol
 - **Hallazgo previo, fuera de 10.2:** el enlace de marca del chrome de escritorio (`.desktop-brand`, ≥ 900 px) incumple `label-content-name-mismatch`. Su nombre accesible («LearnV · Inicio») no contiene el lema visible. Los tests de rutas pasan axe a 390 px, donde no se ve. El axe del ciclo se limita a `#main-content`.
 - **Smoke y red visual (`VISUAL=1`):** 408/408, de las que 2 son las nuevas del ciclo. Las capturas no cambian; `HangulPage` mantiene el mismo marcado del teclado.
 - **Dispositivos:** 150/150.
+
+## 10.3 · Contenido, ola A (2026-11-26)
+
+Escucha, escritura y pronunciación, etapas 1–6, en inglés y coreano: 36 etapas con banco propio, de 12 o 13 ítems cada una (434 ítems). Todo el contenido es original; nada procede de exámenes reales. Las etapas 7–22 y las avanzadas siguen con el adaptador.
+
+### Formato
+
+- **Ficheros:** uno por etapa en `src/infrastructure/data/exercises/{en,ko}/{habilidad}-{nn}.ts`, creado con `stageExercises` (`build.ts`) y registrado en `exercises/index.ts`.
+- **Integración:** `withExercises` añade a la etapa el banco (`pool`), los conceptos, el input, el origen (`review: automated`) y los cambios de la tarea (enunciado, criterios y `chunks`). Se aplica antes de `connectPracticeStages`, así que el puente espiral usa los criterios nuevos.
+- **Escaleras:** una por concepto (pregunta, contraste opcional y explicación). Las opciones de elección llevan cada una su porqué.
+- **Escucha:**
+  - un guion TTS original sustituye a las preguntas sobre el vídeo y se oye antes de los ítems;
+  - durante los ítems puede volver a escucharse («Audio del ciclo»);
+  - el vídeo de YouTube pasa a escucha extensiva opcional y sin nota (`.cycle-extensive`);
+  - el resumen final se compara con el guion.
+- **Escritura:**
+  - huecos de conectores, unir frases, cambio de registro, corregir errores típicos de hispanohablantes y traducción en contexto;
+  - en inglés: falsos amigos, omisión del sujeto, «since/for», «that/than»;
+  - en coreano: 을/를, 은/는 frente a 이/가, -아서 con órdenes, -기 어렵다;
+  - la tarea pide chunks, que la app comprueba.
+- **Pronunciación:**
+  - pares mínimos que distingue la voz del navegador:
+    - en inglés: /ɪ/–/iː/, /æ/–/ʌ/, /b/–/v/, consonantes finales y la «e» de «espain»;
+    - en coreano: ㅓ/ㅗ, ㅡ/ㅜ y los 받침 ㅁ/ㅇ, ㄴ/ㅇ;
+  - acento y entonación, dictado de chunks y shadowing;
+  - las tríadas ㄱ/ㅋ/ㄲ siguen aplazadas, y un test lo vigila.
+
+### Cambios en el ciclo
+
+- **Transcripción por ítem:** si se abre la de un ítem antes de resolverlo, ese ítem no puntúa y se avisa. Así se evita leer la respuesta de un dictado.
+- **Comas y punto y coma** dentro de una frase ya no invalidan una respuesta escrita: se acepta con la nota «revisa las comas». El punto sí cuenta, y el ítem de «therefore» pide dos oraciones.
+- **`ProductionTask.chunks`:** aplicar muestra los bloques que faltan y no verifica la producción sin ellos.
+- **Aviso visible en coreano:** «Contenido nuevo sin revisión nativa», en el plan y en el resultado de las etapas con `review: automated`.
+
+### Comprobaciones automáticas
+
+- **`exercise-content.test.ts`** (146 pruebas):
+  - mínimos por etapa: 12 ítems, 4 tipos y 3 conceptos usados;
+  - ids válidos;
+  - escalera en cada ítem, con la explicación al final;
+  - pistas que son preguntas de 140 caracteres como máximo y que no contienen ninguna respuesta aceptada (palabra completa en inglés, subcadena en coreano);
+  - explicación de 280 caracteres como máximo;
+  - ayuda en español en todo, y en inglés en los ítems de inglés;
+  - ítems bien formados;
+  - cada banco funciona en su etapa real, con el input de escucha.
+- **`korean-content-accuracy.test.ts`:**
+  - las partículas tras un hueco concuerdan con `hasFinal` (은/는, 이/가, 을/를, 과/와, 아/야, 이에요/예요);
+  - 이에요/예요, 습니다 y ㅂ니다 son correctos en todo texto coreano (las transcripciones entre corchetes se excluyen);
+  - no hay pares mínimos de tríadas.
+- **Corrección manual:** el detector de pistas encontró dos fugas al escribir («first» y «says» en una pista) y una pista que no era pregunta. Las tres están corregidas.
+
+### Auditoría de contenido
+
+`content-audit.ts` audita ahora el banco propio cuando la etapa lo tiene, es decir, lo que muestra el ciclo:
+- un enunciado de instrucción solo es plantilla si además se repite el contenido;
+- tras la respuesta se cuenta la línea del porqué correcto;
+- nada es autoevaluado.
+
+| Medida | 10.0 | 10.3 |
+| --- | --- | --- |
+| Enunciados plantilla | 1.220 | 1.010 |
+| Feedback genérico | 1.253 | 1.085 |
+| Ítems débiles | 1.622 (88 %) | 1.406 (68 %) |
+| Texto tras cada respuesta (media) | 396 caracteres | 305 caracteres |
+| Etapas con 4 o más tipos de ejercicio | 0 | 36 |
+
+- **Las 36 etapas de la ola A:** 0 ítems débiles, 11 caracteres de media tras responder y el banco completo visto en el intento 3, cuando antes era en el 2.
+- **Techos del ratchet** bajados a esos valores.
+
+### Presupuesto
+
+- **Arranque:** 390.624 B de JS y 204.844 B de CSS, sin cambios. El regex de bancos de `startup-budget.mjs` cubre `exercises/`.
+- **Bancos:** el chunk diferido `practice-tests` pasa de 205 a 367 KB (de 73 a 125 KB gzip).
+- **Service worker:** el precache pasa de unos 1.610 a 1.772 KB (de 578 a 630 KB gzip), porque precachea ese chunk para la práctica sin conexión.
+- **Pendiente (10.5):** antes de la ola B conviene partir los bancos por habilidad, para que una ruta no descargue los de todas.
+
+### Verificación
+
+- **Vitest:** 1.379 pruebas.
+- **`tsc`, ESLint, arquitectura y build** en verde.
+- **e2e nuevo** (etapa coreana propia): aviso visible, input con el audio propio y el vídeo opcional, axe sin violaciones serias y audio del ciclo durante los ítems.
+- **Smoke y red visual (`VISUAL=1`):** 409/409. Las capturas de rutas no cambian.
+- **Dispositivos:** 150/150.
