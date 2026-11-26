@@ -190,3 +190,91 @@ La comparación honesta de antes y después solo será posible con un piloto vol
 - Build: JS de arranque 391.017 B (sin cambio en bytes; el dominio nuevo no entra en el arranque) y CSS 204.844 B.
 - Smoke y red visual: 406/406. Dispositivos: 150/150.
 - 10.1 no cambia nada visible: la sesión nueva llega en 10.2.
+
+## 10.2 · Ciclo de práctica en pantalla (2026-11-26)
+
+`CycleSessionPage` sustituye a `TestSessionPage` en `/tests/:language/:stageId`, para las 300 etapas. Las preguntas actuales entran por el adaptador de 10.1. `TestSessionPage.tsx` y `TestResultView.tsx` se han borrado.
+
+### Flujo
+
+1. **Plan:**
+   - el alumno elige 5, 10 o 20 minutos y ve lo que incluye el ciclo y la duración estimada;
+   - el modo examen con tiempo es opcional; ya no se impone en los reintentos;
+   - en el primer intento siguen las notas de herramienta y de espiral.
+2. **Input** (solo en escucha): el vídeo o el guion van antes de las preguntas, que tratan sobre él.
+3. **Ítems:** primero el calentamiento (solo con etapas ya intentadas), después el contraste y la práctica guiada.
+   - **Comprobar en dos pasos:** elegir no responde; se responde al pulsar «Comprobar». Así las flechas de un grupo de radios ya no envían respuestas por accidente.
+   - **Confianza** («Seguro» / «Dudando»), opcional y antes del primer intento.
+   - **Al fallar:**
+     - aparece el siguiente peldaño de la escalera y nunca la respuesta;
+     - la opción probada queda tachada y deshabilitada, igual que las que quita una pista;
+     - hay que dar la respuesta incluso tras la explicación.
+   - **Al acertar:**
+     - una línea de feedback (el porqué de la opción correcta y las notas de errata o 띄어쓰기);
+     - lección, ejemplo y el porqué de las opciones probadas, solo bajo demanda;
+     - a veces, «¿Por qué funciona?»;
+     - el foco pasa a «Continuar».
+   - **Escalera de formato:** cuando cambia de nivel, los ítems guiados que quedan se reordenan por cercanía de formato.
+4. **Aplicar:** la producción da la evidencia; ya no hay casillas que marcar.
+   - **Escritura:** la app comprueba la longitud de la tarea y los bloques pedidos. Los criterios se muestran como lista para revisar.
+   - **Lectura, gramática y vocabulario** en ciclos de 5 o 10 minutos: 1–3 frases.
+   - **Escucha:** resumen de 1–2 frases (8 palabras o 20 caracteres). Si se abrió la transcripción del guion, o no se escuchó, la escucha no queda verificada.
+   - **Voz:**
+     - «comprobada» si `SpeechCheck` reconoce la mitad de las palabras clave;
+     - «autoevaluada» si se grabó y el alumno marca que se escuchó;
+     - «Terminar sin grabar» cierra el ciclo sin verificar.
+5. **Resultado:**
+   - el resumen, por ejemplo «4 a la primera · 1 con pista · 1 tras la explicación»;
+   - el tipo de evidencia y la calibración de «seguro»;
+   - cuántos ítems van al repaso;
+   - la revisión de cada ítem.
+
+### Puntuación y guardado
+
+- **Puntuación de la etapa** = media de 1 / 0,5 / 0 sobre sus propios ítems. El calentamiento no cuenta para la etapa, aunque sí para el modelo del alumno.
+- **Para aprobar** hacen falta la nota (`passScore`) y una producción verificada, como antes.
+- **Qué se guarda al terminar:**
+  - `recordAttempt`, como antes;
+  - `saveCycle`:
+    - una respuesta por ítem con la evidencia socrática;
+    - una revisión FSRS por concepto con su peor resultado;
+    - los totales del día en `learnv-learner-model-v1`;
+  - `recordCycleMistakes`: los ítems de elección que necesitaron ayuda pasan a `learnv-review-v1`, con la lección como explicación. Las tarjetas de los demás tipos llegan en 10.4.
+- Lo autoevaluado (shadowing sin reconocimiento de voz) no puntúa ni entra en el modelo.
+
+### Piezas nuevas
+
+- **Dominio:**
+  - `item-check.ts`: un borrador por tipo y `checkAnswer`;
+  - `cycle-session.ts`: reductor de fases, puntuación, `applyEvidence` y `applyCycleToModel`;
+  - en `hangul.ts`, `typeJamo` y `eraseJamo` (escritura 두벌식 en pantalla);
+  - en `cycle.ts`, `stageInputKind` y el alcance `summary`;
+  - en `exercise.ts`, el campo `example` y `helpLocaleOf`.
+- **Componentes** (`components/exercises/*`):
+  - elección, escucha y par mínimo con radios nativos;
+  - texto con `lang`, sin corrector ni autocorrección, y Enter ignorado mientras el IME compone;
+  - **teclado coreano en pantalla:** `HangulKeyboard`, extraído de `HangulPage`, que lo sigue usando como imagen;
+  - ordenar tocando, con botones para mover y fichas con `aria-pressed`;
+  - emparejar con un `<select>` por elemento;
+  - encontrar el error;
+  - diálogo;
+  - shadowing.
+- **Vistas del ciclo:** `components/cycle/*` (plan, input, aplicar, resultado y `useStageRecording`).
+- **Textos:** `cycle-copy.ts` (es/en/ko), diferido con la página. Los textos fijos en coreano e inglés de la sesión vieja (diálogo de salida, condición del reintento, tramo recomendado, revisión de la grabación) pasan al catálogo.
+- **Ayuda contextual** con las fases `plan`, `input`, `items`, `apply` y `result`.
+- **Estilos:** `styles/cycle-session.css`, solo con tokens. Sin overrides de tema nuevos ni colores literales.
+
+### Verificación
+
+- **Vitest:** 1.227 pruebas. Nuevas en dominio: corrección por tipo, sesión, evidencia y teclado hangul. Nuevas en jsdom: 8 tipos de ejercicio manejados sin ratón.
+- **`tsc`, ESLint y arquitectura** en verde.
+- **Build:**
+  - JS de arranque 390.624 B (−393 B) y CSS 204.844 B (sin cambio);
+  - el ciclo va en su chunk diferido (77,5 KB, 26,2 KB gzip).
+- **e2e nuevo**, en los dos temas:
+  - plan de 5 minutos, fallo con peldaño visible, acierto con el foco en «Continuar», aplicar escribiendo y resultado;
+  - progreso y modelo del alumno guardados;
+  - axe sin violaciones serias en el plan, la pista, aplicar y el resultado.
+- **Hallazgo previo, fuera de 10.2:** el enlace de marca del chrome de escritorio (`.desktop-brand`, ≥ 900 px) incumple `label-content-name-mismatch`. Su nombre accesible («LearnV · Inicio») no contiene el lema visible. Los tests de rutas pasan axe a 390 px, donde no se ve. El axe del ciclo se limita a `#main-content`.
+- **Smoke y red visual (`VISUAL=1`):** 408/408, de las que 2 son las nuevas del ciclo. Las capturas no cambian; `HangulPage` mantiene el mismo marcado del teclado.
+- **Dispositivos:** 150/150.
