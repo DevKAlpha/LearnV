@@ -20,14 +20,16 @@ const items = korean.flatMap((bank) => bank.items);
 /** Every Korean string an item can show or accept. */
 function texts(item: ExerciseItem): string[] {
   switch (item.kind) {
-    case "choice": case "listen-choice": return [item.passage ?? "", item.audio ?? "", ...item.options.map((option) => option.text)];
+    // Wrong options may be wrong on purpose (a misspelt ending to spot): only the right one is checked.
+    case "choice": case "listen-choice": return [item.passage ?? "", item.audio ?? "", item.options[item.answer]?.text ?? ""];
     case "minimal-pair": return [...item.pair];
     case "cloze": case "transform": case "translate": case "dictation": return [item.source ?? "", item.audio ?? "", ...item.answers];
     case "order": return [item.tokens.join(" "), ...(item.alternatives ?? []).map((tokens) => tokens.join(" "))];
     case "match": return item.pairs.flat();
-    case "spot-error": return [item.tokens.join(" "), item.correction];
+    // The wrong word is there on purpose: check the sentence as corrected.
+    case "spot-error": return [item.tokens.map((token, index) => (index === item.errorIndex ? item.correction : token)).join(" "), item.correction];
     case "describe": return [item.scene, ...item.chunks];
-    case "dialogue": return item.nodes.flatMap((node) => [node.line, ...node.choices.map((choice) => choice.text)]);
+    case "dialogue": return item.nodes.flatMap((node) => [node.line, ...node.choices.filter((choice) => choice.good).map((choice) => choice.text)]);
     case "shadow": return [item.model];
     case "produce": return [item.task.prompt, ...(item.chunks ?? [])];
   }

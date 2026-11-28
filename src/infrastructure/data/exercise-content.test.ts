@@ -35,9 +35,9 @@ function contains(text: string, answer: string, language: "en" | "ko"): boolean 
 }
 
 describe("authored exercise banks", () => {
-  it("cover wave A: listening, writing and pronunciation 1–6 in both languages", () => {
+  it("cover waves A and B: every skill, stages 1–6, in both languages", () => {
     for (const language of ["en", "ko"] as const) {
-      for (const skill of ["listening", "writing", "pronunciation"]) {
+      for (const skill of ["reading", "grammar", "vocabulary", "listening", "writing", "pronunciation"]) {
         for (let order = 1; order <= 6; order++) {
           expect(exerciseBanks[language][`${language}-${skill}-${String(order).padStart(2, "0")}`], `${language} ${skill} ${order}`).toBeDefined();
         }

@@ -9,11 +9,11 @@ import { practiceTestTracks } from "./practice-tests";
  * feedback. These ceilings are the counts measured before the reform; they may only go down.
  * Lower them when a wave lands. Report: `node scripts/content-audit.mjs`.
  */
-const MAX_TEMPLATE_PROMPTS = 1010; // 10.0: 1220 · 10.3 wave A: 1010
-const MAX_GENERIC_FEEDBACK = 1085; // 10.0: 1253 · 10.3: 1085
-const MAX_WEAK_ITEMS = 1406; // 10.0: 1622 · 10.3: 1406
+const MAX_TEMPLATE_PROMPTS = 894; // 10.0: 1220 · 10.3 wave A: 1010 · 10.5 wave B: 894
+const MAX_GENERIC_FEEDBACK = 916; // 10.0: 1253 · 10.3: 1085 · 10.5: 916
+const MAX_WEAK_ITEMS = 1216; // 10.0: 1622 · 10.3: 1406 · 10.5: 1216
 /** Average characters shown after an answer (feedback, lesson, example, transfer). */
-const MAX_FEEDBACK_CHARACTERS = 305; // 10.0: 396 · 10.3: 305
+const MAX_FEEDBACK_CHARACTERS = 242; // 10.0: 396 · 10.3: 305 · 10.5: 242
 
 describe("content audit heuristics", () => {
   it("ignores the stage-specific parts of a prompt", () => {

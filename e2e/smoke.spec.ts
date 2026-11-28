@@ -181,7 +181,10 @@ for (const theme of ["light", "dark"] as const) {
     // A fixed day gives a fixed session seed, so the same options come first on every run.
     await page.clock.setFixedTime(new Date("2026-11-26T10:00:00"));
     await prepare(page, { theme });
-    await openReady(page, "/tests/en/en-reading-01");
+    // Stages 1–6 have authored banks with written items; stage 7 still runs on the adapter
+    // (choice items only), so a placement that unlocks it keeps this walk-through deterministic.
+    await page.addInitScript(() => localStorage.setItem("learnv-placement-v1", JSON.stringify({ en: { reading: 10 }, ko: {} })));
+    await openReady(page, "/tests/en/en-reading-07");
     const serious = async (phase: string) => {
       // The page only: the desktop brand link of the app chrome is a separate, older finding (QA-PHASE-10).
       const results = await new AxeBuilder({ page }).include("#main-content").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
@@ -226,7 +229,7 @@ for (const theme of ["light", "dark"] as const) {
       tests: JSON.parse(localStorage.getItem("learnv-language-tests-v1") ?? "{}"),
       model: JSON.parse(localStorage.getItem("learnv-learner-model-v1") ?? "{}"),
     }));
-    expect(stored.tests.en["en-reading-01"].attempts).toBe(1);
+    expect(stored.tests.en["en-reading-07"].attempts).toBe(1);
     expect(stored.model.concepts["en:reading"].n).toBeGreaterThanOrEqual(3);
     expect(Object.values(stored.model.days)[0]).toMatchObject({ cycles: 1 });
   });
