@@ -634,3 +634,30 @@ Antes de la ola B, los bancos se separan del chunk `practice-tests`, como pedía
 - **Dispositivos:** 160/160.
   - La primera pasada encontró los `summary` del mapa por debajo de 24 px y las herramientas flotantes sobre la primera tarjeta de misiones en móvil.
   - Correcciones: relleno en los `summary` y el botón corto «Siguiente misión» como primera acción.
+
+## 10.7 · Historia 63: tutor socrático (2026-11-28)
+
+Informe completo en `docs/QA-STORY-63.md`.
+
+- **Escalera fija** (`socratic-writing.ts`):
+  - tres preguntas (abierta, localizar, regla) sobre el punto más débil de la escritura o la voz;
+  - funciona sin cuenta en el ciclo (escritura y voz) y en el laboratorio de escritura.
+- **Tutor con IA** (`POST /api/v1/feedback/tutor`):
+  - una pregunta por turno, hasta 4 respuestas y una pregunta de cierre;
+  - el diálogo, como datos, dentro de `<dialogue>`;
+  - `escapeTags()` también en los prompts de la Fase 8;
+  - `leaksAnswer()` rechaza y reembolsa los turnos que regalan texto;
+  - esfuerzo `AI_TUTOR_EFFORT=low`;
+  - la misma cuota diaria que los comentarios;
+  - versión de consentimiento `2026-11-28`.
+- **Cliente:**
+  - `useSocraticTutor` y `SocraticTutorPanel`, diferidos, en el ciclo, el laboratorio y las misiones;
+  - el diálogo solo vive en el estado del componente;
+  - el bloque de consentimiento es ahora `AiConsent`, compartido con `AiFeedbackPanel`.
+- **Arranque:** 391.504 B de JS (129.708 B gzip), +20 B gzip por la versión de consentimiento y el método nuevo del cliente de API; quedan 292 B gzip de margen. El chunk diferido `SocraticTutorPanel` pesa 19,8 KB (8,0 KB gzip).
+- **Verificación:**
+  - Vitest: 1.597 pruebas (21 de la API de feedback);
+  - `tsc` (web y API), ESLint, arquitectura, bundle de la API y build;
+  - smoke y red visual (`VISUAL=1`): 436/436, sin capturas nuevas (el panel solo aparece con texto escrito);
+  - dispositivos: 160/160.
+- **Pendiente:** decisión del responsable sobre una cuota separada para el tutor, y evaluación adversa real con el proveedor (con permiso, porque cuesta dinero).

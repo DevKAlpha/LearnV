@@ -77,9 +77,9 @@ El resultado lo dice tal cual: «4 a la primera · 1 con pista».
 
 **Escritura y voz:**
 
-- Sin conexión, las preguntas salen de las comprobaciones de `analyzeWriting` y de las señales de voz.
+- Sin conexión, las preguntas salen de las comprobaciones de `analyzeWriting` y de las señales de voz (`socratic-writing.ts`): una abierta, otra para localizar y una pista de la regla sobre el punto más débil, citando solo palabras del alumno.
 - Con cuenta y consentimiento, un tutor de IA opcional pregunta en lugar de corregir.
-- El tutor tiene un límite de 4 turnos, nunca da la frase corregida y, ante cualquier fallo, la escalera fija toma el relevo.
+- El tutor admite hasta 4 respuestas del alumno; la quinta pregunta cierra con reflexión. Nunca da la frase corregida: un turno que cita lo que el alumno no escribió, o que trae un tramo largo en el idioma que se aprende, se rechaza. Ante cualquier fallo, la escalera fija toma el relevo (detalles en `docs/QA-STORY-63.md`).
 
 ## Feedback
 
