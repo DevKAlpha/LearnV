@@ -13,7 +13,9 @@ const wrap = (node: React.ReactNode) => render(<I18nProvider><MemoryRouter>{node
 
 beforeEach(() => {
   localStorage.clear();
-  localStorage.setItem("learnv-locale-v1", JSON.stringify("es"));
+  // Stored as plain text, as the app does: a JSON string ('"es"') is not a locale, so the browser
+  // language (English in jsdom) won as soon as an earlier test had loaded the English catalog.
+  localStorage.setItem("learnv-locale-v1", "es");
   stickerStore.refresh();
   languageTestProgressStore.refresh();
 });

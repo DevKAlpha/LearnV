@@ -14,7 +14,8 @@ const status = () => document.getElementById("learnv-celebration-status");
 
 beforeEach(() => {
   localStorage.clear();
-  localStorage.setItem("learnv-locale-v1", JSON.stringify("es"));
+  // Plain text, as the app stores it (a JSON string is not a locale and lets English win).
+  localStorage.setItem("learnv-locale-v1", "es");
   stickerStore.refresh();
   effectsStore.refresh();
 });

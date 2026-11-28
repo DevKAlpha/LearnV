@@ -11,7 +11,6 @@ import { buildFoundationStages } from "./foundation-practice-tests";
 import { writingLengthFromPrompt } from "../../domain/models/language-test";
 import { buildExtensionStages } from "./extension-practice-tests";
 import { connectPracticeStages } from "./spiral-practice";
-import { withExercises } from "./exercises";
 
 type LegacyTestSkill = Extract<TestSkill, "writing" | "listening" | "pronunciation">;
 type RawTestQuestion = Omit<TestQuestion, "optionFeedback" | "lesson" | "example" | "transfer">;
@@ -367,9 +366,9 @@ function makeTrack(language: TestLanguage): TestTrack {
     target: isKo ? "TOPIK I 기반 → TOPIK II 3급" : "B1/B2 foundation → C1 readiness",
     sourceLabel: isKo ? "TOPIK official learning and IBT practice · pronunciation is GKS interview preparation" : "IELTS official Academic test format · adapted as non-official GKS preparation",
     sourceUrl: isKo ? "https://www.topik.go.kr/" : "https://ielts.org/organisations/ielts-for-organisations/test-types/ielts-academic-test/academic-test-format-in-detail",
+    // Authored banks are not attached here: they load lazily with the practice screens (exercises/load.ts).
     stages: [reading, grammar, vocabulary, writing, listening, pronunciation].flatMap((stages) =>
-      // Authored banks first, so the spiral bridge builds on each stage's new task and criteria.
-      connectPracticeStages(language, [...stages, ...buildExtensionStages(language, stages[0].skill)].map((stage) => withExercises(language, stage)))),
+      connectPracticeStages(language, [...stages, ...buildExtensionStages(language, stages[0].skill)])),
   };
 }
 

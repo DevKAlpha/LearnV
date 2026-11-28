@@ -7,6 +7,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { useLanguageTestProgress } from "@/application/controllers/useLanguageTestProgress";
+import { useExerciseBanks } from "@/application/controllers/useExerciseBanks";
 import { saveCycle, useLearnerModel, useStudyPlan } from "@/application/controllers/usePracticeCycle";
 import { buildCycle, stageInputKind, stagePool, type CycleGoal } from "@/domain/models/cycle";
 import { applyEvidence, cycleProgress, cycleReducer, initialCycleState, itemsToReview, summarizeCycle } from "@/domain/models/cycle-session";
@@ -18,10 +19,13 @@ import { removedOptions, shouldAskWhy } from "@/domain/models/socratic";
 import { getLanguageStage, isLanguageStageUnlocked } from "@/infrastructure/data/language-paths";
 import { recordLearningError } from "@/infrastructure/data/learning-error-log";
 import { practiceTestTracks } from "@/infrastructure/data/practice-tests";
+import { withExercises } from "@/infrastructure/data/exercises/attach";
+import type { ExerciseBanks } from "@/infrastructure/data/exercises/load";
 import { advancedPathCopy } from "@/infrastructure/i18n/advanced-path-copy";
 import { cycleCopy } from "@/infrastructure/i18n/cycle-copy";
 import { AppIcon } from "@/shared/ui/AppIcon";
 import { LanguageCulture } from "@/shared/ui/LanguageCulture";
+import { LoadingSkeleton } from "@/shared/ui/LoadingSkeleton";
 import { getMotionScrollBehavior } from "@/shared/ui/motion-preferences";
 import { useModal } from "@/shared/ui/useModal";
 import { CycleApplyView } from "../components/cycle/CycleApplyView";
@@ -46,12 +50,16 @@ const scrollTop = () => document.getElementById("test-session-top")?.scrollIntoV
  * with the Socratic ladder, apply, result. Retrying remounts it (see CycleSessionPage), so every
  * piece of cycle state starts fresh.
  */
-function CycleSession({ onRestart }: { onRestart: () => void }) {
+function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: () => void }) {
   const { language: languageParam, stageId } = useParams();
   const language = languageParam === "ko" ? "ko" : "en";
   const invalidLanguage = languageParam !== "en" && languageParam !== "ko";
   const requestedStage = getLanguageStage(language, stageId ?? "");
-  const stage: TestStage = requestedStage ?? practiceTestTracks[language].stages[0]!;
+  // Stable per mount: the plan below is memoised on the stage.
+  const stage: TestStage = useMemo(() => {
+    const base = requestedStage ?? practiceTestTracks[language].stages[0]!;
+    return withExercises(base, banks[base.id]);
+  }, [requestedStage, language, banks]);
   const { copy: app, locale } = useI18n();
   const copy = cycleCopy[locale];
   const { progress, recordAttempt } = useLanguageTestProgress();
@@ -70,7 +78,7 @@ function CycleSession({ onRestart }: { onRestart: () => void }) {
   const [timed, setTimed] = useState(false);
   const warmUpPool = useMemo(() => Object.entries(trackProgress)
     .filter(([id, entry]) => id !== stage.id && entry.attempts > 0)
-    .flatMap(([id]) => { const other = getLanguageStage(language, id); return other ? stagePool(other, language) : []; }), [trackProgress, stage.id, language]);
+    .flatMap(([id]) => { const other = getLanguageStage(language, id); return other ? stagePool(withExercises(other, banks[id]), language) : []; }), [trackProgress, stage.id, language, banks]);
   const plan = useMemo(() => buildCycle({ stage, language, warmUpPool, model: startModel, goal, attempt, day: localDateKey(now), now }), [stage, language, warmUpPool, startModel, goal, attempt, now]);
   const inputKind = stageInputKind(stage);
 
@@ -248,6 +256,10 @@ function CycleSession({ onRestart }: { onRestart: () => void }) {
 export function CycleSessionPage() {
   const { language, stageId } = useParams();
   const [attempt, setAttempt] = useState(0);
+  const banks = useExerciseBanks(language === "ko" ? "ko" : "en");
+  const { copy } = useI18n();
   useEffect(() => { if (attempt > 0) scrollTop(); }, [attempt]);
-  return <CycleSession key={`${language}:${stageId}:${attempt}`} onRestart={() => setAttempt((value) => value + 1)} />;
+  // The authored banks of this language load once, with the first practice screen opened.
+  if (!banks) return <div className="page test-session-page" id="test-session-top"><LoadingSkeleton label={copy.common.loadingContent} lines={5} /></div>;
+  return <CycleSession key={`${language}:${stageId}:${attempt}`} banks={banks} onRestart={() => setAttempt((value) => value + 1)} />;
 }

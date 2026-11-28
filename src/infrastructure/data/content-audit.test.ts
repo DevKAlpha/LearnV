@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { advancedPracticeTracks } from "./advanced-practice-tests";
 import { auditTracks, hasGenericFeedback, promptShape } from "./content-audit";
+import { withBanks } from "./exercises";
 import { practiceTestTracks } from "./practice-tests";
 
 /*
@@ -33,8 +34,9 @@ describe("content audit heuristics", () => {
 
 describe("content audit ratchet", () => {
   const audit = auditTracks([
-    { track: practiceTestTracks.en, advanced: false },
-    { track: practiceTestTracks.ko, advanced: false },
+    // Audited as the cycle shows them: with their authored banks.
+    { track: withBanks(practiceTestTracks.en), advanced: false },
+    { track: withBanks(practiceTestTracks.ko), advanced: false },
     { track: advancedPracticeTracks.en, advanced: true },
     { track: advancedPracticeTracks.ko, advanced: true },
   ]);

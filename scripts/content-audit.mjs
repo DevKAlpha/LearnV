@@ -12,10 +12,12 @@ const load = async (path) => (await runnerImport(path, config)).module;
 const { auditTracks } = await load("/src/infrastructure/data/content-audit.ts");
 const { practiceTestTracks } = await load("/src/infrastructure/data/practice-tests.ts");
 const { advancedPracticeTracks } = await load("/src/infrastructure/data/advanced-practice-tests.ts");
+// Stages are audited as the practice cycle shows them: with their authored banks.
+const { withBanks } = await load("/src/infrastructure/data/exercises/index.ts");
 
 const audit = auditTracks([
-  { track: practiceTestTracks.en, advanced: false },
-  { track: practiceTestTracks.ko, advanced: false },
+  { track: withBanks(practiceTestTracks.en), advanced: false },
+  { track: withBanks(practiceTestTracks.ko), advanced: false },
   { track: advancedPracticeTracks.en, advanced: true },
   { track: advancedPracticeTracks.ko, advanced: true },
 ]);

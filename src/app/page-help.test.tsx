@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { getDefinition, type HelpContext } from "@/app/layout/section-help";
@@ -26,6 +26,10 @@ import { emptyWrittenSimulator, type WrittenSimulatorStep } from "@/domain/model
 import { foundationStageMetadata } from "@/infrastructure/data/practice-test-metadata";
 import type { TestProgressState } from "@/domain/models/language-test";
 import { isImmersiveLearningRoute } from "@/application/i18n/learning-locale";
+import { loadExerciseBanks } from "@/infrastructure/data/exercises/load";
+
+// The practice screen renders once the authored banks of its language are loaded (Phase 10.5).
+beforeAll(async () => { await Promise.all([loadExerciseBanks("en"), loadExerciseBanks("ko")]); });
 
 const scenario = vi.hoisted(() => ({ locale: "es" as "es" | "en" | "ko", qa: false, progress: { en: {}, ko: {} } as TestProgressState, written: "intro" as WrittenSimulatorStep }));
 vi.mock("@/application/i18n/I18nContext", () => ({ useI18n: () => ({ locale: scenario.locale, baseLocale: scenario.locale, copy: translations[scenario.locale], setLocale: vi.fn() }) }));

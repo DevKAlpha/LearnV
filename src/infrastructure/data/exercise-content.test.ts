@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { stagePool } from "../../domain/models/cycle";
 import { acceptedAnswers, type ExerciseItem, type Help } from "../../domain/models/exercise";
 import { normalizeTyped } from "../../domain/models/review-deck";
-import { exerciseBanks } from "./exercises";
+import { exerciseBanks, withExercises } from "./exercises";
 import { practiceTestTracks } from "./practice-tests";
 
 /**
@@ -105,8 +105,9 @@ describe("authored exercise banks", () => {
 
   it("runs every bank in its real stage, with listening input before the items", () => {
     for (const { language, stageId, bank } of banks) {
-      const stage = practiceTestTracks[language].stages.find((candidate) => candidate.id === stageId);
-      expect(stage, stageId).toBeDefined();
+      const base = practiceTestTracks[language].stages.find((candidate) => candidate.id === stageId);
+      expect(base, stageId).toBeDefined();
+      const stage = withExercises(base!, bank);
       expect(stagePool(stage!, language)).toBe(bank.items);
       expect(stage!.review?.status).toBe("automated");
       expect(bank.items.every((item) => item.skill === stage!.skill), stageId).toBe(true);

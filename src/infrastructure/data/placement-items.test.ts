@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { PLACEMENT_CHECKPOINTS, PLACEMENT_SKILLS } from "../../domain/models/placement";
 import { placementItems } from "../../domain/models/placement-items";
-import { practiceTestTracks } from "./practice-tests";
+import { withBanks } from "./exercises";
+import { practiceTestTracks as rawTracks } from "./practice-tests";
+
+const practiceTestTracks = { en: withBanks(rawTracks.en), ko: withBanks(rawTracks.ko) };
 
 describe("level test items from the real banks", () => {
   it.each(["en", "ko"] as const)("asks every %s skill with checkable choices, listening only with its own audio", (language) => {

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { practiceTestTracks } from "./practice-tests";
+import { withBanks } from "./exercises";
+import { practiceTestTracks as rawTracks } from "./practice-tests";
+
+// Stages as the practice cycle sees them: with their authored banks.
+const practiceTestTracks = { en: withBanks(rawTracks.en), ko: withBanks(rawTracks.ko) };
 import { advancedPracticeTracks } from "./advanced-practice-tests";
 import { applyStep, buildCycle, stageInputKind, stageLevel, stagePool } from "../../domain/models/cycle";
 import { emptyLearnerModel, recordAnswer, reviewConcepts, type LearnerModel } from "../../domain/models/learner-model";

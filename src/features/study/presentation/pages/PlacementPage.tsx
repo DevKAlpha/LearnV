@@ -2,6 +2,7 @@ import "@/styles/tailwind-study.css";
 import { useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useI18n } from "@/application/i18n/I18nContext";
+import { useExerciseBanks } from "@/application/controllers/useExerciseBanks";
 import { savePlacementPriors } from "@/application/controllers/usePracticeCycle";
 import { helpLocaleOf, helpText, type ExerciseItem } from "@/domain/models/exercise";
 import type { TestLanguage } from "@/domain/models/language-test";
@@ -9,7 +10,10 @@ import { applyPlacement, PLACEMENT_SKILLS, placedStages, type PlacementSkill } f
 import { placementItems } from "@/domain/models/placement-items";
 import { placementStore } from "@/infrastructure/data/placement-store";
 import { practiceTestTracks } from "@/infrastructure/data/practice-tests";
+import { withExercises } from "@/infrastructure/data/exercises/attach";
+import type { ExerciseBanks } from "@/infrastructure/data/exercises/load";
 import { placementCopy } from "@/infrastructure/i18n/placement-copy";
+import { LoadingSkeleton } from "@/shared/ui/LoadingSkeleton";
 import { PageEmblem } from "@/shared/ui/PageEmblem";
 import { AppIcon } from "@/shared/ui/AppIcon";
 import { LearningAudioPlayer } from "../components/LearningAudioPlayer";
@@ -23,10 +27,13 @@ const button = "ui-btn w-fit px-5 py-2 no-underline disabled:opacity-50";
 const primary = `${button} border-ink bg-accent text-ink`;
 const secondary = `${button} border-edge bg-paper text-fg`;
 
-function Runner({ language, copy, onDone }: { language: TestLanguage; copy: Copy; onDone: (results: Results, answers: Answer[]) => void }) {
+function Runner({ language, banks, copy, onDone }: { language: TestLanguage; banks: ExerciseBanks; copy: Copy; onDone: (results: Results, answers: Answer[]) => void }) {
   const { locale } = useI18n();
   // Checkpoint items per skill (see placementItems); a skill without any is skipped.
-  const bank = useMemo(() => Object.fromEntries(PLACEMENT_SKILLS.map((skill) => [skill, placementItems(practiceTestTracks[language].stages, language, skill)])) as Record<PlacementSkill, ExerciseItem[][]>, [language]);
+  const bank = useMemo(() => {
+    const stages = practiceTestTracks[language].stages.map((stage) => withExercises(stage, banks[stage.id]));
+    return Object.fromEntries(PLACEMENT_SKILLS.map((skill) => [skill, placementItems(stages, language, skill)])) as Record<PlacementSkill, ExerciseItem[][]>;
+  }, [language, banks]);
   const skills = useMemo(() => PLACEMENT_SKILLS.filter((skill) => bank[skill].length > 0), [bank]);
   const [skillIndex, setSkillIndex] = useState(0);
   const [checkpoint, setCheckpoint] = useState(0);
@@ -82,10 +89,11 @@ function Runner({ language, copy, onDone }: { language: TestLanguage; copy: Copy
 }
 
 export function PlacementPage() {
-  const { locale } = useI18n();
+  const { locale, copy: app } = useI18n();
   const copy = placementCopy[locale];
   const [params, setParams] = useSearchParams();
   const language: TestLanguage = params.get("lang") === "ko" ? "ko" : "en";
+  const banks = useExerciseBanks(language);
   const [phase, setPhase] = useState<"intro" | "test" | "done">("intro");
   const [placed, setPlaced] = useState<Partial<Record<PlacementSkill, number>>>({});
   const [run, setRun] = useState(0);
@@ -120,7 +128,9 @@ export function PlacementPage() {
             <button type="button" className={primary} onClick={() => { setRun(run + 1); setPhase("test"); }}>{copy.start}</button>
           </section>
         )}
-        {phase === "test" && <Runner key={`${language}:${run}`} language={language} copy={copy} onDone={finish} />}
+        {phase === "test" && (banks
+          ? <Runner key={`${language}:${run}`} language={language} banks={banks} copy={copy} onDone={finish} />
+          : <LoadingSkeleton label={app.common.loadingContent} lines={4} />)}
         {phase === "done" && (
           <section className={panel} aria-labelledby="placement-result" role="status">
             <h2 id="placement-result" className="m-0 text-xl">{copy.resultTitle}</h2>

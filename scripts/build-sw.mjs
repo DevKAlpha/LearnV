@@ -27,6 +27,8 @@ export const CORE_CHUNKS = [
   "SectionTour", "celebration", "GksPage", "StudyPage", "LearningAnalysisPanel", "AdaptiveRecommendationCenter",
   "LanguageStudyPage", "ReviewPage", "HangulPage", "TestPathPage", "CycleSessionPage", "ChecklistPage", "ProfilePage",
   "TaskBoardPanel", "LibraryPanel", "AppGuideDialog",
+  // Authored exercise banks (Phase 10.5), loaded by the practice cycle: precached for offline practice.
+  "exercise-bank-en", "exercise-bank-ko",
 ];
 
 export function selectPrecache(files) {
