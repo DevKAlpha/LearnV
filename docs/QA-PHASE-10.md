@@ -513,3 +513,124 @@ Antes de la ola B, los bancos se separan del chunk `practice-tests`, como pedía
 - **e2e:** el recorrido del ciclo socrático usaba `en-reading-01`, que ahora tiene ítems escritos. Pasa a `en-reading-07`, que sigue con el adaptador (solo elección), desbloqueada con un test de nivel sembrado.
 - **Smoke y red visual (`VISUAL=1`):** 410/410. Las capturas no cambian.
 - **Dispositivos:** 150/150.
+
+## 10.6 · Motivación y disciplina (2026-11-28)
+
+### Disciplina
+
+- **Intención «cuándo y dónde»** (`StudyIntention`, en el plan de hoy de Inicio):
+  - dos filas de chips fijos, sin texto libre;
+  - la frase resultante («Al salir de clase, en la biblioteca: 10 minutos de práctica.») aparece en el plan y en la notificación del recordatorio.
+- **Recordatorio:** el programador (`ReminderScheduler`) se carga diferido cuando el navegador está libre, y el texto con la intención llega con un import propio.
+- **Revisión semanal** (`weeklyReview`, en `WeeklySummaryCard`):
+  - ciclos y aciertos a la primera frente a la semana anterior, desde los totales diarios del modelo del alumno;
+  - conceptos dominados y que se están olvidando;
+  - la intención con los días de práctica de la semana;
+  - una pregunta de reflexión, la misma toda la semana.
+- **Reflexión al cerrar el ciclo** (`conceptToRevisit`): «Para mañana: empieza por…» con el concepto que más ayuda necesitó (las explicaciones pesan más que las pistas), o «todo salió a la primera».
+- **Módulos:** `useStudyPlan` tiene módulo propio y `CYCLE_GOALS` vive en `cycle-goal.ts`, para que el plan de estudio no arrastre el constructor del ciclo a los chunks de Inicio.
+
+### Mapa de dominio
+
+- **`mastery-map.ts`:** cada concepto visto, por habilidad y en el orden de la ruta, con estado, aciertos a la primera de las últimas 10, días desde la última práctica, recuerdo y nivel de evidencia:
+
+  | Estado | Criterio |
+  | --- | --- |
+  | Dominado | 8 de 10 a la primera (con 6 o más) y recuerdo ≥ 0,9 |
+  | Se está olvidando | recuerdo < 0,8 |
+  | En progreso | el resto de lo practicado |
+  | Siguiente | conceptos de la próxima etapa abierta de cada habilidad |
+
+  Los conceptos de etapas aún cerradas no aparecen.
+- **Etiquetas:** `concept-labels.ts` nombra los 219 conceptos de los bancos (es/en en inglés, es en coreano). Un test exige que cada concepto tenga etiqueta y que no sobre ninguna. Las etapas sin banco propio entrenan un concepto por habilidad, que se muestra como «práctica general».
+- **Colisión corregida:** `en:linking` significaba dos cosas (enlazar sonidos en pronunciación y conectar ideas en escritura). El de escritura pasa a `en:linking-ideas`.
+- **`MasteryMap`** (diferido, en `/study/english` y `/study/korean`): tabla de texto por habilidad, nunca solo color.
+- **«Repasar lo que se olvida»:** abre `/tests/<idioma>/<etapa>?focus=fading` en la etapa abierta con más conceptos que se olvidan. `buildCycle` acepta `focus`: elige primero los ítems de esos conceptos y mantiene la duración del ciclo.
+- **`LearningAnalysisPanel`:** muestra los conceptos dominados y los que se olvidan, con enlaces a los dos mapas.
+
+### Misiones
+
+- **`missions.ts`** (dominio) con comprobaciones deterministas:
+  - longitud en palabras o caracteres;
+  - saludo al principio y despedida al final;
+  - una pregunta;
+  - expresiones de la misión (palabras completas en inglés, dentro de la palabra en coreano);
+  - registro (palabras informales prohibidas o, en coreano, una terminación cortés obligatoria);
+  - comprensión del aviso.
+- **12 misiones originales**, 6 por idioma: un correo a una profesora, presentarse, describir una ilustración (con texto alternativo), entender un aviso y responder, y un correo a la oficina internacional. Universidades y personas son ficticias. Cada respuesta modelo pasa sus propias comprobaciones, y los textos coreanos entran en `korean-content-accuracy.test.ts`.
+- **Comprobar:** cada comprobación que falla recibe una pregunta guía, nunca la corrección. El modelo aparece tras el primer intento.
+- **Al cumplirse:** sello con fecha (`learnv-missions-v1`, sincronizado, con la primera fecha al fusionar), celebración y una práctica de escritura en el diario.
+- **Borradores:** `learnv-mission-drafts-v1` entra en `DRAFT_KEYS`, así que queda en el dispositivo salvo sincronización de borradores.
+- **Rutas** `/study/missions` y `/study/missions/:missionId`, con una entrada diferida en `/study`. La lista empieza por «Siguiente misión», la primera sin sello.
+- **Pendiente (10.7):** la ayuda opcional de la IA en las misiones llega con la historia 63.
+
+### Retos
+
+- **`challenges.ts`:**
+  - un reto semanal de lunes a domingo, el mismo para todos esa semana: 6 tipos (días con práctica, ciclos, aciertos a la primera, repasos, misiones);
+  - un reto de temporada mientras dura una fiesta coreana del calendario cultural: 3 prácticas de coreano en esos días;
+  - el progreso sale solo de la evidencia guardada.
+- **`learnv-challenges-v1`:** guarda cada reto cumplido una vez, con su fecha. Se sincroniza y conserva la primera fecha.
+- **Recompensas:** tres pegatinas nuevas (reto de la semana, cuatro semanas sin necesidad de ser seguidas, reto de temporada). Llegan como sorpresa y nunca se pierden.
+- **Pendiente (decisión del responsable):** las «cubiertas del diario». No se han hecho hasta confirmar que encajan en DESIGN.md.
+
+### Compañero
+
+- **Ilustración:** un marcapáginas con la flor del tulipán de la marca, en seis poses: en reposo, concentrado, anima, orgulloso, descansando y curioso.
+  - `scripts/companion-art.mjs` genera `public/illustrations/companion/*.svg` desde `brand-tulip.ts`, como el favicon.
+  - El test de la marca comprueba que las poses usan la misma flor.
+  - El test de paleta limita el conjunto a 8 colores.
+  - Sin texto en el dibujo; se ve bien en los dos temas.
+- **`companionState`** (puro) da la pose y la clave del mensaje según el lugar:
+  - en Inicio: plan hecho, conceptos que se olvidan, práctica de hoy;
+  - durante los ítems: curioso con una pregunta guía abierta;
+  - en el resultado: aciertos a la primera;
+  - en el mapa: lo que se olvida o crece.
+- **Mensajes:** elogian el proceso, sin culpa ni «¡Genial!».
+- **Dónde aparece:**
+  - en Inicio, la tarjeta `MotivationCard` (diferida, con altura reservada) reúne compañero, reto semanal, reto de temporada o el próximo, y el consejo del día (`pickOfTheDay`);
+  - también en el ciclo, en el resultado y en el mapa.
+- **Movimiento reducido:** la pose aparece con un pequeño salto solo con `prefers-reduced-motion: no-preference`; si no, simplemente cambia.
+
+### Presupuesto
+
+- **Arranque:** 391.457 B de JS (129.688 B gzip) frente a 390.973 B (129.271 B) en 10.5; quedan 312 B gzip de margen.
+  - El programador del recordatorio sale del arranque, lo que compensa en parte la ruta nueva, la tarjeta de Inicio y las listas de dependencias de los chunks nuevos.
+  - Al diferirlo, Rolldown separa su runtime y el «preload helper» de Vite en dos chunks auxiliares sin mapa. `startup-budget.mjs` los cuenta pero no busca fuentes en ellos; cualquier otro chunk sin mapa sigue fallando.
+- **CSS de arranque:** sin cambios (204.844 B).
+- **Chunks diferidos nuevos:**
+
+  | Chunk | Tamaño |
+  | --- | --- |
+  | `motivation-copy` | 17,5 KB |
+  | `missions` | 16,6 KB |
+  | `concept-labels` | 12,8 KB |
+  | `MissionsPage` | 7,2 KB |
+  | `MasteryMap` | 5,5 KB |
+  | `MotivationCard` | 5,5 KB |
+  | `useMissions` | 3,1 KB |
+  | `Companion` | 1,1 KB + 0,6 KB de CSS |
+
+- **Service worker:** el precache pasa de 1.962 a 2.015 KB (de 692 a 714 KB gzip); son 112 ficheros.
+
+### Verificación
+
+- **Vitest:** 1.579 pruebas.
+- **Pruebas nuevas:**
+  - dominio: mapa de dominio, retos, compañero, revisión semanal, misiones y concepto a repasar;
+  - fusión al sincronizar de sellos y retos;
+  - ciclo enfocado con `focus` en bancos reales;
+  - etiquetas de concepto (todas y ninguna sobrante);
+  - las 12 misiones pasan sus propias comprobaciones;
+  - tests jsdom de la intención, el mapa, las misiones y la tarjeta de Inicio;
+  - presupuesto con los chunks auxiliares del empaquetador;
+  - la flor del compañero sale de la marca.
+- **`tsc`, ESLint, arquitectura y build** en verde.
+- **e2e nuevo:** una misión que falla con una pregunta guía y luego queda sellada, con axe sin violaciones serias.
+- **Smoke y red visual (`VISUAL=1`):** 436/436.
+  - `/study/missions` entra en la matriz de rutas (20 capturas nuevas).
+  - Se revisaron y aceptaron las capturas de `/`, `/study`, `/study/english`, `/study/korean` y `/profile`. Solo cambia el contenido nuevo: intención plegada en el plan, tarjeta del compañero y retos, entrada de misiones, mapa de dominio, revisión semanal y contador de 19 pegatinas.
+  - La revisión encontró tres defectos, ya corregidos: los chips de intención abiertos por defecto alargaban el plan en móvil, el borde discontinuo rodeaba toda la caja en vez de solo la parte superior, y los recuentos repetían «0 …».
+- **Dispositivos:** 160/160.
+  - La primera pasada encontró los `summary` del mapa por debajo de 24 px y las herramientas flotantes sobre la primera tarjeta de misiones en móvil.
+  - Correcciones: relleno en los `summary` y el botón corto «Siguiente misión» como primera acción.

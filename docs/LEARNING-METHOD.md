@@ -94,18 +94,30 @@ El resultado lo dice tal cual: «4 a la primera · 1 con pista».
 ## Motivación y disciplina sin trampas
 
 - **Solo cuenta la práctica real.** Marcar casillas nunca suma progreso.
-- **Mapa de dominio:** muestra la evidencia real («7/10 a la primera, 14 días») y el nivel de evidencia. Nunca usa solo el color.
+- **Mapa de dominio:** muestra la evidencia real («7/10 a la primera, hace 14 días») y el nivel de evidencia. Nunca usa solo el color.
+  - Dominado: 8 de las últimas 10 respuestas a la primera (con 6 o más) y recuerdo de 0,9 o más.
+  - Se está olvidando: recuerdo por debajo de 0,8. «Repasar lo que se olvida» abre un ciclo que practica esos conceptos primero.
+  - Siguiente: los conceptos de la próxima etapa abierta de cada habilidad. Lo que queda más lejos no se enseña todavía.
+  - Poca evidencia por debajo de 6 respuestas; mucha desde 20.
 - **Misiones:**
   - se completan solo cuando pasan las comprobaciones deterministas;
   - el modelo de respuesta aparece después del intento;
   - la recompensa es un sello con fecha.
-- **Retos de temporada y del calendario cultural:**
-  - recompensas cosméticas (pegatinas, cubiertas del diario);
+- **Retos:**
+  - uno semanal, igual para todos esa semana (de lunes a domingo, elegido por el número de semana), y uno de temporada mientras dura una fiesta coreana del calendario cultural;
+  - el progreso sale solo de la evidencia guardada (días con práctica, ciclos, aciertos a la primera, repasos, misiones);
+  - las recompensas son pegatinas, inesperadas y que nunca se pierden;
   - nunca muros de pago, cuentas atrás de presión ni pérdidas.
 - **El compañero, un marcapáginas de tulipán:**
   - elogia el proceso y la estrategia, no la persona;
   - tras un error anima con una pista, no con consuelo vacío;
-  - con movimiento reducido cambia de pose sin animación.
+  - con movimiento reducido cambia de pose sin animación;
+  - seis poses (en reposo, concentrado, anima, orgulloso, descansando, curioso) que salen de `companionState`, sin texto en el dibujo;
+  - aparece en Inicio, durante los ítems del ciclo, en el resultado y en el mapa de dominio.
+- **Disciplina:**
+  - la intención «cuándo y dónde» se elige con chips en el plan de hoy y la repite el recordatorio;
+  - el ciclo termina con una línea para mañana: el concepto que más ayuda necesitó;
+  - la revisión semanal compara ciclos y aciertos a la primera con la semana anterior y propone una pregunta de reflexión.
 
 ## Dificultades de los hispanohablantes
 
