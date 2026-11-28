@@ -11,8 +11,8 @@ type Props = {
   language: SpeechLanguage;
   model: string;
   stageId: string;
-  /** Reports each finished check, so a practice cycle can count it as evidence. */
-  onResult?: (analysis: SpeechAnalysis) => void;
+  /** Reports each finished check, so a practice cycle can count it as evidence (and the tutor can read the transcript). */
+  onResult?: (analysis: SpeechAnalysis, transcript: string) => void;
 };
 type Status = "idle" | "listening" | "done" | "error";
 
@@ -37,7 +37,7 @@ export function SpeechCheck({ language, model, stageId, onResult }: Props) {
         const analysis = analyzeSpeech(transcript, seconds, language, keywords);
         setResult({ transcript, analysis });
         setStatus("done");
-        onResult?.(analysis);
+        onResult?.(analysis, transcript);
       },
       onError: (code) => {
         capture.current = null;

@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { AI_CONSENT_VERSION } from "@learnv/schemas/feedback-api";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { useAiFeedback, type AiFeedbackRequest } from "@/application/controllers/useAiFeedback";
-import { aiFeedbackCopy } from "@/infrastructure/i18n/ai-feedback-copy";
+import { aiFeedbackCopy, type AiFeedbackCopy } from "@/infrastructure/i18n/ai-feedback-copy";
 import { AppIcon } from "@/shared/ui/AppIcon";
 
 const button = "ui-btn w-fit px-4 disabled:opacity-60";
@@ -21,6 +21,27 @@ type Props = {
 };
 
 /**
+ * The AI notice and its explicit, versioned consent. Shared by the feedback panel and the
+ * Socratic tutor (story 63): one permission covers both.
+ */
+export function AiConsent({ ai, copy }: { ai: ReturnType<typeof useAiFeedback>; copy: AiFeedbackCopy }) {
+  const [checked, setChecked] = useState(false);
+  return (
+    <div className="grid gap-2 rounded-2xl border-2 border-current/30 p-3" data-ai-consent>
+      {ai.status?.consentOutdated && <p className="m-0 font-extrabold">{copy.outdated}</p>}
+      {ai.withdrawn && <p className="m-0" role="status">{copy.withdrawn}</p>}
+      <strong>{copy.consentTitle}</strong>
+      <ul className="m-0 grid gap-1 pl-5 text-[0.95rem] leading-relaxed">{copy.consentPoints.map((point) => <li key={point}>{point}</li>)}</ul>
+      <label className="flex min-h-11 items-start gap-2 font-bold">
+        <input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={checked} onChange={(event) => setChecked(event.target.checked)} />
+        <span>{copy.consentCheck}</span>
+      </label>
+      <button type="button" className={primary} disabled={!checked || ai.busy !== null} onClick={() => void ai.accept()}>{copy.accept}</button>
+    </div>
+  );
+}
+
+/**
  * Optional AI feedback, with explicit consent first. Rendered only in builds with an account
  * API; without a session it points to Profile, and without a server key it renders nothing.
  */
@@ -29,7 +50,6 @@ export function AiFeedbackPanel({ request, text, textLanguage }: Props) {
   const copy = aiFeedbackCopy[locale];
   const id = useId();
   const ai = useAiFeedback();
-  const [checked, setChecked] = useState(false);
 
   if (ai.signedIn && (!ai.status || !ai.status.enabled)) {
     // Loading, or the server has no AI provider: show only a real error.
@@ -53,17 +73,7 @@ export function AiFeedbackPanel({ request, text, textLanguage }: Props) {
       {!ai.signedIn ? (
         <p className="m-0 flex flex-wrap items-center gap-2">{copy.signIn} <Link className="font-extrabold text-fg underline underline-offset-4" to="/profile">{copy.openProfile} <AppIcon name="arrow-right" className="app-icon--glyph" /></Link></p>
       ) : !consented ? (
-        <div className="grid gap-2 rounded-2xl border-2 border-current/30 p-3" data-ai-consent>
-          {ai.status?.consentOutdated && <p className="m-0 font-extrabold">{copy.outdated}</p>}
-          {ai.withdrawn && <p className="m-0" role="status">{copy.withdrawn}</p>}
-          <strong>{copy.consentTitle}</strong>
-          <ul className="m-0 grid gap-1 pl-5 text-[0.95rem] leading-relaxed">{copy.consentPoints.map((point) => <li key={point}>{point}</li>)}</ul>
-          <label className="flex min-h-11 items-start gap-2 font-bold">
-            <input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={checked} onChange={(event) => setChecked(event.target.checked)} />
-            <span>{copy.consentCheck}</span>
-          </label>
-          <button type="button" className={primary} disabled={!checked || ai.busy !== null} onClick={() => void ai.accept()}>{copy.accept}</button>
-        </div>
+        <AiConsent ai={ai} copy={copy} />
       ) : (
         <div className="grid gap-2">
           <div className="flex flex-wrap items-center gap-3">

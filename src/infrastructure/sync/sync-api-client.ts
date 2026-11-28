@@ -14,9 +14,12 @@ import {
   AI_CONSENT_VERSION,
   feedbackResponseSchema,
   feedbackStatusSchema,
+  tutorResponseSchema,
   type FeedbackResult,
   type FeedbackStatus,
   type InterviewFeedbackRequest,
+  type TutorRequest,
+  type TutorTurn,
   type WritingFeedbackRequest,
 } from "@learnv/schemas/feedback-api";
 import type { Locale } from "@/domain/models/i18n";
@@ -55,9 +58,12 @@ export type SyncApi = {
   withdrawAiConsent(): Promise<void>;
   writingFeedback(request: WritingFeedbackRequest): Promise<AiFeedback>;
   interviewFeedback(request: InterviewFeedbackRequest): Promise<AiFeedback>;
+  /** One Socratic question (story 63). */
+  tutorTurn(request: TutorRequest): Promise<AiTutorTurn>;
 };
 
 export type AiFeedback = { feedback: FeedbackResult; quota: { used: number; limit: number } };
+export type AiTutorTurn = { turn: TutorTurn; quota: { used: number; limit: number } };
 
 const TIMEOUT_MS = 20_000;
 /** AI feedback takes seconds to a minute: the server allows the provider up to 90 s. */
@@ -140,5 +146,6 @@ export function createSyncApi(base: string, fetcher: typeof fetch = (...args) =>
     },
     writingFeedback: (request) => json(feedbackResponseSchema, "feedback/writing", { method: "POST", body: request, timeout: AI_TIMEOUT_MS }),
     interviewFeedback: (request) => json(feedbackResponseSchema, "feedback/interview", { method: "POST", body: request, timeout: AI_TIMEOUT_MS }),
+    tutorTurn: (request) => json(tutorResponseSchema, "feedback/tutor", { method: "POST", body: request, timeout: AI_TIMEOUT_MS }),
   };
 }

@@ -1,5 +1,5 @@
 import "@/styles/tailwind-study.css";
-import { useId, useMemo, useState } from "react";
+import { lazy, Suspense, useId, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { useMission, useMissionStamps } from "@/application/controllers/useMissions";
@@ -9,10 +9,14 @@ import { seededRandom, shuffle } from "@/domain/models/random";
 import { missions } from "@/infrastructure/data/missions";
 import { motivationCopy, type MotivationCopy } from "@/infrastructure/i18n/motivation-copy";
 import { celebrate } from "@/shared/effects/celebrate";
+import { syncApiBase } from "@/infrastructure/sync/sync-config";
 import { AppIcon } from "@/shared/ui/AppIcon";
 import { PageEmblem } from "@/shared/ui/PageEmblem";
 
 type Copy = MotivationCopy["missions"];
+// Story 63: the AI tutor, after a first check, in builds with an account API (the checks already ask the offline questions).
+const SocraticTutorPanel = lazy(() => import("@/shared/ui/SocraticTutorPanel").then((module) => ({ default: module.SocraticTutorPanel })));
+const NO_STEPS: never[] = [];
 const panel = "ui-panel gap-3 p-[clamp(16px,4vw,28px)] text-left";
 const button = "ui-btn inline-flex items-center gap-2 px-4";
 const dateFormat = (locale: string, iso: string) => new Intl.DateTimeFormat({ es: "es-ES", en: "en-GB", ko: "ko-KR" }[locale], { dateStyle: "medium" }).format(new Date(iso));
@@ -169,6 +173,11 @@ function MissionView({ mission, copy, locale }: { mission: Mission; copy: Copy; 
               ))}
             </ul>
           </div>
+        )}
+        {syncApiBase && result && !result.complete && draft.trim() && (
+          <Suspense fallback={null}>
+            <SocraticTutorPanel mode="writing" language={mission.language} task={helpText(mission.brief, locale)} draft={draft} steps={NO_STEPS} />
+          </Suspense>
         )}
         {(result || stamp) && (
           <details className="rounded-2xl border-2 border-edge p-3">

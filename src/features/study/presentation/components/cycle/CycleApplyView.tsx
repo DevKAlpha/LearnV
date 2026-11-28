@@ -1,8 +1,10 @@
-import { useMemo } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { missingChunks } from "@/domain/models/answer-check";
 import type { ApplyStep } from "@/domain/models/cycle";
 import type { TestLanguage, TestStage } from "@/domain/models/language-test";
+import { speechLadder, writingLadder } from "@/domain/models/socratic-writing";
+import type { SpeechAnalysis } from "@/domain/models/speech-feedback";
 import { analyzeWriting } from "@/domain/models/writing-feedback";
 import type { CycleCopy } from "@/infrastructure/i18n/cycle-copy";
 import { learningVoiceCopy } from "@/infrastructure/i18n/learning-voice-copy";
@@ -11,6 +13,9 @@ import { LearningAudioPlayer } from "../LearningAudioPlayer";
 import { SpeechCheck } from "../SpeechCheck";
 import { WritingFeedbackPanel } from "../WritingFeedbackPanel";
 import type { StageRecording } from "./useStageRecording";
+
+// Story 63: the Socratic tutor, lazy (guiding questions; the AI tutor where there is an account API).
+const SocraticTutorPanel = lazy(() => import("@/shared/ui/SocraticTutorPanel").then((module) => ({ default: module.SocraticTutorPanel })));
 
 type Props = {
   stage: TestStage;
@@ -45,6 +50,9 @@ export function CycleApplyView(props: Props) {
   const analysis = useMemo(() => (!speaking && scope === "full" && text.trim().length >= 40
     ? analyzeWriting(text, { language, minimum, maximum })
     : null), [speaking, scope, text, language, minimum, maximum]);
+  const [spoken, setSpoken] = useState<{ analysis: SpeechAnalysis; transcript: string } | null>(null);
+  const taskText = [task.prompt, task.context].filter(Boolean).join("\n\n");
+  const writingSteps = analysis ? writingLadder(analysis, missing) : missing.length && text.trim() ? writingLadder({ language, units: words, unit, checks: [], passed: 0 }, missing) : [];
 
   return (
     <section className="question-stage production-stage cycle-apply" aria-labelledby="cycle-apply-title">
@@ -73,8 +81,13 @@ export function CycleApplyView(props: Props) {
             <button type="button" className="ui-btn w-fit border-edge bg-paper px-4 py-2 text-sm text-fg" aria-pressed={listenedBack} onClick={() => onListenedBack(!listenedBack)}>{copy.listenedBack}</button>
           )}
           {recording.error && <p role="alert">{app.tests.microphoneUnavailable}</p>}
-          {!recording.recording && !recording.pending && <SpeechCheck language={language} model={spokenModel} stageId={stage.id} onResult={(result) => onSpeech(result.saidKeywords.length, result.keywords.length)} />}
+          {!recording.recording && !recording.pending && <SpeechCheck language={language} model={spokenModel} stageId={stage.id} onResult={(result, transcript) => { onSpeech(result.saidKeywords.length, result.keywords.length); setSpoken({ analysis: result, transcript }); }} />}
           {speech && speech.total > 0 && <p role="status">{(speech.share ?? 0) >= 0.5 ? copy.speechChecked(speech.said, speech.total) : copy.speechLow(speech.said, speech.total)}</p>}
+          {spoken && spoken.transcript.trim() && (
+            <Suspense fallback={null}>
+              <SocraticTutorPanel mode="speaking" language={language} task={taskText} draft={spoken.transcript} steps={speechLadder(spoken.analysis)} />
+            </Suspense>
+          )}
           <button type="button" className="ui-btn w-fit border-edge bg-cream px-4 py-2 text-sm text-fg" onClick={onSkip}>{copy.skipRecording}</button>
         </div>
       ) : (
@@ -92,6 +105,11 @@ export function CycleApplyView(props: Props) {
             <strong>{copy.range(minimum, maximum, unit)}</strong>
           </div>
           {analysis && <WritingFeedbackPanel analysis={analysis} minimum={minimum} maximum={maximum} />}
+          {writingSteps.length > 0 && (
+            <Suspense fallback={null}>
+              <SocraticTutorPanel mode="writing" language={language} task={taskText} draft={text} steps={writingSteps} />
+            </Suspense>
+          )}
         </div>
       )}
 

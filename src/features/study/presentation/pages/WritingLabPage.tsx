@@ -3,6 +3,7 @@ import { lazy, Suspense, useDeferredValue, useId, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { useWritingLab } from "@/application/controllers/useWritingLab";
+import { writingLadder } from "@/domain/models/socratic-writing";
 import { analyzeWriting, improvedChecks } from "@/domain/models/writing-feedback";
 import { writingLabTasks, type ChartData, type WritingLabTask } from "@/infrastructure/data/writing-lab-tasks";
 import { writingLabCopy } from "@/infrastructure/i18n/writing-lab-copy";
@@ -12,6 +13,8 @@ import { syncApiBase } from "@/infrastructure/sync/sync-config";
 
 // Only builds with an account API ship it (it brings the API client and zod).
 const AiFeedbackPanel = lazy(() => import("@/shared/ui/AiFeedbackPanel").then((module) => ({ default: module.AiFeedbackPanel })));
+// Story 63: guiding questions about the weakest point; the AI tutor joins them in builds with an account API.
+const SocraticTutorPanel = lazy(() => import("@/shared/ui/SocraticTutorPanel").then((module) => ({ default: module.SocraticTutorPanel })));
 
 /** The task as the learner sees it, as plain text for the AI: instruction, gapped text and chart data. */
 function taskText(task: WritingLabTask): string {
@@ -103,6 +106,12 @@ function TaskWorkspace({ task, copy, locale }: { task: WritingLabTask; copy: Cop
       {enough
         ? <WritingFeedbackPanel analysis={analysis} minimum={task.minimum} maximum={task.maximum} targetGrammar={task.targetGrammar} improved={improved} />
         : <p className="m-0 text-sm" role="status">{copy.feedbackHint}</p>}
+
+      {enough && (
+        <Suspense fallback={null}>
+          <SocraticTutorPanel mode="writing" language={task.language} task={taskText(task)} draft={entry.draft} steps={writingLadder(analysis)} />
+        </Suspense>
+      )}
 
       {syncApiBase && (
         <Suspense fallback={null}>
