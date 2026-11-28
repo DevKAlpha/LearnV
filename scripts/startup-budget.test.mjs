@@ -45,6 +45,17 @@ describe("startup performance gate", () => {
     expect(() => inspectStartup(manifest, () => "not-json")).toThrow();
     expect(() => inspectStartup(manifest, (file) => file.endsWith(".map") ? "{}" : "js")).toThrow("Missing source list");
   });
+  it("counts the bundler's helper chunks, which have no source map, and nothing else without one", () => {
+    const helpers = ["assets/rolldown-runtime-Ab_1.js", "assets/preload-helper-Cd2.js"];
+    const graph = { ...manifest, "index.html": { ...entry, imports: ["shared", "runtime", "preload"] }, runtime: { file: helpers[0] }, preload: { file: helpers[1] } };
+    const read = (file) => {
+      if (helpers.includes(file)) return "var e=Object.create;";
+      if (helpers.some((helper) => file === `${helper}.map`)) throw new Error("no map");
+      return reader()(file);
+    };
+    expect(inspectStartup(graph, read).files).toEqual(["assets/index.js", "assets/shared.js", ...helpers]);
+    expect(() => inspectStartup({ ...graph, runtime: { file: "assets/other.js" } }, read)).toThrow();
+  });
   it("requires exactly one entry", () => {
     expect(() => inspectStartup({}, reader())).toThrow("exactly one");
     expect(() => inspectStartup({ a: entry, b: entry }, reader())).toThrow("exactly one");

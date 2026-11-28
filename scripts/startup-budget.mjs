@@ -17,7 +17,10 @@ export function inspectStartup(manifest, readAsset, limits = STARTUP_LIMITS) {
     visited.add(chunk.file);
     if (!chunk.file.endsWith(".js")) throw new Error(`Unexpected startup asset: ${chunk.file}`);
     const contents = readAsset(chunk.file);
-    const map = JSON.parse(readAsset(`${chunk.file}.map`).toString());
+    // The bundler's own helper chunks (Rolldown's module runtime, Vite's preload helper) hold no
+    // sources of ours and ship without a map: they are counted, but there is nothing to check.
+    const helper = /(?:^|\/)(?:rolldown-runtime|preload-helper)-[\w-]+\.js$/.test(chunk.file);
+    const map = helper ? { sources: [] } : JSON.parse(readAsset(`${chunk.file}.map`).toString());
     if (!Array.isArray(map.sources)) throw new Error(`Missing source list for ${chunk.file}`);
     const leaked = map.sources.filter((source) => banks.test(source.replaceAll("\\", "/")));
     if (leaked.length) throw new Error(`Question banks leaked into startup: ${leaked.join(", ")}`);
