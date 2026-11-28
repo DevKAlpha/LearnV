@@ -128,6 +128,35 @@ test("a practice session exposes progress and a safe exit dialog", async ({ page
   await expect(exit).toBeFocused();
 });
 
+test("a mistake card brings back the item's guiding question and the why of the chosen option", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-11-27T10:00:00"));
+  await prepare(page);
+  await page.addInitScript(() => {
+    const id = "mistake:en:en-writing-01-03";
+    localStorage.setItem("learnv-review-v1", JSON.stringify({
+      version: 1,
+      // Due since yesterday, and today's new-card allowance used up: the session is this card alone.
+      cards: { [id]: { id, due: "2026-11-26T09:00:00.000Z", stability: 1, difficulty: 5, reps: 1, lapses: 0, lastReview: "2026-11-25T09:00:00.000Z" } },
+      mistakes: [{
+        id, language: "en", group: "mistake", exercise: "choice", kind: "cloze", prompt: "I study Korean ___ I want to work in Seoul.", answer: "because",
+        options: ["so", "because"], correctIndex: 1, meaning: { es: "Completa el hueco.", en: "Fill in the gap." },
+        note: { es: "«Because» introduce la causa.", en: "'Because' introduces the cause." },
+        reasons: [{ es: "«So» introduce el resultado, no la causa.", en: "'So' introduces the result." }, { es: "Introduce la causa.", en: "It introduces the cause." }],
+        hints: [{ es: "¿La parte que falta es la causa o el resultado?", en: "Is the missing part the cause or the result?" }],
+        concepts: ["en:cause-result"],
+      }],
+      days: {}, introduced: { "2026-11-27": 10 },
+    }));
+  });
+  await openReady(page, "/study/review");
+  await page.getByRole("button", { name: /^Empezar repaso/ }).click();
+  await page.getByRole("button", { name: "Pedir una pista (1)" }).click();
+  await expect(page.getByText("¿La parte que falta es la causa o el resultado?")).toBeVisible();
+  await page.getByRole("radio", { name: "so" }).check({ force: true });
+  await expect(page.getByText("«So» introduce el resultado, no la causa.")).toBeVisible();
+  await expect(page.getByText("«Because» introduce la causa.")).toBeVisible();
+});
+
 test("an authored Korean listening cycle plays its own audio first and says it has no native review", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-11-26T10:00:00"));
   await prepare(page, { theme: "dark" });
@@ -381,6 +410,9 @@ test.describe("Daily plan, board Today view and weekly summary", () => {
     await expect(section.locator(".count-pill")).toHaveText("0/3");
     await expect(section.locator('[data-plan-item="review"] .task-card__body')).toHaveAttribute("href", /\/study\/review$/);
     await expect(section.locator('[data-plan-item="review"] button')).toHaveCount(0);
+    // Phase 10.4: the practice item is a cycle of the learner's goal (10 minutes by default).
+    await expect(section.locator('[data-plan-item="cycle"]')).toContainText("Ciclo de 10 min");
+    await expect(section.locator('[data-plan-minimum="false"]')).toHaveText("Día mínimo: un ciclo de 5 minutos o 10 tarjetas.");
     const tick = section.getByRole("button", { name: /Marcar como hecho: Prioridad: tu certificado de idioma/ });
     await tick.click();
     await expect(section.getByRole("button", { name: /Desmarcar: / })).toHaveAttribute("aria-pressed", "true");

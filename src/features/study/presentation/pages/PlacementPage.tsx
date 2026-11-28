@@ -1,71 +1,78 @@
 import "@/styles/tailwind-study.css";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useI18n } from "@/application/i18n/I18nContext";
-import type { TestLanguage, TestQuestion } from "@/domain/models/language-test";
-import { applyPlacement, PLACEMENT_CHECKPOINTS, PLACEMENT_SKILLS, placedStages, type PlacementSkill } from "@/domain/models/placement";
+import { savePlacementPriors } from "@/application/controllers/usePracticeCycle";
+import { helpLocaleOf, helpText, type ExerciseItem } from "@/domain/models/exercise";
+import type { TestLanguage } from "@/domain/models/language-test";
+import { applyPlacement, PLACEMENT_SKILLS, placedStages, type PlacementSkill } from "@/domain/models/placement";
+import { placementItems } from "@/domain/models/placement-items";
 import { placementStore } from "@/infrastructure/data/placement-store";
 import { practiceTestTracks } from "@/infrastructure/data/practice-tests";
 import { placementCopy } from "@/infrastructure/i18n/placement-copy";
 import { PageEmblem } from "@/shared/ui/PageEmblem";
 import { AppIcon } from "@/shared/ui/AppIcon";
+import { LearningAudioPlayer } from "../components/LearningAudioPlayer";
 
 type Copy = (typeof placementCopy)[keyof typeof placementCopy];
 type Results = Partial<Record<PlacementSkill, boolean[]>>;
+type Answer = { item: ExerciseItem; correct: boolean };
 
 const panel = "ui-panel gap-3 p-[clamp(16px,4vw,28px)]";
 const button = "ui-btn w-fit px-5 py-2 no-underline disabled:opacity-50";
 const primary = `${button} border-ink bg-accent text-ink`;
 const secondary = `${button} border-edge bg-paper text-fg`;
 
-/** The core ("context") item of each checkpoint stage and the one after it, per skill. */
-function checkpointQuestions(language: TestLanguage) {
-  const stages = practiceTestTracks[language].stages;
-  return Object.fromEntries(PLACEMENT_SKILLS.map((skill) => {
-    const path = stages.filter((stage) => stage.skill === skill);
-    const pick = (index: number) => path[index]?.questions.find((question) => question.id.endsWith("-context")) ?? path[index]?.questions[0];
-    return [skill, PLACEMENT_CHECKPOINTS.map((index) => [pick(index), pick(index + 1)].filter(Boolean) as TestQuestion[])];
-  })) as Record<PlacementSkill, TestQuestion[][]>;
-}
-
-function Runner({ language, copy, onDone }: { language: TestLanguage; copy: Copy; onDone: (results: Results) => void }) {
-  const bank = useMemo(() => checkpointQuestions(language), [language]);
+function Runner({ language, copy, onDone }: { language: TestLanguage; copy: Copy; onDone: (results: Results, answers: Answer[]) => void }) {
+  const { locale } = useI18n();
+  // Checkpoint items per skill (see placementItems); a skill without any is skipped.
+  const bank = useMemo(() => Object.fromEntries(PLACEMENT_SKILLS.map((skill) => [skill, placementItems(practiceTestTracks[language].stages, language, skill)])) as Record<PlacementSkill, ExerciseItem[][]>, [language]);
+  const skills = useMemo(() => PLACEMENT_SKILLS.filter((skill) => bank[skill].length > 0), [bank]);
   const [skillIndex, setSkillIndex] = useState(0);
   const [checkpoint, setCheckpoint] = useState(0);
   const [step, setStep] = useState(0);
   const [firstRight, setFirstRight] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
+  const [transcript, setTranscript] = useState(false);
   const [results, setResults] = useState<Results>({});
-  const skill = PLACEMENT_SKILLS[skillIndex];
-  const questions = bank[skill][checkpoint];
-  const question = questions[step];
+  const answers = useRef<Answer[]>([]);
+  const skill = skills[skillIndex]!;
+  const checkpoints = bank[skill];
+  const items = checkpoints[checkpoint]!;
+  const item = items[step]!;
+  if (item.kind !== "choice" && item.kind !== "listen-choice") return null;
 
   const advance = () => {
     if (picked === null) return;
-    const right = picked === question.correctIndex;
-    const lastStep = step + 1 >= questions.length;
-    if (!lastStep && right) { setFirstRight(true); setStep(step + 1); setPicked(null); return; }
+    // A question answered from its transcript was read, not heard: it does not count as right.
+    const right = picked === item.answer && !transcript;
+    answers.current.push({ item, correct: right });
+    const lastStep = step + 1 >= items.length;
+    setPicked(null); setTranscript(false);
+    if (!lastStep && right) { setFirstRight(true); setStep(step + 1); return; }
     const passed = right && (step === 0 || firstRight);
-    const skillResults = [...(results[skill] ?? []), passed];
-    const nextResults = { ...results, [skill]: skillResults };
+    const nextResults = { ...results, [skill]: [...(results[skill] ?? []), passed] };
     setResults(nextResults);
-    setPicked(null); setStep(0); setFirstRight(false);
+    setStep(0); setFirstRight(false);
     // A miss (or the last checkpoint) ends this skill; the next skill starts from its easiest level.
-    if (passed && checkpoint + 1 < PLACEMENT_CHECKPOINTS.length) { setCheckpoint(checkpoint + 1); return; }
-    if (skillIndex + 1 < PLACEMENT_SKILLS.length) { setSkillIndex(skillIndex + 1); setCheckpoint(0); return; }
-    onDone(nextResults);
+    if (passed && checkpoint + 1 < checkpoints.length) { setCheckpoint(checkpoint + 1); return; }
+    if (skillIndex + 1 < skills.length) { setSkillIndex(skillIndex + 1); setCheckpoint(0); return; }
+    onDone(nextResults, answers.current);
   };
 
+  const promptLang = helpLocaleOf(item.prompt, locale);
   return (
     <section className={panel} aria-labelledby="placement-question">
-      <p className="m-0 text-sm font-extrabold uppercase tracking-wide">{copy.skills[skill]} · {copy.level(checkpoint + 1, PLACEMENT_CHECKPOINTS.length)}</p>
-      {question.passage && <blockquote className="m-0 whitespace-pre-line rounded-2xl border-l-4 border-edge bg-cream p-3" lang={language}>{question.passage}</blockquote>}
-      <h2 id="placement-question" className="m-0 text-xl" lang={language}>{question.prompt}</h2>
+      <p className="m-0 text-sm font-extrabold uppercase tracking-wide">{copy.skills[skill]} · {copy.level(checkpoint + 1, checkpoints.length)}</p>
+      {item.passage && <blockquote className="m-0 whitespace-pre-line rounded-2xl border-l-4 border-edge bg-cream p-3" lang={language}>{item.passage}</blockquote>}
+      {item.audio && <LearningAudioPlayer key={item.id} text={item.audio} language={language} stageId="placement" questionId={item.id} label={copy.listen} onTranscript={() => setTranscript(true)} />}
+      {transcript && <p className="m-0 text-sm font-bold" role="status">{copy.transcriptUsed}</p>}
+      <h2 id="placement-question" className="m-0 text-xl" lang={promptLang ?? undefined}>{helpText(item.prompt, locale)}</h2>
       <div className="grid gap-2" role="radiogroup" aria-labelledby="placement-question">
-        {question.options.map((option, index) => (
-          <label key={`${question.id}-${index}`} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border-2 px-3 py-2 ${picked === index ? "border-ink bg-accent-soft text-ink" : "border-current/30"}`}>
-            <input type="radio" name={question.id} checked={picked === index} onChange={() => setPicked(index)} />
-            <span lang={language}>{option}</span>
+        {item.options.map((option, index) => (
+          <label key={`${item.id}-${index}`} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border-2 px-3 py-2 ${picked === index ? "border-ink bg-accent-soft text-ink" : "border-current/30"}`}>
+            <input type="radio" name={item.id} checked={picked === index} onChange={() => setPicked(index)} />
+            <span lang={language}>{option.text}</span>
           </label>
         ))}
       </div>
@@ -83,10 +90,11 @@ export function PlacementPage() {
   const [placed, setPlaced] = useState<Partial<Record<PlacementSkill, number>>>({});
   const [run, setRun] = useState(0);
 
-  const finish = (results: Results) => {
+  const finish = (results: Results, answers: Answer[]) => {
     const next = Object.fromEntries(PLACEMENT_SKILLS.map((skill) => [skill, placedStages(results[skill] ?? [])])) as Record<PlacementSkill, number>;
     placementStore.refresh();
     placementStore.set((state) => applyPlacement(state, language, next));
+    savePlacementPriors(answers);
     setPlaced(next);
     setPhase("done");
   };

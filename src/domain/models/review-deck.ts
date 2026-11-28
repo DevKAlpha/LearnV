@@ -36,8 +36,21 @@ export type ReviewCard = {
   options?: string[];
   correctIndex?: number;
   passage?: string;
+  /** Mistake cards (Phase 10.4): why each option is right or wrong, by option. */
+  reasons?: Localized[];
+  /** Mistake cards: the Socratic questions of the item, offered one by one before answering. */
+  hints?: Localized[];
+  /** Mistake cards: the item's concepts (learner model ids) and its exercise kind. */
+  concepts?: string[];
+  kind?: string;
 };
 
+/**
+ * A practice item to send to the review deck. `options` and `correctIndex` are always set, also
+ * for typed items (the right answer and the learner's own wrong one): a client older than
+ * Phase 10.4 reads every mistake as a choice card, so it keeps these cards instead of dropping
+ * them, and a sync from that client cannot delete them.
+ */
 export type MistakeSource = {
   questionId: string;
   language: ReviewLanguage;
@@ -48,6 +61,20 @@ export type MistakeSource = {
   options: string[];
   correctIndex: number;
   explanation: string;
+  /** Review mode for the card; "choice" when left out. */
+  exercise?: "choice" | "cloze" | "dictation" | "order";
+  /** Typed cards: the answer and other accepted answers; order cards: the blocks. */
+  answer?: string;
+  accept?: string[];
+  tokens?: string[];
+  /** Instruction shown with a typed or order card. */
+  meaning?: Localized;
+  /** The lesson in both help languages; `explanation` fills both when left out. */
+  note?: Localized;
+  reasons?: Localized[];
+  hints?: Localized[];
+  concepts?: string[];
+  kind?: string;
 };
 
 export type ReviewState = {
@@ -79,6 +106,20 @@ function counts(value: unknown, keep: number): Record<string, number> {
   return Object.fromEntries(entries);
 }
 
+const MISTAKE_EXERCISES = new Set<ReviewExercise>(["choice", "cloze", "dictation", "order"]);
+const CONCEPT = /^(?:en|ko):[a-z0-9-]{1,60}$/u;
+const localized = (value: unknown, max: number): Localized | null => isRecord(value) && (text(value.es, max) || text(value.en, max))
+  ? { es: text(value.es, max) ?? "", en: text(value.en, max) ?? "" }
+  : null;
+const localizedList = (value: unknown, max: number, limit: number): Localized[] | undefined => {
+  if (!Array.isArray(value)) return undefined;
+  const list = value.map((entry) => localized(entry, max)).filter((entry): entry is Localized => entry !== null).slice(0, limit);
+  return list.length ? list : undefined;
+};
+const strings = (value: unknown, max: number, limit: number): string[] => Array.isArray(value)
+  ? value.filter((entry): entry is string => typeof entry === "string" && entry.length > 0 && entry.length <= max).slice(0, limit)
+  : [];
+
 function normalizeMistake(raw: unknown): ReviewCard | null {
   if (!isRecord(raw)) return null;
   const id = text(raw.id, 200);
@@ -89,12 +130,28 @@ function normalizeMistake(raw: unknown): ReviewCard | null {
   if (!id?.startsWith("mistake:") || !prompt || !answer || (raw.language !== "en" && raw.language !== "ko")) return null;
   if (options.length < 2 || typeof correctIndex !== "number" || !Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex >= options.length) return null;
   const note = isRecord(raw.note) ? { es: text(raw.note.es, 1_500) ?? "", en: text(raw.note.en, 1_500) ?? "" } : { es: "", en: "" };
+  // Phase 10.4 review modes; a card that cannot run in its mode falls back to its options.
+  const tokens = strings(raw.tokens, 120, 30);
+  const audio = text(raw.audio, 3_000) ?? undefined;
+  const wanted = MISTAKE_EXERCISES.has(raw.exercise as ReviewExercise) ? raw.exercise as ReviewExercise : "choice";
+  const exercise = (wanted === "order" && tokens.length < 2) || (wanted === "dictation" && !audio) ? "choice" : wanted;
+  const reasons = localizedList(raw.reasons, 600, options.length);
+  const hints = localizedList(raw.hints, 300, 4);
+  const concepts = strings(raw.concepts, 70, 6).filter((concept) => CONCEPT.test(concept));
+  const accept = strings(raw.accept, 600, 12);
+  const meaning = localized(raw.meaning, 600) ?? { es: "", en: "" };
   return {
-    id, language: raw.language, group: "mistake", exercise: "choice", prompt, answer, options, correctIndex,
+    id, language: raw.language, group: "mistake", exercise, prompt, answer, options, correctIndex,
     passage: text(raw.passage, 3_000) ?? undefined,
-    audio: text(raw.audio, 3_000) ?? undefined,
-    meaning: { es: "", en: "" },
+    audio,
+    meaning,
     note,
+    ...(exercise === "order" ? { tokens } : {}),
+    ...(accept.length ? { accept } : {}),
+    ...(reasons && reasons.length === options.length ? { reasons } : {}),
+    ...(hints ? { hints } : {}),
+    ...(concepts.length ? { concepts } : {}),
+    ...(typeof raw.kind === "string" && /^[a-z-]{1,20}$/u.test(raw.kind) ? { kind: raw.kind } : {}),
   };
 }
 
@@ -122,17 +179,25 @@ export function addMistakes(state: ReviewState, sources: readonly MistakeSource[
     const id = `mistake:${source.language}:${source.questionId}`.slice(0, 200);
     if (known.has(id) || !source.options[source.correctIndex]) continue;
     known.add(id);
-    added.push({
-      id, language: source.language, group: "mistake", exercise: "choice",
+    // Same limits as `normalizeMistake`, so a card survives the next load unchanged.
+    const card = normalizeMistake({
+      id, language: source.language, exercise: source.exercise ?? "choice",
       prompt: source.prompt.slice(0, 1_000),
       passage: source.passage?.slice(0, 3_000),
       audio: source.audio?.slice(0, 3_000),
-      answer: source.options[source.correctIndex].slice(0, 600),
+      answer: (source.answer ?? source.options[source.correctIndex]).slice(0, 600),
+      accept: source.accept,
+      tokens: source.tokens,
       options: source.options.map((option) => option.slice(0, 600)),
       correctIndex: source.correctIndex,
-      meaning: { es: "", en: "" },
-      note: { es: source.explanation.slice(0, 1_500), en: source.explanation.slice(0, 1_500) },
+      meaning: source.meaning,
+      note: source.note ?? { es: source.explanation.slice(0, 1_500), en: source.explanation.slice(0, 1_500) },
+      reasons: source.reasons,
+      hints: source.hints,
+      concepts: source.concepts,
+      kind: source.kind,
     });
+    if (card) added.push(card);
   }
   if (!added.length) return state;
   // A mistake that is already scheduled keeps its history; new ones start as new cards.

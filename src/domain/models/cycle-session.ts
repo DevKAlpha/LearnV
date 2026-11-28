@@ -30,6 +30,8 @@ export type ItemRecord = {
   graded: boolean;
   /** The item's audio transcript was opened: it was read, not heard. */
   transcript: boolean;
+  /** The learner's wrong answers as text (first three), for the review card made from this item. */
+  wrong: string[];
   /** Dialogue items: the line on screen. */
   node: string | null;
   /** "Why does it work?": asked after a correct answer, and the reason chosen. */
@@ -66,7 +68,8 @@ export type CycleAction =
   | { type: "confidence"; value: Confidence | null }
   /** The current item's transcript was opened before it was solved. */
   | { type: "transcript" }
-  | { type: "answer"; check: ItemCheck; option?: number }
+  /** `response`: the answer as text (option text, typed text, blocks in order). */
+  | { type: "answer"; check: ItemCheck; option?: number; response?: string }
   | { type: "ask-why" }
   | { type: "why"; choice: number }
   | { type: "next" }
@@ -76,7 +79,7 @@ export type CycleAction =
 export const initialCycleState: CycleState = { phase: "plan", plan: null, timed: false, hasInput: false, records: [], index: 0, tier: 0, history: [], production: null, timedOut: false };
 
 const record = (item: ExerciseItem, section: ItemSection): ItemRecord => ({
-  item, section, progress: startItem(), confidence: null, tried: [], last: null, graded: true, transcript: false,
+  item, section, progress: startItem(), confidence: null, tried: [], last: null, graded: true, transcript: false, wrong: [],
   node: item.kind === "dialogue" ? item.nodes[0]?.id ?? null : null, why: { asked: false, chosen: null },
 });
 
@@ -127,7 +130,9 @@ export function cycleReducer(state: CycleState, action: CycleAction): CycleState
           ...(check.nearMiss ? { nearMiss: true } : {}),
         });
         const tried = !check.correct && action.option !== undefined && !current.tried.includes(action.option) ? [...current.tried, action.option] : current.tried;
-        return { ...current, progress, tried, last: check, graded: current.graded && !check.selfAssessed };
+        const response = action.response?.trim().slice(0, 300);
+        const wrong = !check.correct && response && !current.wrong.includes(response) && current.wrong.length < 3 ? [...current.wrong, response] : current.wrong;
+        return { ...current, progress, tried, wrong, last: check, graded: current.graded && !check.selfAssessed };
       });
     }
     case "ask-why":
@@ -193,9 +198,13 @@ export function summarizeCycle(state: Pick<CycleState, "records" | "production">
   };
 }
 
-/** Items the learner needed help with: they become review cards. */
+/** Items the learner needed help with, with their wrong answers: they become review cards. */
+export function recordsToReview(records: readonly ItemRecord[]): ItemRecord[] {
+  return records.filter((entry) => entry.graded && entry.progress.attempts > 0 && itemOutcome(entry.item, entry.progress) !== "first-try");
+}
+
 export function itemsToReview(records: readonly ItemRecord[]): ExerciseItem[] {
-  return records.filter((entry) => entry.graded && entry.progress.attempts > 0 && itemOutcome(entry.item, entry.progress) !== "first-try").map((entry) => entry.item);
+  return recordsToReview(records).map((entry) => entry.item);
 }
 
 /**

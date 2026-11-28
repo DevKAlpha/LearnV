@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ExerciseItem } from "./exercise";
-import { checkAnswer, isDraftReady } from "./item-check";
+import { checkAnswer, draftText, isDraftReady } from "./item-check";
 
 const base = { language: "en" as const, skill: "grammar" as const, concepts: ["en:x"], level: 3 as const, prompt: { es: "?" }, ladder: { rungs: [{ kind: "explain" as const, text: { es: "!" } }] } };
 const ko = { ...base, language: "ko" as const };
@@ -56,6 +56,17 @@ describe("checking each exercise kind", () => {
     expect(checkAnswer(shadow, { kind: "speech", keywordShare: 0.5 }).correct).toBe(true);
     expect(checkAnswer(shadow, { kind: "speech", keywordShare: 0.2 }).correct).toBe(false);
     expect(checkAnswer(shadow, { kind: "speech", keywordShare: null })).toEqual({ correct: true, notes: [], selfAssessed: true });
+  });
+
+  it("turns the learner's answer into text for the review card", () => {
+    const choice: ExerciseItem = { ...base, id: "c", kind: "choice", answer: 0, options: [{ text: "have lived", reason: { es: "" } }, { text: "lived", reason: { es: "" } }] };
+    expect(draftText(choice, { kind: "option", index: 1 })).toBe("lived");
+    const order: ExerciseItem = { ...base, id: "o", kind: "order", tokens: ["a", "b"] };
+    expect(draftText(order, { kind: "order", blocks: ["b", "a"] })).toBe("b a");
+    const spot: ExerciseItem = { ...base, id: "s", kind: "spot-error", tokens: ["She", "have", "lived"], errorIndex: 1, correction: "has" };
+    expect(draftText(spot, { kind: "spot", index: 1, text: "haz" })).toBe("haz");
+    expect(draftText(spot, { kind: "spot", index: 0, text: "x" })).toBe("have");
+    expect(draftText(choice, { kind: "speech", keywordShare: 1 })).toBeUndefined();
   });
 
   it("rejects a draft of the wrong shape", () => {

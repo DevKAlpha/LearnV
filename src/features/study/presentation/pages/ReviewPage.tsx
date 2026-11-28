@@ -54,7 +54,7 @@ function Rater({ card, cardState, copy, allowAgain, onRate }: { card: ReviewCard
 function Explanation({ card, copy, note, meaning }: { card: ReviewCard; copy: Copy; note: string; meaning: string }) {
   return (
     <div className="grid gap-2 rounded-2xl bg-[color-mix(in_srgb,var(--yellow)_16%,var(--paper))] p-3.5">
-      <p className="m-0"><strong>{copy.theAnswer}:</strong> <span lang={card.language}>{card.exercise === "cloze" ? card.prompt.replace("___", card.answer) : card.answer}</span></p>
+      <p className="m-0"><strong>{copy.theAnswer}:</strong> <span lang={card.language}>{card.exercise === "cloze" && card.prompt.includes("___") ? card.prompt.replace("___", card.answer) : card.answer}</span></p>
       {meaning && <p className="m-0">{meaning}</p>}
       {note && <p className="m-0 text-[0.95rem] leading-relaxed"><strong>{copy.why}:</strong> {note}</p>}
     </div>
@@ -68,11 +68,17 @@ function CardView({ card, cardState, copy, locale, onDone, onRemove }: { card: R
   const [picked, setPicked] = useState<number[]>([]);
   const [choice, setChoice] = useState<number | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [hintsShown, setHintsShown] = useState(0);
   const transcriptUsed = useRef(false);
   const blocks = useMemo(() => shuffledBlocks(card), [card]);
   const meaning = locale === "es" ? card.meaning.es : card.meaning.en;
   const note = locale === "es" ? card.note.es : card.note.en;
   const lang = card.language;
+  const local = (value: { es: string; en: string }) => (locale === "es" ? value.es || value.en : value.en || value.es);
+  // Phase 10.4 mistake cards keep the item's prompt in the help language; older cards are in the target language.
+  const promptLang = card.kind ? (lang === "en" ? "en" : undefined) : lang;
+  const hints = card.hints ?? [];
+  const chosenReason = choice !== null && choice !== card.correctIndex && card.reasons?.[choice] ? local(card.reasons[choice]!) : "";
 
   const check = () => {
     if (card.exercise === "cloze" || card.exercise === "dictation") {
@@ -129,7 +135,7 @@ function CardView({ card, cardState, copy, locale, onDone, onRemove }: { card: R
           <p className="m-0 text-sm">{copy.mistakeOrigin}</p>
           {card.passage && <blockquote className="m-0 rounded-2xl border-l-4 border-edge bg-cream p-3" lang={lang}>{card.passage}</blockquote>}
           {card.audio && <LearningAudioPlayer text={card.audio} language={lang} stageId="review" questionId={card.id} />}
-          <h2 id={`${inputId}-title`} className="m-0 text-xl" lang={lang}>{card.prompt}</h2>
+          <h2 id={`${inputId}-title`} className="m-0 text-xl" lang={promptLang}>{card.prompt}</h2>
           <div className="grid gap-2" role="radiogroup" aria-labelledby={`${inputId}-title`}>
             {card.options?.map((option, index) => (
               <label key={index} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border-2 px-3 py-2 ${choice === index ? "border-ink bg-accent-soft text-ink" : "border-current/30"}`}>
@@ -159,6 +165,12 @@ function CardView({ card, cardState, copy, locale, onDone, onRemove }: { card: R
         </div>
       )}
 
+      {!finished && hints.length > 0 && (
+        <div className="grid gap-2" aria-live="polite">
+          {hints.slice(0, hintsShown).map((hint, index) => <p key={index} className="m-0 rounded-2xl border-2 border-edge bg-paper p-3"><strong>{copy.hintTitle}:</strong> {local(hint)}</p>)}
+          {hintsShown < hints.length && <button type="button" className={`${secondary} w-fit`} onClick={() => setHintsShown((value) => value + 1)}>{copy.askHint(hints.length - hintsShown)}</button>}
+        </div>
+      )}
       {!finished && card.exercise === "recall" && <button type="button" className={primary} onClick={() => setRevealed(true)}>{copy.show}</button>}
       {!finished && (card.exercise === "cloze" || card.exercise === "dictation") && <button type="button" className={primary} disabled={!typed.trim()} onClick={check}>{copy.check}</button>}
       {!finished && card.exercise === "order" && <button type="button" className={primary} disabled={picked.length !== (card.tokens?.length ?? 0)} onClick={check}>{copy.check}</button>}
@@ -167,11 +179,12 @@ function CardView({ card, cardState, copy, locale, onDone, onRemove }: { card: R
         <div className="grid gap-3" aria-live="polite">
           {outcome && <p className={`m-0 text-lg font-extrabold ${outcome.correct ? "text-fg" : "text-[#b3263e] in-data-[theme=dark]:text-[#ff9cad]"}`}>{outcome.correct ? <><AppIcon name="check" className="app-icon--glyph" /> {copy.correct}</> : <><AppIcon name="refresh" className="app-icon--glyph" /> {copy.incorrect}</>}</p>}
           {outcome?.transcriptUsed && <p className="m-0 text-sm">{copy.transcriptUsed}</p>}
-          <Explanation card={card} copy={copy} note={note} meaning={card.exercise === "recall" || card.exercise === "dictation" ? meaning : ""} />
+          {chosenReason && <p className="m-0"><strong>{copy.whyNot}:</strong> {chosenReason}</p>}
+          <Explanation card={card} copy={copy} note={card.reasons && card.correctIndex !== undefined && card.reasons[card.correctIndex] && card.exercise === "choice" ? [local(card.reasons[card.correctIndex]!), note].filter(Boolean).join(" ") : note} meaning={card.exercise === "recall" || card.exercise === "dictation" ? meaning : ""} />
           {card.audio && card.exercise !== "dictation" && card.exercise !== "choice" && <LearningAudioPlayer text={card.audio} language={lang} stageId="review" questionId={card.id} />}
           {outcome && !outcome.correct
             ? <button type="button" className={primary} onClick={() => onDone(1, false)}>{copy.next}</button>
-            : <Rater card={card} cardState={cardState} copy={copy} allowAgain={card.exercise === "recall"} onRate={(rating) => onDone(rating, rating !== 1)} />}
+            : <Rater card={card} cardState={cardState} copy={copy} allowAgain={card.exercise === "recall"} onRate={(rating) => onDone(rating, rating !== 1 && hintsShown === 0)} />}
           {card.group === "mistake" && <button type="button" className="w-fit cursor-pointer border-0 bg-transparent p-1 text-sm font-bold text-fg underline" onClick={onRemove}>{copy.remove}</button>}
         </div>
       )}

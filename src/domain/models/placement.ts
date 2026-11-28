@@ -2,10 +2,12 @@ import type { TestLanguage, TestSkill } from "./language-test";
 
 /**
  * Level test. It only *unlocks* stages, it never marks them as passed: progress, streaks and
- * readiness still need real attempts. Production skills (writing, listening, speaking) are
- * not placed, because a multiple-choice check cannot verify production.
+ * readiness still need real attempts. Writing and speaking are not placed, because a choice
+ * check cannot verify production. Listening is receptive, so it is placed since Phase 10.4,
+ * with items that carry their own audio. Choosing those items lives in `placement-items.ts`:
+ * this module stays small because the stage unlock check, part of the startup bundle, uses it.
  */
-export const PLACEMENT_SKILLS = ["reading", "grammar", "vocabulary"] as const;
+export const PLACEMENT_SKILLS = ["reading", "grammar", "vocabulary", "listening"] as const;
 export type PlacementSkill = typeof PLACEMENT_SKILLS[number];
 /** Skill-path indices checked, easiest first. Each checkpoint asks this stage and the next. */
 export const PLACEMENT_CHECKPOINTS = [2, 5, 9, 13, 17] as const;

@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
-import { helpText, type ExerciseItem } from "@/domain/models/exercise";
-import type { TestLanguage } from "@/domain/models/language-test";
+import type { ItemRecord } from "@/domain/models/cycle-session";
+import { mistakeSource } from "@/domain/models/mistake-cards";
 import {
   addMistakes,
   emptyReviewState,
@@ -8,6 +8,7 @@ import {
   recordReview,
   removeMistake,
   reviewSummary,
+  type MistakeSource,
   type ReviewCard,
   type ReviewState,
 } from "@/domain/models/review-deck";
@@ -25,25 +26,12 @@ export const reviewStore = createLocalStore<ReviewState>({
 });
 
 /**
- * Sends the items a practice cycle needed help with to the review deck: choice items become
- * choice cards with the item's lesson as explanation. Called once per finished cycle; items
- * already in the deck are not duplicated. Typed kinds get their own cards in Phase 10.4.
+ * Sends the items a practice cycle needed help with to the review deck, each in its own review
+ * mode with its hints, reasons and concepts (see `mistakeSource`). Called once per finished
+ * cycle; items already in the deck are not duplicated.
  */
-export function recordCycleMistakes(language: TestLanguage, items: readonly ExerciseItem[]) {
-  const sources = items.flatMap((item) => {
-    if (item.kind !== "choice" && item.kind !== "listen-choice") return [];
-    const lesson = item.ladder.rungs.filter((rung) => rung.kind === "explain").at(-1);
-    return [{
-      questionId: item.id,
-      language,
-      prompt: helpText(item.prompt, language),
-      ...(item.passage ? { passage: item.passage } : {}),
-      ...(item.audio ? { audio: item.audio } : {}),
-      options: item.options.map((option) => option.text),
-      correctIndex: item.answer,
-      explanation: helpText(lesson?.text, language),
-    }];
-  });
+export function recordCycleMistakes(records: readonly ItemRecord[]) {
+  const sources = records.map(mistakeSource).filter((source): source is MistakeSource => source !== null);
   if (!sources.length) return;
   reviewStore.refresh();
   reviewStore.set((state) => addMistakes(state, sources));

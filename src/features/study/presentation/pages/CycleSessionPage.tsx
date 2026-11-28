@@ -7,11 +7,11 @@ import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { useLanguageTestProgress } from "@/application/controllers/useLanguageTestProgress";
-import { saveCycle, useLearnerModel } from "@/application/controllers/usePracticeCycle";
+import { saveCycle, useLearnerModel, useStudyPlan } from "@/application/controllers/usePracticeCycle";
 import { buildCycle, stageInputKind, stagePool, type CycleGoal } from "@/domain/models/cycle";
 import { applyEvidence, cycleProgress, cycleReducer, initialCycleState, itemsToReview, summarizeCycle } from "@/domain/models/cycle-session";
 import { helpLocaleOf, helpText } from "@/domain/models/exercise";
-import { checkAnswer, isDraftReady, type Draft } from "@/domain/models/item-check";
+import { checkAnswer, draftText, isDraftReady, type Draft } from "@/domain/models/item-check";
 import type { TestStage } from "@/domain/models/language-test";
 import { localDateKey } from "@/domain/models/learning-journey";
 import { removedOptions, shouldAskWhy } from "@/domain/models/socratic";
@@ -65,7 +65,8 @@ function CycleSession({ onRestart }: { onRestart: () => void }) {
   const [attempt] = useState(() => (trackProgress[stage.id]?.attempts ?? 0) + 1);
   const [startModel] = useState(model);
   const [now] = useState(() => new Date());
-  const [goal, setGoal] = useState<CycleGoal>(10);
+  const { plan: studyPlan, setGoal: setStudyGoal } = useStudyPlan();
+  const [goal, setGoal] = useState<CycleGoal>(studyPlan.goal);
   const [timed, setTimed] = useState(false);
   const warmUpPool = useMemo(() => Object.entries(trackProgress)
     .filter(([id, entry]) => id !== stage.id && entry.attempts > 0)
@@ -123,7 +124,7 @@ function CycleSession({ onRestart }: { onRestart: () => void }) {
     if (state.phase !== "result" || saved.current) return;
     saved.current = true;
     recordAttempt(language, stage.id, summary.score, summary.passed);
-    saveCycle(language, state.records, Math.round((Date.now() - startedAt.current) / 1000));
+    saveCycle(state.records, Math.round((Date.now() - startedAt.current) / 1000));
     scrollTop();
   }, [state.phase, state.records, language, stage.id, summary, recordAttempt]);
 
@@ -148,13 +149,15 @@ function CycleSession({ onRestart }: { onRestart: () => void }) {
     startedAt.current = Date.now();
     setSecondsLeft(Math.ceil(plan.estimatedSeconds / 60) * 60);
     dispatch({ type: "start", plan, timed, hasInput: inputKind !== null });
+    // The chosen length becomes the daily goal (study plan) for the next cycles and the plan on Home.
+    setStudyGoal(goal);
     scrollTop();
   };
   const check = () => {
     if (!record || !draft || !isDraftReady(record.item, draft)) return;
     const result = checkAnswer(record.item, draft);
     const option = draft.kind === "option" ? draft.index : undefined;
-    dispatch({ type: "answer", check: result, ...(option !== undefined ? { option } : {}) });
+    dispatch({ type: "answer", check: result, response: draftText(record.item, draft), ...(option !== undefined ? { option } : {}) });
     if (result.correct && shouldAskWhy(record.item, plan.seed, { conceptSeen: Math.min(...record.item.concepts.map((concept) => startModel.concepts[concept]?.n ?? 0)), unsure: record.confidence === "unsure" })) dispatch({ type: "ask-why" });
     // A miss on a choice clears the selection, so the next try is a new decision; typed text stays to edit.
     if (!result.correct && (draft.kind === "option" || draft.kind === "reply")) setDraft(null);

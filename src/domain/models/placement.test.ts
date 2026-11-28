@@ -31,3 +31,17 @@ describe("level test", () => {
     expect(isStageUnlocked(stages, 6, {}, { reading: 20 })).toBe(false);
   });
 });
+
+describe("level test priors", () => {
+  it("places listening too, and seeds the learner model from the answers", async () => {
+    expect(normalizePlacement({ ko: { listening: 6 } })).toEqual({ en: {}, ko: { listening: 6 } });
+    const { emptyLearnerModel } = await import("./learner-model");
+    const { seedFromPlacement } = await import("./placement-items");
+    const item = (id: string, concept: string) => ({ id, kind: "choice" as const, language: "en" as const, skill: "reading" as const, concepts: [concept], level: 2 as const, prompt: { en: "?" }, ladder: { rungs: [{ kind: "explain" as const, text: { en: "!" } }] }, options: [{ text: "a", reason: { en: "" } }, { text: "b", reason: { en: "" } }], answer: 0 });
+    const model = seedFromPlacement(emptyLearnerModel, [{ item: item("a", "en:reading"), correct: true }, { item: item("b", "en:grammar"), correct: false }], new Date("2026-11-27T10:00:00.000Z"));
+    expect(model.concepts["en:reading"]!.theta).toBeGreaterThan(0);
+    expect(model.concepts["en:grammar"]!.theta).toBeLessThan(0);
+    // Placement is not practice: no memory review, so nothing shows as fading.
+    expect(model.concepts["en:reading"]!.memory.reps).toBe(0);
+  });
+});

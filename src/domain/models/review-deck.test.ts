@@ -50,6 +50,43 @@ describe("review deck", () => {
     expect(broken.days).toEqual({});
   });
 
+  it("keeps the why, the hints and the concepts of a practice mistake (Phase 10.4)", () => {
+    const state = addMistakes(emptyReviewState, [{
+      ...mistake, questionId: "en-writing-01-03", language: "en", prompt: "I want to study in Korea ___ its firms export.",
+      exercise: "cloze", answer: "because", accept: ["as", "since"], options: ["because", "so"], correctIndex: 0,
+      meaning: { es: "Completa el hueco.", en: "Fill in the gap." },
+      reasons: [{ es: "Causa.", en: "Cause." }, { es: "Resultado.", en: "Result." }],
+      hints: [{ es: "¿Causa o resultado?", en: "Cause or result?" }],
+      concepts: ["en:cause-result"], kind: "cloze",
+      note: { es: "Because introduce la causa.", en: "Because introduces the cause." },
+    }]);
+    const saved = state.mistakes[0]!;
+    expect(saved).toMatchObject({ exercise: "cloze", answer: "because", accept: ["as", "since"], concepts: ["en:cause-result"], kind: "cloze", note: { en: "Because introduces the cause." } });
+    expect(saved.hints).toHaveLength(1);
+    expect(saved.reasons).toHaveLength(2);
+    // Stored and read back: identical.
+    expect(normalizeReviewState(JSON.parse(JSON.stringify(state))).mistakes[0]).toEqual(saved);
+  });
+
+  it("stays readable as a choice card by a client older than Phase 10.4", () => {
+    const state = addMistakes(emptyReviewState, [{ ...mistake, exercise: "order", tokens: ["저는", "학생이에요"], answer: "저는 학생이에요", options: ["저는 학생이에요", "학생이에요 저는"], correctIndex: 0 }]);
+    const stored = JSON.parse(JSON.stringify(state)).mistakes[0];
+    // What an old client checks: a mistake id, prompt, answer and at least two options with a valid index.
+    expect(stored.id.startsWith("mistake:")).toBe(true);
+    expect(stored.options.length).toBeGreaterThanOrEqual(2);
+    expect(stored.options[stored.correctIndex]).toBe(stored.answer);
+    expect(stored.exercise).toBe("order");
+  });
+
+  it("falls back to choice when a stored review mode cannot run, and drops unknown concepts", () => {
+    const loaded = normalizeReviewState({ ...emptyReviewState, mistakes: [
+      { id: "mistake:ko:x", language: "ko", group: "mistake", exercise: "dictation", prompt: "Q?", answer: "a", options: ["a", "b"], correctIndex: 0, concepts: ["ko:ok", "../evil", 4] },
+      { id: "mistake:ko:y", language: "ko", group: "mistake", exercise: "teleport", prompt: "Q?", answer: "a", options: ["a", "b"], correctIndex: 0 },
+    ] });
+    expect(loaded.mistakes.map((entry) => entry.exercise)).toEqual(["choice", "choice"]);
+    expect(loaded.mistakes[0]!.concepts).toEqual(["ko:ok"]);
+  });
+
   it("accepts typed answers leniently but never empty", () => {
     const target = { answer: "Although", accept: ["even though"] };
     expect(isTypedAnswerCorrect("  although ", target)).toBe(true);

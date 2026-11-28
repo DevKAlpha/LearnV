@@ -12,8 +12,11 @@ type DailyHabitCopy = {
     review: (target: number) => string;
     reviewMeta: string;
     stage: (language: string, order: number, skill: string) => string;
-    stageMeta: string;
-    stageDone: string;
+    /** Phase 10.4: the plan's practice item is a cycle of the learner's goal. */
+    cycleMeta: (minutes: number, fading: number) => string;
+    cycleDone: string;
+    minimumDone: string;
+    minimumHint: string;
     gksMeta: string;
     mark: string;
     unmark: string;
@@ -103,8 +106,10 @@ export const dailyHabitCopy: Record<Locale, DailyHabitCopy> = {
       review: (target) => `Repasa ${target} ${target === 1 ? "tarjeta" : "tarjetas"}`,
       reviewMeta: "Repetición espaciada · se marca sola al repasar",
       stage: (language, order, skill) => `${language} · etapa ${order} de ${skill}`,
-      stageMeta: "Una etapa nueva · se marca sola al terminar un intento",
-      stageDone: "Etapa practicada hoy",
+      cycleMeta: (minutes, fading) => `Ciclo de ${minutes} min${fading ? ` · repasa ${fading} ${fading === 1 ? "concepto que se te olvida" : "conceptos que se te olvidan"}` : ""} · se marca solo al terminar`,
+      cycleDone: "Ciclo practicado hoy",
+      minimumDone: "Día mínimo cumplido: el hábito sigue.",
+      minimumHint: "Día mínimo: un ciclo de 5 minutos o 10 tarjetas.",
       gksMeta: "Paso de la beca para esta fase · márcalo tú al terminar",
       mark: "Marcar como hecho",
       unmark: "Desmarcar",
@@ -192,8 +197,10 @@ export const dailyHabitCopy: Record<Locale, DailyHabitCopy> = {
       review: (target) => `Review ${target} ${target === 1 ? "card" : "cards"}`,
       reviewMeta: "Spaced review · ticks itself as you review",
       stage: (language, order, skill) => `${language} · ${skill} stage ${order}`,
-      stageMeta: "One new stage · ticks itself when you finish an attempt",
-      stageDone: "Stage practised today",
+      cycleMeta: (minutes, fading) => `${minutes}-minute cycle${fading ? ` · brings back ${fading} fading ${fading === 1 ? "concept" : "concepts"}` : ""} · ticks itself when you finish`,
+      cycleDone: "Cycle practised today",
+      minimumDone: "Minimum day done: the habit goes on.",
+      minimumHint: "Minimum day: one 5-minute cycle or 10 cards.",
       gksMeta: "Scholarship step for this phase · tick it yourself when done",
       mark: "Mark as done",
       unmark: "Unmark",
@@ -281,8 +288,10 @@ export const dailyHabitCopy: Record<Locale, DailyHabitCopy> = {
       review: (target) => `카드 ${target}장 복습`,
       reviewMeta: "간격 반복 · 복습하면 자동으로 완료",
       stage: (language, order, skill) => `${language} · ${skill} ${order}단계`,
-      stageMeta: "새 단계 하나 · 시도를 마치면 자동으로 완료",
-      stageDone: "오늘 연습한 단계",
+      cycleMeta: (minutes, fading) => `${minutes}분 사이클${fading ? ` · 잊혀 가는 개념 ${fading}개 복습` : ""} · 마치면 자동으로 완료`,
+      cycleDone: "오늘 연습한 사이클",
+      minimumDone: "최소한의 날 완료: 습관이 이어져요.",
+      minimumHint: "최소한의 날: 5분 사이클 하나 또는 카드 10장.",
       gksMeta: "이 시기의 장학금 준비 · 마치면 직접 표시",
       mark: "완료로 표시",
       unmark: "표시 해제",

@@ -38,6 +38,25 @@ export const SHADOW_KEYWORD_SHARE = 0.5;
 
 const words = (text: string) => text.trim().split(/\s+/u).filter(Boolean).length;
 
+/**
+ * The learner's answer as text: what a review card shows as the wrong option (Phase 10.4).
+ * Undefined for answers that are not a sentence or a word (matching, speech).
+ */
+export function draftText(item: ExerciseItem, draft: Draft): string | undefined {
+  switch (draft.kind) {
+    case "option":
+      if (item.kind === "choice" || item.kind === "listen-choice") return item.options[draft.index]?.text;
+      return item.kind === "minimal-pair" ? item.pair[draft.index as 0 | 1] : undefined;
+    case "text": return draft.text;
+    case "order": return draft.blocks.join(" ");
+    // The card made from a spot-the-error item asks for the corrected word: keep the learner's
+    // correction when they found the word, the original mistake otherwise.
+    case "spot": return item.kind === "spot-error" ? (draft.index === item.errorIndex ? draft.text : item.tokens[item.errorIndex]) : undefined;
+    case "reply": return item.kind === "dialogue" ? item.nodes.find((node) => node.id === draft.node)?.choices[draft.choice]?.text : undefined;
+    default: return undefined;
+  }
+}
+
 /** Whether the draft can be checked: something chosen, typed or arranged. */
 export function isDraftReady(item: ExerciseItem, draft: Draft | null): boolean {
   if (!draft) return false;

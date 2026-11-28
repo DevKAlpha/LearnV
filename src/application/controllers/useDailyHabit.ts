@@ -11,7 +11,10 @@ import { isLearningQa } from "@/application/qa/qa-learning-scope";
 import { boardSuggestionStore } from "@/infrastructure/data/board-suggestion-store";
 import { documents } from "@/infrastructure/data/gks-2026";
 import { getLanguagePathSummary, getLanguageStageMetadata, isLanguageStageMetadataUnlocked } from "@/infrastructure/data/language-path-summary";
+import { fadingConcepts } from "@/domain/models/learner-model";
+import { learnerModelStore } from "@/infrastructure/data/learner-model-store";
 import { placementStore } from "@/infrastructure/data/placement-store";
+import { studyPlanStore } from "@/infrastructure/data/study-plan-store";
 import { reviewDeck } from "@/infrastructure/data/review-deck-cards";
 import { useGksCycle } from "./useApplicantProfile";
 import { gksProgressStore } from "./useGksProgress";
@@ -39,6 +42,8 @@ export function useDailyPlan(ticked: readonly string[]) {
   // Read so that a new level-test result re-renders the plan with the stages it unlocked.
   const placed = useLocalStore(placementStore);
   const cycle = useGksCycle();
+  const studyPlan = useLocalStore(studyPlanStore);
+  const model = useLocalStore(learnerModelStore);
   return useMemo(() => {
     const nextStage = { en: nextStageId("en", progress.en), ko: nextStageId("ko", progress.ko) };
     const items = buildDailyPlan({
@@ -49,11 +54,13 @@ export function useDailyPlan(ticked: readonly string[]) {
       passed: totals,
       action: isLearningQa ? null : cycle.action,
       ticked,
+      goalMinutes: studyPlan.goal,
+      fading: fadingConcepts(model, new Date(`${today}T12:00:00`)).length,
     });
-    return { items, nextStage, ...planProgress(items) };
+    return { items, nextStage, goal: studyPlan.goal, ...planProgress(items, summary.reviewedToday) };
     // `placed` changes which stages are open; it is read inside the unlock check.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [today, summary, progress, totals, cycle.action, ticked, placed]);
+  }, [today, summary, progress, totals, cycle.action, ticked, placed, studyPlan.goal, model]);
 }
 
 /** One-tap suggestions for the board, and a way to set one aside. */

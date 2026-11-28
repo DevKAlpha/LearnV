@@ -28,7 +28,7 @@ type Props = {
   onStatus: (status: PlanStatus) => void;
 };
 
-const CATEGORY: Record<DailyPlanItem["kind"], string> = { review: "topik", stage: "english", gks: "application" };
+const CATEGORY: Record<DailyPlanItem["kind"], string> = { review: "topik", cycle: "english", gks: "application" };
 
 /**
  * Today's generated plan on Home. Review and stage items complete themselves from saved
@@ -44,7 +44,7 @@ export function DailyPlanCard({ ticked, toggle, streak, shieldUsed, onStatus }: 
   const dueOnBoard = todayBoardTasks(board.board.tasks, today).filter((task) => task.dueDate !== null).length;
 
   const route = (item: DailyPlanItem) => item.kind === "review" ? "/study/review"
-    : item.kind === "stage" ? `/tests/${item.language}/${item.stageId}`
+    : item.kind === "cycle" ? `/tests/${item.language}/${item.stageId}`
     : ACTION_ROUTES[item.action];
   const primary = plan.items.find((item) => !item.done) ?? null;
   const primaryRoute = primary ? route(primary) : null;
@@ -70,7 +70,7 @@ export function DailyPlanCard({ ticked, toggle, streak, shieldUsed, onStatus }: 
     return parts ? copy.plan.stage(copy.languages[item.language], parts.order, copy.skills[parts.skill]) : copy.languages[item.language];
   };
   const meta = (item: DailyPlanItem) => item.kind === "review" ? copy.plan.reviewMeta
-    : item.kind === "stage" ? (item.done ? copy.plan.stageDone : copy.plan.stageMeta)
+    : item.kind === "cycle" ? (item.done ? copy.plan.cycleDone : copy.plan.cycleMeta(item.minutes, item.fading))
     : copy.plan.gksMeta;
 
   const renderItem = (item: DailyPlanItem, index: number) => {
@@ -122,6 +122,7 @@ export function DailyPlanCard({ ticked, toggle, streak, shieldUsed, onStatus }: 
         </div>
       )}
       <div className="task-list">{plan.items.map(renderItem)}</div>
+      <p className="m-0 text-sm" data-plan-minimum={plan.minimum}>{plan.minimum && !complete ? copy.plan.minimumDone : copy.plan.minimumHint}</p>
       {dueOnBoard > 0 && (
         <p className="m-0 flex flex-wrap items-center gap-2 text-[0.95rem]">
           <span>{copy.plan.board(dueOnBoard)}</span>
