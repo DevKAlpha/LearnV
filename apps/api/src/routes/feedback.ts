@@ -1,11 +1,11 @@
 import { and, eq, sql } from "drizzle-orm";
 import { Router, type Response } from "express";
 import {
-  AI_CONSENT_VERSION, consentRequestSchema, interviewFeedbackRequestSchema, writingFeedbackRequestSchema,
+  AI_CONSENT_VERSION, consentRequestSchema, interviewFeedbackRequestSchema, tutorRequestSchema, writingFeedbackRequestSchema,
   type FeedbackStatus,
 } from "@learnv/schemas/feedback-api";
 import type { AppContext } from "../app.ts";
-import { FeedbackUnavailableError, type FeedbackModel, type FeedbackOutcome } from "../ai/feedback-model.ts";
+import { FeedbackUnavailableError, type FeedbackModel, type FeedbackOutcome, type TutorOutcome } from "../ai/feedback-model.ts";
 import { schema } from "../db/database.ts";
 import { jsonBody } from "../http/guards.ts";
 import type { SessionUser } from "../http/sessions.ts";
@@ -13,6 +13,11 @@ import { requireSession, sessionOf } from "./require-session.ts";
 
 /** Quota days follow UTC, so every instance agrees on when a day starts. */
 const utcDay = (date: Date) => date.toISOString().slice(0, 10);
+
+/** A model call as the route answers it: the body on success, the reason otherwise. */
+type Served = { status: "ok"; body: Record<string, unknown> } | { status: "declined" } | { status: "invalid" };
+const assessment = (outcome: FeedbackOutcome): Served => outcome.status === "ok" ? { status: "ok", body: { feedback: outcome.feedback } } : outcome;
+const tutoring = (outcome: TutorOutcome): Served => outcome.status === "ok" ? { status: "ok", body: { turn: outcome.turn } } : outcome;
 
 /**
  * Optional AI feedback. Off unless the server has a provider key. Each request needs a
@@ -77,7 +82,7 @@ export function feedbackRoutes(context: AppContext, model: FeedbackModel | null)
     .where(and(eq(schema.aiUsage.userId, userId), eq(schema.aiUsage.day, day)));
 
   /** Runs one validated request: consent, quota, the model call, and a refund when it fails. */
-  const serve = async (response: Response, run: (model: FeedbackModel) => Promise<FeedbackOutcome>) => {
+  const serve = async (response: Response, run: (model: FeedbackModel) => Promise<Served>) => {
     const { user } = sessionOf(response);
     if (!model) {
       response.status(503).json({ error: "ai-disabled" });
@@ -97,7 +102,7 @@ export function feedbackRoutes(context: AppContext, model: FeedbackModel | null)
       response.status(429).json({ error: "ai-quota", quota: { used: limit, limit } });
       return;
     }
-    let outcome: FeedbackOutcome;
+    let outcome: Served;
     try {
       outcome = await run(model);
     } catch (error) {
@@ -114,18 +119,27 @@ export function feedbackRoutes(context: AppContext, model: FeedbackModel | null)
       response.status(outcome.status === "declined" ? 422 : 502).json({ error: outcome.status === "declined" ? "ai-declined" : "ai-invalid" });
       return;
     }
-    response.json({ feedback: outcome.feedback, quota: { used: count, limit } });
+    response.json({ ...outcome.body, quota: { used: count, limit } });
   };
 
   // The body is validated before any quota is spent.
   router.post("/writing", jsonBody("32kb"), context.limits.feedback, async (request, response) => {
     const parsed = writingFeedbackRequestSchema.parse(request.body);
-    await serve(response, (current) => current.writing(parsed));
+    await serve(response, async (current) => assessment(await current.writing(parsed)));
   });
 
   router.post("/interview", jsonBody("32kb"), context.limits.feedback, async (request, response) => {
     const parsed = interviewFeedbackRequestSchema.parse(request.body);
-    await serve(response, (current) => current.interview(parsed));
+    await serve(response, async (current) => assessment(await current.interview(parsed)));
+  });
+
+  /**
+   * One Socratic turn (story 63). Each turn spends one request of the same daily quota; a turn
+   * that fails, is declined or gives an answer away is refunded and the app keeps its own ladder.
+   */
+  router.post("/tutor", jsonBody("32kb"), context.limits.feedback, async (request, response) => {
+    const parsed = tutorRequestSchema.parse(request.body);
+    await serve(response, async (current) => tutoring(await current.tutor(parsed)));
   });
 
   return router;

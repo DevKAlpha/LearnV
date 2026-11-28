@@ -8,8 +8,12 @@ import { LOCALES } from "./sync-api.ts";
  * the comment and is not stored by LearnV.
  */
 
-/** Bump when the AI notice changes in substance: learners must accept it again. */
-export const AI_CONSENT_VERSION = "2026-11";
+/**
+ * Bump when the AI notice changes in substance: learners must accept it again.
+ * 2026-11-28 (Phase 10.7): the Socratic tutor sends its dialogue and, for speaking, the speech
+ * transcript of the learner's answer.
+ */
+export const AI_CONSENT_VERSION = "2026-11-28";
 
 export const WRITING_FORMATS = ["topik-51", "topik-52", "topik-53", "topik-54", "ielts-task1", "ielts-task2"] as const;
 export type WritingFormat = (typeof WRITING_FORMATS)[number];
@@ -89,3 +93,62 @@ export const feedbackStatusSchema = z.strictObject({
   quota: z.strictObject({ used: z.number().int().min(0), limit: z.number().int().min(0) }),
 });
 export type FeedbackStatus = z.infer<typeof feedbackStatusSchema>;
+
+/*
+ * The Socratic tutor (story 63, `POST /api/v1/feedback/tutor`): one guiding question per turn
+ * about the learner's own draft or speech transcript, never the answer. The whole dialogue travels
+ * with each request and lives only in the learner's screen: LearnV stores none of it.
+ */
+export const TUTOR_MODES = ["writing", "speaking"] as const;
+export type TutorMode = (typeof TUTOR_MODES)[number];
+
+/** What a question works on. The app's own checks name weak points with the same words. */
+export const TUTOR_FOCI = [
+  "task", "content", "organisation", "connectors", "grammar", "vocabulary", "register", "length",
+  "pronunciation", "fluency", "reflection",
+] as const;
+export type TutorFocus = (typeof TUTOR_FOCI)[number];
+
+/** Learner replies per dialogue: the tutor asks at most five questions, the last one closes. */
+export const MAX_TUTOR_REPLIES = 4;
+export const MAX_TUTOR_TURN_CHARS = 1_500;
+export const MAX_TUTOR_QUESTION_CHARS = 400;
+export const MAX_TUTOR_QUOTE_CHARS = 200;
+
+const dialogueTurn = z.strictObject({ role: z.enum(["tutor", "learner"]), text: text(MAX_TUTOR_TURN_CHARS) });
+
+export const tutorRequestSchema = z.strictObject({
+  mode: z.enum(TUTOR_MODES),
+  /** Language of the draft: the language being learnt. */
+  language: z.enum(["en", "ko"]),
+  task: text(MAX_TASK_CHARS),
+  /** The written draft, or the speech-recognition transcript of a spoken answer. */
+  draft: text(MAX_ANSWER_CHARS),
+  /** Weak points the app's deterministic checks found, most important first. */
+  focus: z.array(z.enum(TUTOR_FOCI)).max(4).default([]),
+  /** Previous turns, tutor first and alternating; the learner answers last. */
+  dialogue: z.array(dialogueTurn).max(2 * MAX_TUTOR_REPLIES).default([]),
+  /** Help language of the questions (the learner's interface language). */
+  locale: z.enum(LOCALES),
+}).superRefine((value, context) => {
+  value.dialogue.forEach((turn, index) => {
+    if (turn.role !== (index % 2 === 0 ? "tutor" : "learner")) context.addIssue({ code: "custom", message: "The dialogue alternates, tutor first.", path: ["dialogue", index, "role"] });
+  });
+  if (value.dialogue.length % 2 === 1) context.addIssue({ code: "custom", message: "The learner answers last.", path: ["dialogue"] });
+});
+export type TutorRequest = z.infer<typeof tutorRequestSchema>;
+
+export const tutorTurnSchema = z.strictObject({
+  question: z.string().min(1).max(MAX_TUTOR_QUESTION_CHARS),
+  focus: z.enum(TUTOR_FOCI),
+  /** Words of the learner's own draft or replies the question points at, verbatim. */
+  quote: z.string().min(1).max(MAX_TUTOR_QUOTE_CHARS).optional(),
+  /** The closing, reflective question: the dialogue ends here. */
+  done: z.boolean(),
+});
+export type TutorTurn = z.infer<typeof tutorTurnSchema>;
+
+export const tutorResponseSchema = z.strictObject({
+  turn: tutorTurnSchema,
+  quota: z.strictObject({ used: z.number().int().min(0), limit: z.number().int().min(0) }),
+});

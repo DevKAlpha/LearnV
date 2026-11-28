@@ -31,7 +31,9 @@ export type AiConfig = {
   apiKey: string;
   model: string;
   effort: "low" | "medium" | "high" | "xhigh" | "max";
-  /** Requests per learner per UTC day. */
+  /** The Socratic tutor writes one short question per turn: a lower effort than assessment. */
+  tutorEffort: "low" | "medium" | "high" | "xhigh" | "max";
+  /** Requests per learner per UTC day (assessments and tutor turns share it). */
   dailyLimit: number;
   /** Requests per UTC day for the whole service: a hard cap on spend. */
   globalDailyLimit: number;
@@ -58,6 +60,7 @@ const env = z.object({
   ANTHROPIC_API_KEY: z.string().optional(),
   AI_MODEL: z.string().regex(/^claude-[a-z0-9-]+$/).default("claude-opus-5-5"),
   AI_EFFORT: z.enum(["low", "medium", "high", "xhigh", "max"]).default("medium"),
+  AI_TUTOR_EFFORT: z.enum(["low", "medium", "high", "xhigh", "max"]).default("low"),
   AI_DAILY_LIMIT: positive(10),
   AI_GLOBAL_DAILY_LIMIT: positive(300),
 });
@@ -119,7 +122,7 @@ export function loadConfig(source: Record<string, string | undefined> = process.
     retentionDays: values.RETENTION_DAYS,
     mail: transport === "smtp" ? { transport, url: values.SMTP_URL!, from: values.MAIL_FROM! } : { transport },
     ai: values.ANTHROPIC_API_KEY?.trim()
-      ? { apiKey: values.ANTHROPIC_API_KEY.trim(), model: values.AI_MODEL, effort: values.AI_EFFORT, dailyLimit: values.AI_DAILY_LIMIT, globalDailyLimit: values.AI_GLOBAL_DAILY_LIMIT }
+      ? { apiKey: values.ANTHROPIC_API_KEY.trim(), model: values.AI_MODEL, effort: values.AI_EFFORT, tutorEffort: values.AI_TUTOR_EFFORT, dailyLimit: values.AI_DAILY_LIMIT, globalDailyLimit: values.AI_GLOBAL_DAILY_LIMIT }
       : null,
   };
 }
