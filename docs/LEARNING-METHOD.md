@@ -146,6 +146,8 @@ El resultado lo dice tal cual: «4 a la primera · 1 con pista».
 - **Auditoría.** `content-audit.test.ts` impide que crezcan los enunciados plantilla, el feedback genérico y el texto tras cada respuesta. Cada ola de contenido baja sus techos.
 - **Formato de los bancos (10.3):**
   - un fichero por etapa en `src/infrastructure/data/exercises/{en,ko}/{habilidad}-{nn}.ts`, creado con `stageExercises` de `build.ts`;
+  - tras añadir un fichero, `node scripts/exercise-banks.mjs` regenera `exercise-bank-{en,ko}.ts`; cada idioma es un chunk diferido que solo se descarga al practicar (10.5);
+  - un error escrito a propósito (la opción incorrecta, la frase de «encuentra el error») no cuenta para las comprobaciones de coreano: se revisan la opción correcta y la frase ya corregida;
   - cada concepto tiene **una** escalera: una pregunta (`q`), un contraste opcional (`c`) y la explicación (`x`); los ítems de ese concepto la comparten;
   - las pistas son preguntas de 140 caracteres como máximo y nunca contienen la respuesta; la explicación tiene 280 como máximo;
   - la ayuda va en español y, en los ítems de inglés, también en inglés, porque la práctica de inglés se muestra en inglés.

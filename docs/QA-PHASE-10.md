@@ -431,3 +431,85 @@ Escucha, escritura y pronunciación, etapas 1–6, en inglés y coreano: 36 etap
   - Las 40 son Home y `/study/level-test`, en 10 anchos y los dos temas.
   - Los diffs se revisaron: solo hay texto que cambia de sitio (la línea del ciclo, la del día mínimo, y la intro y las reglas del test de nivel con la escucha). No hay cambios de color, borde ni sombra.
 - **Dispositivos:** 150/150.
+
+## 10.5 · Contenido, ola B (2026-11-27)
+
+Lectura, gramática y vocabulario, etapas 1–6, en inglés y coreano: 36 etapas con banco propio, de 12 ítems cada una (432 ítems). Con la ola A, las seis habilidades tienen escritas las etapas 1–6 de los dos idiomas (72 etapas). Todo el contenido es original. Las etapas 7–22 y las avanzadas siguen con el adaptador.
+
+### Bancos por idioma (efbd51b)
+
+Antes de la ola B, los bancos se separan del chunk `practice-tests`, como pedía 10.3:
+
+- **Carga:**
+  - cada idioma es un chunk diferido (`exercise-bank-en` y `exercise-bank-ko`) que solo se descarga al abrir un ciclo o el test de nivel;
+  - `useExerciseBanks` lo carga y muestra un esqueleto mientras tanto;
+  - `withExercises` (`exercises/attach.ts`) une el banco a la etapa ya conectada y conserva el puente espiral como tercer criterio.
+- **Registro:** `node scripts/exercise-banks.mjs` regenera `exercise-bank-{en,ko}.ts` a partir de los ficheros de etapa. `exercises/index.ts` mantiene todos los bancos a la vez, solo para los tests y la auditoría.
+- **Sin conexión:** `build-sw.mjs` precachea los dos chunks de banco.
+- **Tests:** dos tests DOM sembraban el idioma como cadena JSON, que la app no lee, y dependían del orden de ejecución. Ahora lo guardan como texto plano.
+
+### Contenido
+
+- **Lectura:**
+  - en inglés: avisos (obligación y plazos), correos (propósito y siguiente paso), tablas con condiciones, idea principal y paráfrasis, referencia (this, which, pronombres) e inferencia prudente;
+  - en coreano: carteles (petición frente a prohibición), mensajes con cambio de plan (대신, 아니라), anuncios con condición (-(으)면), horarios contra condiciones, relación entre hablantes por su forma de hablar, y avisos formales (만, 까지, -(으)십시오).
+- **Gramática:**
+  - en inglés: presente simple frente a continuo y verbos de estado, pasado frente a present perfect, artículos, incontables y cuantificadores, comparativos y modales de obligación y prohibición, con los errores típicos de hispanohablantes;
+  - en coreano: 이에요/예요 y 아니에요, 은/는 frente a 이/가 (la respuesta a 누가), 을/를 y 좋아하다 frente a 좋다, 에 frente a 에서 (destino, existencia, acción y origen), -아요/어요 con contracciones y 하다, y -았/었어요 con su concordancia temporal.
+- **Vocabulario:**
+  - en inglés: make, do y take, falsos amigos, sufijos y familias de palabras, phrasal verbs, verbos de cita y registro académico, y causa y efecto;
+  - en coreano: saludos según la situación (가세요 frente a 계세요, 잘 먹겠습니다 frente a 잘 먹었습니다), parentesco según quien habla (형, 오빠, 누나, 언니; 고모 frente a 이모), colocaciones del día (이를 닦다, 모자를 쓰다), contadores de comida, posiciones y direcciones, y transporte (타다, 내리다, 갈아타다 con sus partículas).
+- **Tipos por etapa:** 6 o 7; todas incluyen hueco escrito, transformación o traducción, y encontrar el error.
+
+### `HangulPage`: pares mínimos de vocales
+
+- **Ejercicio:** en la sección de vocales, «Escucha la diferencia» reproduce una palabra de cada par y el alumno elige la que ha oído.
+  - 6 pares: 어/오, 어/으, 으/우, 거기/고기, 글/굴 y 서다/소다;
+  - un texto breve describe la posición de los labios en cada vocal;
+  - el resultado se registra como práctica de pronunciación (`hangul-vowel-pairs`).
+- **Sin voz coreana:** el ejercicio no se muestra, porque solo se puede oír; la nota de arriba ya avisa de la falta de voz. Por eso las capturas de la red visual (Chromium sin voz) no cambian.
+- **Test jsdom** (`HangulPage.dom.test.tsx`): ronda completa por voz simulada, la respuesta correcta tras un fallo y la ausencia sin voz.
+
+### Comprobaciones automáticas
+
+- **`exercise-content.test.ts`** (295 pruebas): la prueba de cobertura exige ahora las seis habilidades, etapas 1–6, en los dos idiomas.
+- **`korean-content-accuracy.test.ts`:** los errores escritos a propósito ya no cuentan:
+  - en elección se revisa la opción correcta, y en un diálogo, las respuestas buenas;
+  - en «encuentra el error» se revisa la frase ya corregida.
+  - Así el ítem que enseña «아니예요» como error no hace fallar la comprobación.
+- **Corrección manual:** la auditoría marcó un ítem de inglés con el mismo porqué en sus dos opciones incorrectas. Ya tiene uno propio para cada una.
+
+### Auditoría de contenido
+
+| Medida | 10.0 | 10.3 | 10.5 |
+| --- | --- | --- | --- |
+| Enunciados plantilla | 1.220 | 1.010 | 894 |
+| Feedback genérico | 1.253 | 1.085 | 916 |
+| Ítems débiles | 1.622 (88 %) | 1.406 (68 %) | 1.216 (54 %) |
+| Texto tras cada respuesta (media) | 396 caracteres | 305 caracteres | 242 caracteres |
+| Etapas con 4 o más tipos de ejercicio | 0 | 36 | 72 |
+
+- **Las 36 etapas de la ola B:** 0 enunciados plantilla, 0 feedback genérico, 0 ítems débiles, 8 caracteres de media tras responder, 6 o 7 tipos por etapa, y el banco completo visto en el intento 3.
+- **Techos del ratchet** bajados a esos valores.
+
+### Presupuesto
+
+- **Arranque:** 390.973 B de JS (129.271 B gzip) y 204.844 B de CSS, sin cambios. Ningún banco entra en el arranque.
+- **Chunks diferidos:**
+
+  | Chunk | 10.3 | 10.5 |
+  | --- | --- | --- |
+  | `practice-tests` | 367 KB (125 KB gzip) | 205 KB (73 KB gzip) |
+  | `exercise-bank-en` | — | 180 KB (57 KB gzip) |
+  | `exercise-bank-ko` | — | 113 KB (34 KB gzip) |
+
+  Una sesión de práctica descarga `practice-tests` y el banco de su idioma: 385 KB en inglés o 318 KB en coreano, frente a lo que habría pesado un único chunk con los dos.
+- **Service worker:** el precache pasa de 1.772 a 1.962 KB (de 630 a 692 KB gzip), por el contenido nuevo; son 96 ficheros.
+
+### Verificación
+
+- **Vitest:** 1.542 pruebas, entre ellas el test jsdom de los pares mínimos.
+- **`tsc`, ESLint, arquitectura y build** en verde.
+- **e2e:** el recorrido del ciclo socrático usaba `en-reading-01`, que ahora tiene ítems escritos. Pasa a `en-reading-07`, que sigue con el adaptador (solo elección), desbloqueada con un test de nivel sembrado.
+- **Smoke y red visual (`VISUAL=1`):** 410/410. Las capturas no cambian.
+- **Dispositivos:** 150/150.
