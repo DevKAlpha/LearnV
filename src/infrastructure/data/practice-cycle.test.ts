@@ -54,6 +54,18 @@ describe("practice cycle", () => {
     expect(later.warmUp.every((item) => !stagePool(grammar, "en").some((own) => own.id === item.id))).toBe(true);
   });
 
+  it("practises the focus concepts first in a review of what is fading (10.6)", () => {
+    // en-grammar-03 is authored: three concepts. Focus on one; the cycle keeps its length.
+    const focus = ["en:zero-article"];
+    const plan = buildCycle({ stage: grammar, language: "en", warmUpPool, model: emptyLearnerModel, goal: 10, attempt: 1, day: "2026-11-25", now, focus });
+    const focusItems = stagePool(grammar, "en").filter((item) => item.concepts.includes("en:zero-article") && item.role !== "contrast");
+    expect(plan.guided).toHaveLength(5);
+    expect(plan.guided.slice(0, Math.min(5, focusItems.length)).every((item) => item.concepts.includes("en:zero-article"))).toBe(true);
+    // A focus the stage does not train changes nothing.
+    const plain = buildCycle({ stage: grammar, language: "en", warmUpPool, model: emptyLearnerModel, goal: 10, attempt: 1, day: "2026-11-25", now });
+    expect(buildCycle({ stage: grammar, language: "en", warmUpPool, model: emptyLearnerModel, goal: 10, attempt: 1, day: "2026-11-25", now, focus: ["ko:hada"] }).guided).toEqual(plain.guided);
+  });
+
   it("is the same session on reload and a different one on the next attempt", () => {
     const ids = (attempt: number) => buildCycle({ stage: grammar, language: "en", warmUpPool, model: emptyLearnerModel, goal: 5, attempt, day: "2026-11-25", now }).guided.map((item) => item.id).join();
     expect(ids(1)).toBe(ids(1));

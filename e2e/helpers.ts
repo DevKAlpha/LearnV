@@ -13,6 +13,7 @@ export const ROUTES = [
   "/study/hangul",
   "/study/writing-lab",
   "/study/level-test",
+  "/study/missions",
   "/tests/en",
   "/tests/ko",
   "/checklist",

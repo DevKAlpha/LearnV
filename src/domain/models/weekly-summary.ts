@@ -1,3 +1,4 @@
+import { conceptState, type LearnerModel } from "./learner-model";
 import { dayNumber, localDateKey, type LearningJourneyState, type LearningSkill } from "./learning-journey";
 
 export type WeekTotals = { minutes: number; practiceDays: number; practices: number; reviewed: number };
@@ -49,4 +50,25 @@ export function weeklySummary(journey: LearningJourneyState, reviewDays: Readonl
     .sort((a, b) => a.score - b.score)[0] ?? null;
 
   return { ...totals(0), from: shift(today, -6), to: today, previous: totals(1), weakest };
+}
+
+export type PracticeWeek = { cycles: number; firstTry: number; graded: number };
+
+/** Phase 10.6: the cycles of the week, first-try answers and the concepts mastered or fading now. */
+export type WeeklyReview = PracticeWeek & { previous: PracticeWeek; mastered: number; fading: number };
+
+/**
+ * The weekly review: practice cycles and first-try answers from the learner model's daily totals
+ * (this week and the one before, same windows as `weeklySummary`), plus how many concepts are
+ * mastered or fading today. Only recorded evidence; nothing is estimated.
+ */
+export function weeklyReview(model: LearnerModel, today: string, now: Date): WeeklyReview {
+  const end = dayNumber(today);
+  const week = (weeksBack: number): PracticeWeek => Object.entries(model.days).reduce((total, [day, stats]) => {
+    const offset = end - dayNumber(day);
+    if (offset < weeksBack * 7 || offset >= (weeksBack + 1) * 7) return total;
+    return { cycles: total.cycles + stats.cycles, firstTry: total.firstTry + stats.firstTry, graded: total.graded + stats.graded };
+  }, { cycles: 0, firstTry: 0, graded: 0 });
+  const states = Object.values(model.concepts).map((trace) => conceptState(trace, now));
+  return { ...week(0), previous: week(1), mastered: states.filter((state) => state === "mastered").length, fading: states.filter((state) => state === "fading").length };
 }

@@ -126,6 +126,14 @@ describe("LearnV entries", () => {
       .toEqual({ completedDocuments: ["passport", "essay"] });
   });
 
+  it("keeps the first stamp of a mission completed on two devices (10.6)", () => {
+    const local = JSON.stringify({ version: 1, stamps: { "en-email-office": "2026-11-20T10:00:00.000Z" } });
+    const remote = JSON.stringify({ version: 1, stamps: { "en-email-office": "2026-11-18T10:00:00.000Z", "ko-notice-dorm": "2026-11-19T10:00:00.000Z" } });
+    expect(JSON.parse(mergeStoredText("learnv-missions-v1", null, local, remote, "local")!)).toEqual({
+      version: 1, stamps: { "en-email-office": "2026-11-18T10:00:00.000Z", "ko-notice-dorm": "2026-11-19T10:00:00.000Z" },
+    });
+  });
+
   it("falls back to the readable copy when one is corrupted", () => {
     expect(mergeStoredText("learnv-x-v1", null, "{oops", '{"a":1}', "local")).toBe('{"a":1}');
   });

@@ -235,6 +235,24 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
+test("a mission is stamped only when its checks pass (10.6)", async ({ page }) => {
+  await prepare(page);
+  await openReady(page, "/study/missions/en-describe-desk");
+  const text = page.getByRole("textbox", { name: "Tu texto" });
+  await text.fill("A desk with a notebook.");
+  await page.getByRole("button", { name: "Comprobar" }).click();
+  // A failed check gets a guiding question, never the fix; the model is offered after the attempt.
+  await expect(page.locator("[data-check=\"chunks\"][data-passed=\"false\"]")).toContainText("¿Qué expresión de la lista");
+  await expect(page.getByText("Ver un modelo")).toBeVisible();
+  await text.fill("In the middle of the picture there is an open notebook with a purple bookmark. On the left there is a long pencil, and next to it there is a small ink pot. On the right there is a purple passport with a globe on the cover, and a pen is lying on top of it. In the background there is an ID card. The scene suggests that someone is preparing documents for a trip.");
+  await page.getByRole("button", { name: "Comprobar" }).click();
+  await expect(page.getByText("Misión cumplida: sellada con la fecha de hoy.")).toBeVisible();
+  const results = await new AxeBuilder({ page }).include("#main-content").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical").map((violation) => violation.id)).toEqual([]);
+  const stamps = await page.evaluate(() => JSON.parse(localStorage.getItem("learnv-missions-v1") ?? "{}").stamps);
+  expect(Object.keys(stamps)).toEqual(["en-describe-desk"]);
+});
+
 test("a review session schedules a card and updates today's count", async ({ page }) => {
   await prepare(page);
   await openReady(page, "/study/review");

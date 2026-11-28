@@ -23,6 +23,7 @@ const loadWrittenSimulatorPage = recoverable(() => import("@/features/study/pres
 const loadReviewPage = recoverable(() => import("@/features/study/presentation/pages/ReviewPage").then((module) => ({ default: module.ReviewPage })));
 const loadHangulPage = recoverable(() => import("@/features/study/presentation/pages/HangulPage").then((module) => ({ default: module.HangulPage })));
 const loadWritingLabPage = recoverable(() => import("@/features/study/presentation/pages/WritingLabPage").then((module) => ({ default: module.WritingLabPage })));
+const loadMissionsPage = recoverable(() => import("@/features/study/presentation/pages/MissionsPage").then((module) => ({ default: module.MissionsPage })));
 const loadPlacementPage = recoverable(() => import("@/features/study/presentation/pages/PlacementPage").then((module) => ({ default: module.PlacementPage })));
 const loadTestPathPage = recoverable(() => import("@/features/study/presentation/pages/TestPathPage").then((module) => ({ default: module.TestPathPage })));
 const loadCycleSessionPage = recoverable(() => import("@/features/study/presentation/pages/CycleSessionPage").then((module) => ({ default: module.CycleSessionPage })));
@@ -38,6 +39,7 @@ const WrittenSimulatorPage = lazy(loadWrittenSimulatorPage);
 const ReviewPage = lazy(loadReviewPage);
 const HangulPage = lazy(loadHangulPage);
 const WritingLabPage = lazy(loadWritingLabPage);
+const MissionsPage = lazy(loadMissionsPage);
 const PlacementPage = lazy(loadPlacementPage);
 const TestPathPage = lazy(loadTestPathPage);
 const CycleSessionPage = lazy(loadCycleSessionPage);
@@ -57,6 +59,7 @@ export async function preloadAppRoute(pathname: string): Promise<boolean> {
     else if (pathname === "/study/hangul") await loadHangulPage.preload();
     else if (pathname === "/study/writing-lab") await loadWritingLabPage.preload();
     else if (pathname === "/study/level-test") await loadPlacementPage.preload();
+    else if (/^\/study\/missions(?:\/[\w-]+)?$/.test(pathname)) await loadMissionsPage.preload();
     else if (/^\/tests\/(en|ko)$/.test(pathname)) await loadTestPathPage.preload();
     else if (/^\/tests\/(en|ko)\/.+/.test(pathname)) await loadCycleSessionPage.preload();
     else if (pathname === "/checklist") await loadChecklistPage.preload();
@@ -90,6 +93,8 @@ export function AppRoutes({ location, progress, learning }: AppRoutesProps) {
       <Route path="/study/hangul" element={<HangulPage />} />
       <Route path="/study/writing-lab" element={<WritingLabPage />} />
       <Route path="/study/level-test" element={<PlacementPage />} />
+      <Route path="/study/missions" element={<MissionsPage />} />
+      <Route path="/study/missions/:missionId" element={<MissionsPage />} />
       <Route path="/tests/:language" element={<TestPathPage />} />
       <Route path="/tests/:language/:stageId" element={<CycleSessionPage />} />
       {!isLearningQa && <Route path="/checklist" element={<ChecklistPage {...progress} />} />}

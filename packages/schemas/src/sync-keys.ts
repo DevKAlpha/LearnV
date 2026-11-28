@@ -45,6 +45,7 @@ export const DRAFT_KEYS = [
   "learnv-written-simulator-v1",
   "learnv-interview-practice-v1",
   "learnv-writing-lab-v1",
+  "learnv-mission-drafts-v1",
 ] as const;
 
 const matches = (key: string, name: string) => key === name || key.startsWith(`${name}:`);

@@ -79,6 +79,6 @@ describe("profile panels", () => {
     expect(container.querySelector('[data-sticker="tulip"]')?.getAttribute("data-held")).toBe("true");
     expect(container.querySelector('[data-sticker="streak-7"]')?.getAttribute("data-held")).toBe("true");
     expect(container.querySelector('[data-sticker="credit"]')?.textContent).toContain("Mira bien quién hizo LearnV.");
-    expect(screen.getByText("2 de 16")).toBeTruthy();
+    expect(screen.getByText("2 de 19")).toBeTruthy();
   });
 });

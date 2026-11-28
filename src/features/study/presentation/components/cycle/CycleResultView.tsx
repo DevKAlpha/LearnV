@@ -2,15 +2,19 @@ import "@/styles/advanced-path.css";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "@/application/i18n/I18nContext";
-import type { CycleState, CycleSummary } from "@/domain/models/cycle-session";
+import { companionState } from "@/domain/models/companion";
+import { conceptToRevisit, type CycleState, type CycleSummary } from "@/domain/models/cycle-session";
 import { acceptedAnswers, helpText, type HelpLocale } from "@/domain/models/exercise";
 import type { StageProgress, TestLanguage, TestStage } from "@/domain/models/language-test";
 import { itemOutcome } from "@/domain/models/socratic";
+import { conceptLabels } from "@/infrastructure/data/exercises/concept-labels";
 import { getLanguagePath, getNextLanguageStage } from "@/infrastructure/data/language-paths";
 import { advancedPathCopy } from "@/infrastructure/i18n/advanced-path-copy";
 import type { CycleCopy } from "@/infrastructure/i18n/cycle-copy";
+import { motivationCopy } from "@/infrastructure/i18n/motivation-copy";
 import { celebrate } from "@/shared/effects/celebrate";
 import { AppIcon } from "@/shared/ui/AppIcon";
+import { Companion } from "@/shared/ui/Companion";
 import { LanguageCulture } from "@/shared/ui/LanguageCulture";
 import { getLanguagePathHref } from "../learning-path-layout";
 import { SpiralLearningNote } from "../SpiralLearningNote";
@@ -37,6 +41,12 @@ export function CycleResultView({ language, stage, state, summary, trackProgress
   const nextStage = getNextLanguageStage(language, stage.id, trackProgress);
   const promoted = summary.passed && !isAdvancedStage && path.advancedUnlocked;
   const method = state.production?.method ?? "none";
+  // Phase 10.6: one line to close the cycle, where to start tomorrow.
+  const reflection = motivationCopy[locale].reflection;
+  const revisit = conceptToRevisit(state.records);
+  const revisitLabel = revisit ? conceptLabels[revisit] : undefined;
+  const buddy = companionState({ place: "result", firstTry: summary.firstTry, total: summary.total });
+  const revisitName = revisit ? (revisitLabel ? helpText(revisitLabel, help) : motivationCopy[locale].mastery.general(app.analysis.skillLabels[stage.skill])) : null;
   const celebrated = useRef(false);
   useEffect(() => {
     if (!summary.passed || celebrated.current) return;
@@ -62,6 +72,8 @@ export function CycleResultView({ language, stage, state, summary, trackProgress
         <span className="result-correct-count">{copy.outcomeLine(summary.firstTry, summary.assisted, summary.explained)}{summary.unsolved ? ` · ${copy.unsolved(summary.unsolved)}` : ""}</span>
         {summary.sure.total > 0 && <p className="cycle-calibration">{copy.calibration(summary.sure.right, summary.sure.total)}</p>}
         {reviewCount > 0 && <p className="cycle-calibration">{copy.toReview(reviewCount)}</p>}
+        <Companion size="sm" pose={buddy.pose} message={motivationCopy[locale].companion.messages[buddy.message](0)} />
+        <p className="cycle-calibration" data-cycle-reflection><strong>{reflection.title}:</strong> {revisitName ? reflection.focus(revisitName) : reflection.allFirst}</p>
       </header>
 
       <section className="production-review" aria-labelledby="production-review-title">

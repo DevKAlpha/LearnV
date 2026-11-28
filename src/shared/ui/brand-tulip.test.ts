@@ -7,6 +7,9 @@ import { appIconSvg, FAVICON_TULIP, faviconSvg, loaderTulipSvg, TULIP } from "./
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (path: string) => readFileSync(join(repo, path), "utf8").replace(/\r\n/g, "\n");
 
+/** The companion poses are generated from brand-tulip.ts, like the favicon (Phase 10.6). */
+const generatedCompanion = (path: string) => path.startsWith(join("public", "illustrations", "companion"));
+
 function files(directory: string, pattern: RegExp): string[] {
   return readdirSync(join(repo, directory), { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);
@@ -19,9 +22,15 @@ describe("brand tulip", () => {
     expect(read("public/favicon.svg")).toBe(`${faviconSvg()}\n`);
   });
 
+  it("generates the companion poses from the same tulip (scripts/companion-art.mjs)", () => {
+    const poses = files(join("public", "illustrations", "companion"), /\.svg$/);
+    expect(poses).toHaveLength(6);
+    for (const path of poses) expect(read(path)).toContain(TULIP.bloom);
+  });
+
   it("draws each tulip shape in one file only", () => {
     const sources = [...files("src", /\.(tsx?|css)$/), ...files("public", /\.svg$/), "index.html"]
-      .filter((path) => !path.endsWith("brand-tulip.ts") && !path.endsWith(".test.ts") && path !== join("public", "favicon.svg"));
+      .filter((path) => !path.endsWith("brand-tulip.ts") && !path.endsWith(".test.ts") && path !== join("public", "favicon.svg") && !generatedCompanion(path));
     const copies = sources.filter((path) => {
       const text = read(path);
       return text.includes(TULIP.bloom) || text.includes(FAVICON_TULIP.bloom);

@@ -21,6 +21,8 @@ const GksCycleCard = lazy(() => import("@/shared/ui/GksCycleCard").then((module)
 // Immersion cards: lazy, the word list and festival lessons never reach the startup bundle.
 const WordOfDayCard = lazy(() => import("@/features/home/presentation/WordOfDayCard").then((module) => ({ default: module.WordOfDayCard })));
 const CulturalCalendarCard = lazy(() => import("@/features/home/presentation/CulturalCalendarCard").then((module) => ({ default: module.CulturalCalendarCard })));
+// Phase 10.6: the companion and the challenges; lazy, with a reserved height so nothing shifts.
+const MotivationCard = lazy(() => import("@/features/home/presentation/MotivationCard").then((module) => ({ default: module.MotivationCard })));
 const MilestoneVolumes = lazy(() => import("@/features/home/presentation/MilestoneVolumes").then((module) => ({ default: module.MilestoneVolumes })));
 
 type Props = {
@@ -86,6 +88,8 @@ export function HomePage({ score, progress, toggleTask, learning }: Props) {
           <DailyPlanCard ticked={progress.completedTasks} toggle={toggleTask} streak={learning.journey.currentStreak} shieldUsed={learning.shieldUsedThisWeek} onStatus={setPlan} />
         </Suspense>
       </section>
+
+      <Suspense fallback={<div style={{ minHeight: 320 }} aria-hidden="true" />}><MotivationCard journey={learning.journey} planComplete={planDone} /></Suspense>
 
       {!isLearningQa && <Suspense fallback={null}><GksCycleCard /></Suspense>}
 

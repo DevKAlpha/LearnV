@@ -4,16 +4,18 @@ import "@/styles/advanced-path.css";
 import "@/styles/spiral-learning.css";
 import "@/styles/tailwind-study.css";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { useLanguageTestProgress } from "@/application/controllers/useLanguageTestProgress";
 import { useExerciseBanks } from "@/application/controllers/useExerciseBanks";
 import { saveCycle, useLearnerModel, useStudyPlan } from "@/application/controllers/usePracticeCycle";
 import { buildCycle, stageInputKind, stagePool, type CycleGoal } from "@/domain/models/cycle";
+import { companionState } from "@/domain/models/companion";
 import { applyEvidence, cycleProgress, cycleReducer, initialCycleState, itemsToReview, summarizeCycle } from "@/domain/models/cycle-session";
 import { helpLocaleOf, helpText } from "@/domain/models/exercise";
 import { checkAnswer, draftText, isDraftReady, type Draft } from "@/domain/models/item-check";
 import type { TestStage } from "@/domain/models/language-test";
+import { fadingConcepts } from "@/domain/models/learner-model";
 import { localDateKey } from "@/domain/models/learning-journey";
 import { removedOptions, shouldAskWhy } from "@/domain/models/socratic";
 import { getLanguageStage, isLanguageStageUnlocked } from "@/infrastructure/data/language-paths";
@@ -23,7 +25,9 @@ import { withExercises } from "@/infrastructure/data/exercises/attach";
 import type { ExerciseBanks } from "@/infrastructure/data/exercises/load";
 import { advancedPathCopy } from "@/infrastructure/i18n/advanced-path-copy";
 import { cycleCopy } from "@/infrastructure/i18n/cycle-copy";
+import { motivationCopy } from "@/infrastructure/i18n/motivation-copy";
 import { AppIcon } from "@/shared/ui/AppIcon";
+import { Companion } from "@/shared/ui/Companion";
 import { LanguageCulture } from "@/shared/ui/LanguageCulture";
 import { LoadingSkeleton } from "@/shared/ui/LoadingSkeleton";
 import { getMotionScrollBehavior } from "@/shared/ui/motion-preferences";
@@ -73,13 +77,16 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
   const [attempt] = useState(() => (trackProgress[stage.id]?.attempts ?? 0) + 1);
   const [startModel] = useState(model);
   const [now] = useState(() => new Date());
+  // "Review what is fading" (mastery map, Phase 10.6): this cycle practises the fading concepts first.
+  const [searchParams] = useSearchParams();
+  const [focus] = useState(() => searchParams.get("focus") === "fading" ? fadingConcepts(startModel, now) : []);
   const { plan: studyPlan, setGoal: setStudyGoal } = useStudyPlan();
   const [goal, setGoal] = useState<CycleGoal>(studyPlan.goal);
   const [timed, setTimed] = useState(false);
   const warmUpPool = useMemo(() => Object.entries(trackProgress)
     .filter(([id, entry]) => id !== stage.id && entry.attempts > 0)
     .flatMap(([id]) => { const other = getLanguageStage(language, id); return other ? stagePool(withExercises(other, banks[id]), language) : []; }), [trackProgress, stage.id, language, banks]);
-  const plan = useMemo(() => buildCycle({ stage, language, warmUpPool, model: startModel, goal, attempt, day: localDateKey(now), now }), [stage, language, warmUpPool, startModel, goal, attempt, now]);
+  const plan = useMemo(() => buildCycle({ stage, language, warmUpPool, model: startModel, goal, attempt, day: localDateKey(now), now, focus }), [stage, language, warmUpPool, startModel, goal, attempt, now, focus]);
   const inputKind = stageInputKind(stage);
 
   const [state, dispatch] = useReducer(cycleReducer, initialCycleState);
@@ -104,6 +111,8 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
 
   const record = state.phase === "items" ? state.records[state.index] : undefined;
   const solved = Boolean(record?.progress.solved);
+  // Phase 10.6: the companion is curious while a guiding question is open, focused otherwise.
+  const buddy = companionState({ place: "cycle", rungShown: Boolean(record && record.progress.rungsShown > 0 && !solved) });
   const applyPlan = state.plan?.apply ?? plan.apply;
   const spokenModel = stage.productionTask.speakingModel ?? stage.questions[0]?.passage ?? stage.productionTask.prompt;
   const inputAudio = inputKind === "script" || (inputKind === "authored" && Boolean(stage.input?.audio));
@@ -224,6 +233,7 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
             removed={removedOptions(record.item, record.progress)} locale={locale} copy={copy} stageId={stage.id} labelId="cycle-item-title"
             onTranscript={() => dispatch({ type: "transcript" })} />
           <ItemCoach record={record} locale={locale} copy={copy} onWhy={(choice) => dispatch({ type: "why", choice })} />
+          <Companion size="sm" pose={buddy.pose} message={motivationCopy[locale].companion.messages[buddy.message](0)} />
         </section>
       )}
       {state.phase === "apply" && (

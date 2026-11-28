@@ -52,6 +52,17 @@ type DailyHabitCopy = {
     nextStage: (language: string, order: number, skill: string) => string;
     nextNone: string;
     evidence: string;
+    /** Phase 10.6: the weekly review. */
+    review: {
+      title: string;
+      cycles: (value: number, previous: number) => string;
+      firstTry: (rate: number | null, answers: number, previous: number | null) => string;
+      concepts: (mastered: number, fading: number) => string;
+      intention: (sentence: string, days: number) => string;
+      noIntention: string;
+      /** One reflection question per week, chosen by the week. */
+      questions: string[];
+    };
   };
   reminders: {
     title: string;
@@ -145,6 +156,20 @@ export const dailyHabitCopy: Record<Locale, DailyHabitCopy> = {
       nextStage: (language, order, skill) => `${language}: etapa ${order} de ${skill}`,
       nextNone: "Has completado las rutas disponibles: repasa y prepara la entrevista.",
       evidence: "Solo con datos de este dispositivo: tiempo activo, prácticas y repasos.",
+      review: {
+        title: "Revisión de la semana",
+        cycles: (value, previous) => `Ciclos de práctica: ${value} (semana anterior: ${previous}).`,
+        firstTry: (rate, answers, previous) => rate === null ? "Aún no hay respuestas corregidas esta semana." : `A la primera: ${rate} % de ${answers} respuestas${previous === null ? "" : ` (semana anterior: ${previous} %)`}.`,
+        concepts: (mastered, fading) => `Conceptos dominados: ${mastered} · se están olvidando: ${fading}.`,
+        intention: (sentence, days) => `Tu intención: «${sentence}» Días con práctica: ${days} de 7.`,
+        noIntention: "Aún no has elegido cuándo y dónde practicas: puedes hacerlo en el plan de hoy, en Inicio.",
+        questions: [
+          "¿Qué te funcionó esta semana? Mantenlo y cambia solo una cosa.",
+          "¿Qué concepto te costó más? Empieza por él en tu próximo ciclo.",
+          "¿En qué momento te resultó más fácil practicar? Fija ese momento para la semana que viene.",
+          "¿Qué pista te ayudó más? Intenta hacerte esa pregunta antes de pedirla.",
+        ],
+      },
     },
     reminders: {
       title: "Recordatorios y calendario",
@@ -236,6 +261,20 @@ export const dailyHabitCopy: Record<Locale, DailyHabitCopy> = {
       nextStage: (language, order, skill) => `${language}: ${skill} stage ${order}`,
       nextNone: "You have completed the available paths: review and prepare the interview.",
       evidence: "Only data from this device: active time, practice and reviews.",
+      review: {
+        title: "Weekly review",
+        cycles: (value, previous) => `Practice cycles: ${value} (previous week: ${previous}).`,
+        firstTry: (rate, answers, previous) => rate === null ? "No checked answers yet this week." : `First time: ${rate}% of ${answers} answers${previous === null ? "" : ` (previous week: ${previous}%)`}.`,
+        concepts: (mastered, fading) => `Concepts mastered: ${mastered} · fading: ${fading}.`,
+        intention: (sentence, days) => `Your intention: “${sentence}” Days with practice: ${days} of 7.`,
+        noIntention: "You have not chosen when and where you practise yet: you can do it in today's plan, on Home.",
+        questions: [
+          "What worked for you this week? Keep it and change just one thing.",
+          "Which concept was hardest? Start with it in your next cycle.",
+          "When was it easiest to practise? Fix that moment for next week.",
+          "Which hint helped you most? Try asking yourself that question before you ask for it.",
+        ],
+      },
     },
     reminders: {
       title: "Reminders and calendar",
@@ -327,6 +366,20 @@ export const dailyHabitCopy: Record<Locale, DailyHabitCopy> = {
       nextStage: (language, order, skill) => `${language}: ${skill} ${order}단계`,
       nextNone: "열린 경로를 모두 마쳤습니다. 복습하고 면접을 준비하세요.",
       evidence: "이 기기의 데이터만 사용합니다: 활동 시간, 연습, 복습.",
+      review: {
+        title: "주간 돌아보기",
+        cycles: (value, previous) => `연습 사이클: ${value}회 (지난주: ${previous}회)`,
+        firstTry: (rate, answers, previous) => rate === null ? "이번 주에는 아직 채점된 답이 없습니다." : `한 번에 맞힌 비율: ${answers}개 중 ${rate}%${previous === null ? "" : ` (지난주: ${previous}%)`}`,
+        concepts: (mastered, fading) => `익힌 개념: ${mastered}개 · 잊어 가는 개념: ${fading}개`,
+        intention: (sentence, days) => `나의 실천 계획: “${sentence}” 연습한 날: 7일 중 ${days}일`,
+        noIntention: "아직 언제, 어디에서 공부할지 정하지 않았습니다. 홈의 오늘 계획에서 정할 수 있습니다.",
+        questions: [
+          "이번 주에 무엇이 도움이 됐나요? 그것은 유지하고 한 가지만 바꿔 보세요.",
+          "어떤 개념이 가장 어려웠나요? 다음 사이클은 그 개념부터 시작하세요.",
+          "언제 연습하기가 가장 쉬웠나요? 다음 주에도 그 시간을 정해 두세요.",
+          "어떤 힌트가 가장 도움이 됐나요? 힌트를 보기 전에 스스로 그 질문을 해 보세요.",
+        ],
+      },
     },
     reminders: {
       title: "알림과 캘린더",

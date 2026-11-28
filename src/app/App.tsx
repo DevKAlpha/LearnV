@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router-dom";
 import { useGksProgress } from "@/application/controllers/useGksProgress";
 import { useLearningErrorDiagnostics } from "@/application/controllers/useLearningErrorDiagnostics";
 import { useLearningJourney } from "@/application/controllers/useLearningJourney";
-import { useStudyReminder } from "@/application/controllers/useStudyReminder";
 import { useAccountAutoSync } from "@/application/controllers/useAccountAutoSync";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { isImmersiveLearningRoute, resolveLearningLocale } from "@/application/i18n/learning-locale";
@@ -32,6 +31,7 @@ import { FloatingTools } from "@/app/layout/FloatingTools";
 import "@/styles/learning-floating-tools.css";
 
 const SectionTour = lazy(() => import("@/app/layout/SectionTour").then((module) => ({ default: module.SectionTour })));
+const ReminderScheduler = lazy(() => import("@/app/layout/ReminderScheduler").then((module) => ({ default: module.ReminderScheduler })));
 
 export function App() {
   const progress = useGksProgress();
@@ -39,7 +39,6 @@ export function App() {
   const location = useLocation();
   useLearningErrorDiagnostics(location.pathname);
   const learning = useLearningJourney(location.pathname);
-  useStudyReminder(learning.journey.activeDates, locale);
   useAccountAutoSync();
   const learningLocale = resolveLearningLocale(location.pathname);
   const isImmersiveLearningExperience = isImmersiveLearningRoute(location.pathname);
@@ -123,6 +122,7 @@ export function App() {
       </FloatingTools>
 
       {tourReady && visuallyReadyRoute === location.pathname && <Suspense fallback={null}><SectionTour /></Suspense>}
+      {tourReady && <Suspense fallback={null}><ReminderScheduler activeDates={learning.journey.activeDates} locale={locale} /></Suspense>}
     </div>
   );
 }

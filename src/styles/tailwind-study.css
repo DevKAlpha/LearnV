@@ -34,6 +34,11 @@
 @source "../features/documents/presentation/DocumentSchedule.tsx";
 @source "../shared/ui/DailyReviewCard.tsx";
 @source "../features/home/presentation/DailyPlanCard.tsx";
+@source "../features/home/presentation/StudyIntention.tsx";
+@source "../features/study/presentation/components/MasteryMap.tsx";
+@source "../features/study/presentation/pages/MissionsPage.tsx";
+@source "../features/study/presentation/components/MissionsEntry.tsx";
+@source "../features/home/presentation/MotivationCard.tsx";
 @source "../features/task-board/presentation/TaskBoardToday.tsx";
 @source "../features/profile/presentation/WeeklySummaryCard.tsx";
 @source "../features/profile/presentation/RemindersPanel.tsx";

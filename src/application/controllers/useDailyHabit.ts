@@ -6,7 +6,7 @@ import type { LearningJourneyState } from "@/domain/models/learning-journey";
 import type { StageProgress, TestLanguage } from "@/domain/models/language-test";
 import { buildSession } from "@/domain/models/review-deck";
 import type { BoardTask } from "@/domain/models/task-board";
-import { weeklySummary } from "@/domain/models/weekly-summary";
+import { weeklyReview, weeklySummary } from "@/domain/models/weekly-summary";
 import { isLearningQa } from "@/application/qa/qa-learning-scope";
 import { boardSuggestionStore } from "@/infrastructure/data/board-suggestion-store";
 import { documents } from "@/infrastructure/data/gks-2026";
@@ -94,6 +94,15 @@ export function useBoardSuggestions(existing: readonly BoardTask[]) {
 }
 
 /** The last seven days against the previous seven (see `weeklySummary`). */
+/** Phase 10.6: cycles, first-try answers and concept states of the week, from the learner model. */
+export function useWeeklyReview() {
+  const today = useLocalToday();
+  const model = useLocalStore(learnerModelStore);
+  const plan = useLocalStore(studyPlanStore);
+  const review = useMemo(() => weeklyReview(model, today, new Date(`${today}T12:00:00`)), [model, today]);
+  return { review, plan, today };
+}
+
 export function useWeeklySummary(journey: LearningJourneyState) {
   const today = useLocalToday();
   const review = useLocalStore(reviewStore);

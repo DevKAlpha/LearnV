@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CyclePlan } from "./cycle";
-import { applyCycleToModel, applyEvidence, cycleProgress, cycleReducer, initialCycleState, itemsToReview, summarizeCycle, type CycleState } from "./cycle-session";
+import { applyCycleToModel, applyEvidence, conceptToRevisit, cycleProgress, cycleReducer, initialCycleState, itemsToReview, summarizeCycle, type CycleState } from "./cycle-session";
 import type { ExerciseItem } from "./exercise";
 import { checkAnswer } from "./item-check";
 import { emptyLearnerModel } from "./learner-model";
@@ -65,6 +65,18 @@ describe("practice cycle session", () => {
     const summary = summarizeCycle(state, 70);
     expect(summary).toMatchObject({ score: 50, firstTry: 1, assisted: 1, explained: 1, total: 3, passed: false, productionVerified: true });
     expect(itemsToReview(state.records).map((item) => item.id)).toEqual(["w", "b", "c"]);
+  });
+
+  it("names the concept that needed the most help, for tomorrow (10.6)", () => {
+    let state = start(plan([choice("a", "en:a"), choice("b", "en:b"), choice("c", "en:a"), choice("d", "en:c")]));
+    state = cycleReducer(pick(pick(state, 1), 0), { type: "next" }); // en:a, one hint
+    state = cycleReducer(pick(pick(pick(pick(state, 1), 2), 3), 0), { type: "next" }); // en:b, explanation
+    state = cycleReducer(pick(state, 0), { type: "next" }); // en:a, first try
+    state = pick(state, 0); // en:c, first try
+    expect(conceptToRevisit(state.records)).toBe("en:b");
+    let clean = start(plan([choice("a"), choice("b")]));
+    clean = pick(cycleReducer(pick(clean, 0), { type: "next" }), 0);
+    expect(conceptToRevisit(clean.records)).toBeNull();
   });
 
   it("never passes without verified production", () => {

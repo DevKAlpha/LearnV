@@ -208,6 +208,25 @@ export function itemsToReview(records: readonly ItemRecord[]): ExerciseItem[] {
 }
 
 /**
+ * The reflection at the end of a cycle (Phase 10.6): the concept that needed the most help, to
+ * start with tomorrow. Explanations weigh more than hints; ties go to the first one met. Null when
+ * every graded item was solved first time.
+ */
+export function conceptToRevisit(records: readonly ItemRecord[]): string | null {
+  const weight = new Map<string, number>();
+  for (const entry of records) {
+    if (!entry.graded) continue;
+    const outcome = itemOutcome(entry.item, entry.progress);
+    const cost = outcome === "first-try" ? 0 : outcome === "assisted" ? 1 : 2;
+    if (cost === 0) continue;
+    for (const concept of entry.item.concepts) weight.set(concept, (weight.get(concept) ?? 0) + cost);
+  }
+  let best: string | null = null;
+  for (const [concept, value] of weight) if (best === null || value > weight.get(best)!) best = concept;
+  return best;
+}
+
+/**
  * Closes a cycle in the learner model: one answer per graded item (Socratic evidence), one FSRS
  * review per concept with the worst outcome of the cycle, and today's totals.
  * Items never answered (time ran out first) are left out.

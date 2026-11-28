@@ -16,6 +16,8 @@ import { AppIcon } from "@/shared/ui/AppIcon";
 import { LoadingSkeleton } from "@/shared/ui/LoadingSkeleton";
 
 const LearningAnalysisPanel = lazy(() => import("@/features/study/presentation/components/LearningAnalysisPanel").then((module) => ({ default: module.LearningAnalysisPanel })));
+// Phase 10.6: lazy, with its own copy and the mission stamps.
+const MissionsEntry = lazy(() => import("@/features/study/presentation/components/MissionsEntry").then((module) => ({ default: module.MissionsEntry })));
 const AdaptiveRecommendationCenter = lazy(() => import("@/features/study/presentation/components/AdaptiveRecommendationCenter").then((module) => ({ default: module.AdaptiveRecommendationCenter })));
 
 export function StudyPage({ learning }: { learning: LearningJourneyController }) {
@@ -168,6 +170,7 @@ export function StudyPage({ learning }: { learning: LearningJourneyController })
             <Link to="/study/interviews">{copy.interview.entryAction}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>
           </section>
         </div>
+        <Suspense fallback={null}><MissionsEntry /></Suspense>
       </section>
     </div>
   );

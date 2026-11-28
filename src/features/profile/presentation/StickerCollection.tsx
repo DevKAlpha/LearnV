@@ -9,6 +9,7 @@ const FACES: Record<StickerId, string> = {
   "hangul-first": "가", "topik-bridge": "3", "c1-summit": "C1", "streak-7": "7", "streak-30": "30",
   seollal: "설", samiljeol: "3·1", "childrens-day": "🎈", chuseok: "🌕", "hangeul-day": "ㄱ",
   suneung: "✏️", "pepero-day": "11·11", dongji: "❄️", hwaiting: "💪", tulip: "🌷", credit: "💜",
+  "weekly-challenge": "주", "four-weeks": "4주", "season-challenge": "명절",
 };
 
 /** Every sticker, held or still hidden. Hidden ones show how to earn them: nothing is a dead end. */

@@ -8,7 +8,9 @@ import { useLocalStore } from "./useLocalStore";
 
 /** Shows a notification through the service worker when there is one (it also works installed). */
 export async function showStudyNotification(locale: Locale) {
-  const { title, body } = reminderNotificationCopy[locale];
+  const { title, body: plain } = reminderNotificationCopy[locale];
+  // The "when / where" intention, if the learner set one (loaded on demand: Phase 10.6).
+  const body = await import("./reminder-intention").then((module) => module.intentionReminder(locale)).catch(() => null) ?? plain;
   const options: NotificationOptions = { body, tag: "learnv-daily", icon: `${import.meta.env.BASE_URL}icons/icon-192.png` };
   const registration = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : undefined;
   if (registration) await registration.showNotification(title, options);

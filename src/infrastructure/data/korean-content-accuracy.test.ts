@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import type { ExerciseItem } from "../../domain/models/exercise";
 import { decompose, hasFinal } from "../../domain/models/hangul";
 import { exerciseBanks } from "./exercises";
+import { missions } from "./missions";
 
 // Facts about Hangul that must never regress in authored content.
 const files = ["learning-restart-lessons.ts", "foundation-practice-tests.ts", "extension-practice-tests.ts", "practice-tests.ts"]
@@ -35,7 +36,9 @@ function texts(item: ExerciseItem): string[] {
   }
 }
 // Phonetic transcriptions in brackets ([함니다]) show pronunciation, not spelling: left out.
-const allTexts = [...items.flatMap(texts), ...korean.flatMap((bank) => [bank.input?.audio ?? "", bank.input?.text ?? "", bank.task?.prompt ?? "", ...(bank.task?.chunks ?? [])])]
+// Phase 10.6: the Korean missions (model answers, notices and their options) are checked too.
+const missionTexts = missions.filter((mission) => mission.language === "ko").flatMap((mission) => [mission.model, mission.notice ?? "", ...(mission.questions ?? []).flatMap((question) => question.options)]);
+const allTexts = [...items.flatMap(texts), ...korean.flatMap((bank) => [bank.input?.audio ?? "", bank.input?.text ?? "", bank.task?.prompt ?? "", ...(bank.task?.chunks ?? [])]), ...missionTexts]
   .map((text) => text.replace(/\[[^\]]*\]/gu, ""))
   .filter(Boolean);
 

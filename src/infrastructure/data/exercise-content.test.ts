@@ -3,6 +3,7 @@ import { stagePool } from "../../domain/models/cycle";
 import { acceptedAnswers, type ExerciseItem, type Help } from "../../domain/models/exercise";
 import { normalizeTyped } from "../../domain/models/review-deck";
 import { exerciseBanks, withExercises } from "./exercises";
+import { conceptLabels } from "./exercises/concept-labels";
 import { practiceTestTracks } from "./practice-tests";
 
 /**
@@ -115,6 +116,23 @@ describe("authored exercise banks", () => {
         expect(stage!.input?.audio, stageId).toBeTruthy();
         expect(bank.task?.prompt, stageId).toBeTruthy();
       }
+    }
+  });
+});
+
+describe("concept labels (Phase 10.6)", () => {
+  const used = new Set(banks.flatMap(({ bank }) => Object.keys(bank.concepts)));
+
+  it("name every concept of the banks, and only those", () => {
+    expect([...used].filter((concept) => !conceptLabels[concept])).toEqual([]);
+    expect(Object.keys(conceptLabels).filter((concept) => !used.has(concept))).toEqual([]);
+  });
+
+  it("are short, in Spanish, and also in English for English concepts", () => {
+    for (const [concept, label] of Object.entries(conceptLabels)) {
+      expect.soft(label.es?.length ?? 0, concept).toBeGreaterThan(0);
+      expect.soft(label.es?.length ?? 99, concept).toBeLessThanOrEqual(48);
+      if (concept.startsWith("en:")) expect.soft(label.en?.length ?? 99, concept).toBeLessThanOrEqual(48);
     }
   });
 });

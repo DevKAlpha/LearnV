@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createLearningJourney, recordLearningEvent } from "./learning-journey";
-import { weeklySummary } from "./weekly-summary";
+import { emptyLearnerModel, recordAnswer, recordCycle, reviewConcepts, type LearnerModel } from "./learner-model";
+import { weeklyReview, weeklySummary } from "./weekly-summary";
 
 describe("weekly summary", () => {
   it("compares the last seven days with the seven before, from evidence only", () => {
@@ -23,5 +24,30 @@ describe("weekly summary", () => {
 
   it("has no weakest skill without scored practice", () => {
     expect(weeklySummary(createLearningJourney(), {}, "2026-11-14").weakest).toBeNull();
+  });
+});
+
+describe("weekly review", () => {
+  const now = new Date("2026-11-14T10:00:00.000Z");
+  const old = new Date("2026-09-01T10:00:00.000Z");
+  const item = (concept: string) => ({ id: concept.replace(":", "-"), concepts: [concept], level: 3 as const, kind: "choice" as const });
+
+  it("adds the cycles and first-try answers of each week and counts concepts by state", () => {
+    let model: LearnerModel = emptyLearnerModel;
+    model = recordCycle(model, "2026-11-14", { cycles: 1, firstTry: 5, graded: 6 });
+    model = recordCycle(model, "2026-11-08", { cycles: 2, firstTry: 7, graded: 12 });
+    model = recordCycle(model, "2026-11-07", { cycles: 1, firstTry: 2, graded: 6 });
+    for (let index = 0; index < 6; index++) model = recordAnswer(model, item("en:articles"), 1, now);
+    model = reviewConcepts(model, { "en:articles": 3 }, now);
+    model = reviewConcepts(recordAnswer(model, item("ko:particles"), 1, old), { "ko:particles": 3 }, old);
+    model = recordAnswer(model, item("en:since-for"), 0, now);
+
+    const review = weeklyReview(model, "2026-11-14", now);
+    expect(review).toMatchObject({ cycles: 3, firstTry: 12, graded: 18, mastered: 1, fading: 1 });
+    expect(review.previous).toEqual({ cycles: 1, firstTry: 2, graded: 6 });
+  });
+
+  it("is empty without practice", () => {
+    expect(weeklyReview(emptyLearnerModel, "2026-11-14", now)).toEqual({ cycles: 0, firstTry: 0, graded: 0, previous: { cycles: 0, firstTry: 0, graded: 0 }, mastered: 0, fading: 0 });
   });
 });

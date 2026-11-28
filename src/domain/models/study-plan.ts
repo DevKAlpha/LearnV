@@ -1,4 +1,4 @@
-import { CYCLE_GOALS, type CycleGoal } from "./cycle";
+import { CYCLE_GOALS, type CycleGoal } from "./cycle-goal";
 
 /**
  * The learner's study plan (Phase 10.4, `learnv-study-plan-v1`): the daily goal in minutes and an

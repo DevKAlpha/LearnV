@@ -1,3 +1,4 @@
+import type { CycleGoal } from "./cycle-goal";
 import { recentlySeen, selectItems, sessionSeed } from "./adaptive-selection";
 import { fromLegacyQuestion, type ExerciseItem, type ExerciseKind, type ItemLevel, type StageInput } from "./exercise";
 import type { ProductionTask, TestLanguage, TestStage } from "./language-test";
@@ -8,8 +9,7 @@ import { fadingConcepts, type LearnerModel } from "./learner-model";
  * contrast, adaptive guided items with the Socratic ladder, applying what was learned, reflection.
  * The learner picks 5, 10 or 20 minutes; only 20 asks for the stage's full production task.
  */
-export type CycleGoal = 5 | 10 | 20;
-export const CYCLE_GOALS: readonly CycleGoal[] = [5, 10, 20];
+export { CYCLE_GOALS, type CycleGoal } from "./cycle-goal";
 
 const SHAPE: Record<CycleGoal, { warmUp: number; guided: number }> = {
   5: { warmUp: 2, guided: 3 },
@@ -113,6 +113,11 @@ export function buildCycle(input: {
   attempt: number;
   day: string;
   now: Date;
+  /**
+   * Phase 10.6, "review what is fading": concepts to practise first. Guided items that train them
+   * are chosen before the rest; the cycle keeps its usual length.
+   */
+  focus?: readonly string[];
 }): CyclePlan {
   const { stage, language, model, goal, now } = input;
   const shape = SHAPE[goal];
@@ -129,7 +134,11 @@ export function buildCycle(input: {
   const fadingFirst = candidates.filter((item) => item.concepts.some((concept) => fading.has(concept)));
   const warmUp = selectItems(fadingFirst.length >= shape.warmUp ? fadingFirst : candidates, model, { count: shape.warmUp, seed: seed ^ 0x5bd1e995, now, tier: 2 });
 
-  const guided = selectItems(practice, model, { count: shape.guided, seed, now, exclude: recentlySeen(practice, model, 2 * shape.guided) });
+  const focus = new Set(input.focus ?? []);
+  const focused = practice.filter((item) => item.concepts.some((concept) => focus.has(concept)));
+  const first = focused.length ? selectItems(focused, model, { count: Math.min(shape.guided, focused.length), seed, now }) : [];
+  const rest = practice.filter((item) => !first.includes(item));
+  const guided = [...first, ...selectItems(rest, model, { count: shape.guided - first.length, seed, now, exclude: recentlySeen(rest, model, 2 * shape.guided) })];
   const apply = applyStep(stage, language, goal);
   const items = [...warmUp, ...(contrast ? [contrast] : []), ...guided];
   return {

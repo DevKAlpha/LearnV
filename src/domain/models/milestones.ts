@@ -11,13 +11,16 @@ export const volumeIds: readonly VolumeId[] = ["hangul-first", "topik-bridge", "
 export type ProgressStickerId = VolumeId | "streak-7" | "streak-30";
 export type EventStickerId = "seollal" | "chuseok" | "hangeul-day" | "childrens-day" | "suneung" | "samiljeol" | "pepero-day" | "dongji";
 export type SecretStickerId = "hwaiting" | "tulip" | "credit";
-export type StickerId = ProgressStickerId | EventStickerId | SecretStickerId;
-export type StoredStickerId = EventStickerId | SecretStickerId;
+/** Phase 10.6: earned by completing challenges (challenges.ts). */
+export type ChallengeStickerId = "weekly-challenge" | "four-weeks" | "season-challenge";
+export type StickerId = ProgressStickerId | EventStickerId | SecretStickerId | ChallengeStickerId;
+export type StoredStickerId = EventStickerId | SecretStickerId | ChallengeStickerId;
 
 export const stickerIds: readonly StickerId[] = [
   "hangul-first", "topik-bridge", "c1-summit", "streak-7", "streak-30",
   "seollal", "samiljeol", "childrens-day", "chuseok", "hangeul-day", "suneung", "pepero-day", "dongji",
   "hwaiting", "tulip", "credit",
+  "weekly-challenge", "four-weeks", "season-challenge",
 ];
 
 const storedIds = new Set<string>(stickerIds.filter((id) => !["hangul-first", "topik-bridge", "c1-summit", "streak-7", "streak-30"].includes(id)));

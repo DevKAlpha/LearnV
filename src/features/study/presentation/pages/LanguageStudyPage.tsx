@@ -1,5 +1,5 @@
 import "@/styles/routes/language-study-page.css";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLanguageTestProgress } from "@/application/controllers/useLanguageTestProgress";
 import { useI18n } from "@/application/i18n/I18nContext";
@@ -13,6 +13,9 @@ import { LanguageRestartModule } from "@/features/study/presentation/components/
 import { AppIcon } from "@/shared/ui/AppIcon";
 import { LanguageCulture } from "@/shared/ui/LanguageCulture";
 import { getMotionScrollBehavior } from "@/shared/ui/motion-preferences";
+
+// Lazy: the map needs the language's exercise banks and the learner model (Phase 10.6).
+const MasteryMap = lazy(() => import("@/features/study/presentation/components/MasteryMap").then((module) => ({ default: module.MasteryMap })));
 
 type LanguageStudyPageProps = {
   language: TestLanguage;
@@ -81,6 +84,7 @@ export function LanguageStudyPage({ language }: LanguageStudyPageProps) {
 
       <div id="language-tests">
         <TestTrackCards languages={[language]} introduction={<LanguageRestartModule key={language} language={language} />} />
+        <Suspense fallback={null}><MasteryMap language={language} /></Suspense>
       </div>
       <ResourceLibrary language={language} />
     </div>

@@ -12,7 +12,7 @@ export default stageExercises({
       q: h("¿Qué va justo antes: una preposición o un verbo como «want»?", "What comes right before it: a preposition, or a verb like 'want'?"),
       x: h("Tras preposición (in, about, forward to) va -ing: «interested in studying». Tras «want», «hope» o «plan» va to + verbo. «Enjoy» siempre lleva -ing.", "After a preposition (in, about, forward to) use -ing: 'interested in studying'. After 'want', 'hope' or 'plan' use to + verb. 'Enjoy' always takes -ing."),
     },
-    "en:linking": {
+    "en:linking-ideas": {
       q: h("¿Qué expresión convierte una experiencia pasada en la razón de tu plan?", "Which expression turns a past experience into the reason for your plan?"),
       x: h("«Which is why», «this led me to» o «as a result» conectan lo que hiciste con lo que quieres estudiar: es el hilo que buscan los evaluadores.", "'Which is why', 'this led me to' or 'as a result' connect what you did with what you want to study: the thread reviewers look for."),
     },
@@ -39,10 +39,10 @@ export default stageExercises({
     ["I have dreamed about this major since I was young.", h("Cualquiera podría decirlo: no muestra preparación.", "Anyone could say it: it shows no preparation.")],
     ["This university is famous, so I want to go there.", h("La fama no explica tu interés académico.", "Fame does not explain your academic interest.")],
   ], 0),
-  make.transform("en:linking", h("Une las dos frases con «which is why».", "Join the two sentences with 'which is why'."), "My project analysed Korean exports. I want to study in Seoul.", ["My project analysed Korean exports, which is why I want to study in Seoul", "My project analyzed Korean exports, which is why I want to study in Seoul"]),
+  make.transform("en:linking-ideas", h("Une las dos frases con «which is why».", "Join the two sentences with 'which is why'."), "My project analysed Korean exports. I want to study in Seoul.", ["My project analysed Korean exports, which is why I want to study in Seoul", "My project analyzed Korean exports, which is why I want to study in Seoul"]),
   make.spot("en:present-perfect", ["I", "study", "Korean", "since", "2023."], 1, "have studied"),
   make.spot("en:verb-patterns", ["I", "look", "forward", "to", "work", "with", "you."], 4, "working"),
-  make.order("en:linking", ["This", "experience", "led", "me", "to", "choose", "economics"]),
+  make.order("en:linking-ideas", ["This", "experience", "led", "me", "to", "choose", "economics"]),
   make.translate("en:present-perfect", "Vivo en Valencia desde 2020.", ["I have lived in Valencia since 2020", "I've lived in Valencia since 2020", "I have been living in Valencia since 2020", "I've been living in Valencia since 2020"], {
     diagnoses: [{ when: ["i live in valencia since 2020", "i am living in valencia since 2020"], why: h("¿Qué tiempo une en inglés el pasado con el presente?", "Which tense links the past with now in English?") }],
   }),

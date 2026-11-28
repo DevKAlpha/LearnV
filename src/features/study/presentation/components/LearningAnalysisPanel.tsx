@@ -1,8 +1,13 @@
 import "@/styles/routes/learning-analysis-panel.css";
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import type { LearningJourneyController } from "@/application/controllers/useLearningJourney";
+import { useLocalStore } from "@/application/controllers/useLocalStore";
 import { useI18n } from "@/application/i18n/I18nContext";
+import { conceptState } from "@/domain/models/learner-model";
 import type { SkillAnalysis } from "@/domain/models/learning-analysis";
+import { learnerModelStore } from "@/infrastructure/data/learner-model-store";
+import { motivationCopy } from "@/infrastructure/i18n/motivation-copy";
 import { resolveAppRoute } from "@/application/qa/qa-learning-scope";
 import { AppIcon } from "@/shared/ui/AppIcon";
 
@@ -14,8 +19,16 @@ function trendSymbol(trend: SkillAnalysis["trend"]) {
 }
 
 export function LearningAnalysisPanel({ learning }: { learning: LearningJourneyController }) {
-  const { copy } = useI18n();
+  const { copy, locale } = useI18n();
   const { analysis } = learning;
+  const mastery = motivationCopy[locale].mastery;
+  // Phase 10.6: concepts by state, from the learner model (the mastery maps show them one by one).
+  const model = useLocalStore(learnerModelStore);
+  const concepts = useMemo(() => {
+    const now = new Date();
+    const states = Object.values(model.concepts).map((trace) => conceptState(trace, now));
+    return { total: states.length, mastered: states.filter((state) => state === "mastered").length, fading: states.filter((state) => state === "fading").length };
+  }, [model]);
   const showPriority = Boolean(analysis.priority && (analysis.skills.length > 1 || analysis.priority.averageScore < 70));
   const showStrength = Boolean(analysis.strongest && (!showPriority || analysis.strongest.key !== analysis.priority?.key));
 
@@ -87,6 +100,13 @@ export function LearningAnalysisPanel({ learning }: { learning: LearningJourneyC
             ))}
           </div>
         </>
+      )}
+      {concepts.total > 0 && (
+        <p className="learning-analysis__mastery" data-analysis-mastery>
+          {mastery.summary(concepts.mastered, concepts.fading)}{" "}
+          <Link to="/study/english#mastery-map">{mastery.open(mastery.languages.en)}</Link>{" · "}
+          <Link to="/study/korean#mastery-map">{mastery.open(mastery.languages.ko)}</Link>
+        </p>
       )}
       <p className="learning-analysis__privacy"><span aria-hidden="true">⌁</span> {copy.analysis.privacy}</p>
     </section>

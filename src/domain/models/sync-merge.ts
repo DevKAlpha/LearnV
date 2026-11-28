@@ -187,6 +187,14 @@ export const syncMergeSpecs: Record<string, MergeSpec> = {
     rules: [[/^earned\.[^.]+$/, "min"]],
     finalize: (merged) => normalizeStickers(merged) as unknown as Json,
   },
+  "learnv-missions-v1": {
+    // A mission stamped on two devices keeps the first date (Phase 10.6).
+    rules: [[/^stamps\.[^.]+$/, "min"]],
+  },
+  "learnv-challenges-v1": {
+    // A challenge completed on two devices keeps the first date (Phase 10.6).
+    rules: [[/^(weeks|seasons)\.[^.]+$/, "min"]],
+  },
   "learnv-task-board-v1": {
     rules: [[/^tasks\.[^.]+$/, latestBy("updatedAt")]],
     // A new revision, so open tabs holding either copy notice the change before saving over it.
