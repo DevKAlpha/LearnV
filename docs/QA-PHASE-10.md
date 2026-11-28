@@ -361,3 +361,73 @@ Escucha, escritura y pronunciación, etapas 1–6, en inglés y coreano: 36 etap
 - **e2e nuevo** (etapa coreana propia): aviso visible, input con el audio propio y el vídeo opcional, axe sin violaciones serias y audio del ciclo durante los ítems.
 - **Smoke y red visual (`VISUAL=1`):** 409/409. Las capturas de rutas no cambian.
 - **Dispositivos:** 150/150.
+
+## 10.4 · Adaptación (2026-11-27)
+
+### Tarjetas de error que enseñan
+
+- **`mistakeSource`** (`domain/models/mistake-cards.ts`) convierte cada ítem que necesitó ayuda en una tarjeta de repaso, en su propio modo:
+
+  | Tipo de ítem | Tarjeta de repaso |
+  | --- | --- |
+  | Elección, escucha y par mínimo | Elección |
+  | Hueco, transformación y traducción | Escrita (`cloze`) |
+  | Encontrar el error | Escrita, con un hueco en la palabra errónea |
+  | Dictado | Dictado |
+  | Ordenar | Ordenar |
+  | Emparejar, diálogo, describir y shadowing | Sin tarjeta |
+
+- **Qué guarda cada tarjeta:**
+  - las preguntas guía de la escalera, como pistas;
+  - el porqué de cada opción y la lección en es/en;
+  - los conceptos y el tipo de ítem.
+- **Compatibilidad** (`learnv-review-v1` sigue en la versión 1):
+  - toda tarjeta lleva `options` y `correctIndex`: la respuesta correcta y la equivocada del propio alumno, que el ciclo guarda ahora (`ItemRecord.wrong`, `draftText`);
+  - un cliente anterior a 10.4 la lee como tarjeta de elección, así que ni la borra ni la elimina al sincronizar;
+  - el normalizador vuelve a elección si un modo no puede ejecutarse (un dictado sin audio, un orden sin bloques) y descarta los conceptos con un formato no válido.
+- **Repaso** (`ReviewPage`):
+  - el botón «Pedir una pista (n)» muestra las preguntas guía una a una;
+  - tras elegir una opción equivocada se ve «Por qué no»;
+  - el porqué correcto se une a la explicación;
+  - una tarjeta resuelta con pista no cuenta como acierto a la primera.
+
+### Plan diario v2 y `learnv-study-plan-v1`
+
+- **`study-plan.ts`:**
+  - la meta diaria (5, 10 o 20 minutos) y la intención «cuándo / dónde», ambas con chips fijos (6 + 6) y sin texto libre;
+  - la clave se sincroniza y entra en la copia del dispositivo.
+- **Meta:** el ciclo arranca con esa meta y, al empezar, guarda la que se haya elegido.
+- **Chips:** los de la intención llegan con la disciplina en 10.6.
+- **`buildDailyPlan`:**
+  - el ítem «etapa» pasa a «ciclo» de la meta (`minutes = goal`);
+  - indica cuántos conceptos se están olvidando y traerá el calentamiento;
+  - el repaso pide 5, 10 o 20 tarjetas según la meta.
+- **Día mínimo:** `planProgress` devuelve `minimum`, que se cumple con un ciclo de cualquier duración o 10 tarjetas. Home muestra «Día mínimo cumplido» o cómo cumplirlo.
+
+### Test de nivel
+
+- **Escucha** entra en `PLACEMENT_SKILLS` porque es receptiva; escritura y pronunciación siguen sin colocarse.
+- **`placementItems`** (`placement-items.ts`):
+  - saca los ítems de cada control del banco de la etapa (`stagePool`);
+  - la escucha solo usa ítems con audio propio, así que hoy tiene 2 controles: los de la ola A;
+  - baraja las opciones con una semilla fija.
+- **Transcripción:** abrirla durante una pregunta de escucha la cuenta como fallo.
+- **Priors:** `seedFromPlacement` registra cada respuesta como evidencia (1 o 0) en el modelo del alumno, sin revisión de memoria. El test sigue solo desbloqueando.
+- **Arranque:** `placement.ts` es parte del bundle de arranque (lo usa la comprobación de desbloqueo). Por eso la selección vive en `placement-items.ts`; si no, el arranque crecía 13,8 KB y se pasaba del presupuesto.
+
+### Verificación
+
+- **Vitest:** 1.395 pruebas.
+- **Pruebas nuevas:**
+  - tarjetas (ida y vuelta, compatibilidad con clientes antiguos, retorno a elección);
+  - `mistakeSource` por tipo;
+  - plan v2 (meta, conceptos que se olvidan, día mínimo);
+  - plan de estudio;
+  - ítems y priors del test de nivel;
+  - `draftText`.
+- **Build:** JS de arranque 390.983 B (+359) y 129.290 B gzip (+207); CSS sin cambios.
+- **e2e nuevo:** tarjeta de error sembrada, con pista y porqué de la opción. Home muestra el ciclo de 10 minutos y la línea del día mínimo.
+- **Smoke y red visual (`VISUAL=1`):** 410/410 tras aceptar 40 capturas.
+  - Las 40 son Home y `/study/level-test`, en 10 anchos y los dos temas.
+  - Los diffs se revisaron: solo hay texto que cambia de sitio (la línea del ciclo, la del día mínimo, y la intro y las reglas del test de nivel con la escucha). No hay cambios de color, borde ni sombra.
+- **Dispositivos:** 150/150.
