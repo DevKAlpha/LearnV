@@ -6,6 +6,8 @@ export const hangulCopy = {
     romanNote: "La romanización es solo una ayuda letra a letra; la pronunciación real cambia con las reglas de abajo.",
     vowelsTitle: "1 · Vocales", vowelsText: "Se escriben con ㅇ delante (ㅇ no suena al principio). Las vocales verticales van a la derecha de la consonante; las horizontales, debajo.",
     basicVowels: "Básicas", compoundVowels: "Compuestas",
+    pairsTitle: "Escucha la diferencia: ㅓ, ㅗ, ㅡ, ㅜ", pairsQuestion: "¿Qué has oído?",
+    pairsText: "Pulsa «Escuchar» y elige lo que has oído. ㅓ abre la boca con los labios relajados; ㅗ los redondea; ㅡ los estira; ㅜ los redondea hacia delante.",
     consonantsTitle: "2 · Consonantes", consonantsText: "Tres familias: simples, aspiradas (con soplo de aire) y tensas (dobles, sin aire y con más tensión). En español no existen las tensas.",
     plain: "Simples", aspirated: "Aspiradas", tense: "Tensas",
     tips: [
@@ -33,6 +35,8 @@ export const hangulCopy = {
     romanNote: "Romanization is a letter-by-letter aid only; real pronunciation changes with the rules below.",
     vowelsTitle: "1 · Vowels", vowelsText: "They are written with ㅇ in front (ㅇ is silent at the start). Vertical vowels go to the right of the consonant, horizontal ones below it.",
     basicVowels: "Basic", compoundVowels: "Compound",
+    pairsTitle: "Hear the difference: ㅓ, ㅗ, ㅡ, ㅜ", pairsQuestion: "What did you hear?",
+    pairsText: "Press “Listen” and choose what you heard. ㅓ opens the mouth with relaxed lips; ㅗ rounds them; ㅡ spreads them; ㅜ rounds them forward.",
     consonantsTitle: "2 · Consonants", consonantsText: "Three families: plain, aspirated (with a puff of air) and tense (doubled, no air, more tension).",
     plain: "Plain", aspirated: "Aspirated", tense: "Tense",
     tips: [
@@ -60,6 +64,8 @@ export const hangulCopy = {
     romanNote: "로마자 표기는 글자별 참고용입니다. 실제 발음은 아래 규칙에 따라 달라집니다.",
     vowelsTitle: "1 · 모음", vowelsText: "모음은 앞에 ㅇ을 붙여 씁니다(첫소리 ㅇ은 소리가 없습니다). 세로 모음은 자음 오른쪽, 가로 모음은 아래에 씁니다.",
     basicVowels: "기본 모음", compoundVowels: "복합 모음",
+    pairsTitle: "차이를 들어 보세요: ㅓ, ㅗ, ㅡ, ㅜ", pairsQuestion: "무엇을 들었나요?",
+    pairsText: "‘듣기’를 누르고 들은 것을 고르세요. ㅓ는 입술을 편하게 벌리고, ㅗ는 둥글게, ㅡ는 옆으로 펴고, ㅜ는 앞으로 둥글게 내밉니다.",
     consonantsTitle: "2 · 자음", consonantsText: "예사소리, 거센소리, 된소리의 세 가지가 있습니다.",
     plain: "예사소리", aspirated: "거센소리", tense: "된소리",
     tips: [

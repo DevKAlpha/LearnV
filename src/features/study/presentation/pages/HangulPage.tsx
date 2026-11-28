@@ -84,6 +84,61 @@ function BlockBuilder({ copy, speak }: { copy: Copy; speak: (text: string) => vo
   );
 }
 
+/**
+ * Vowel minimal pairs (Phase 10.5): the vowels Spanish speakers merge. Real words or syllables
+ * that differ only in ㅓ/ㅗ, ㅓ/ㅡ or ㅡ/ㅜ. Consonant triads stay out until native recordings.
+ */
+const VOWEL_PAIRS: readonly (readonly [string, string])[] = [["어", "오"], ["어", "으"], ["으", "우"], ["거기", "고기"], ["글", "굴"], ["서다", "소다"]];
+
+function VowelPairs({ copy, speak }: { copy: Copy; speak: (text: string) => void }) {
+  const [round, setRound] = useState(() => Math.floor(Math.random() * 1_000_000));
+  const targets = useMemo(() => { const random = seededRandom(round); return VOWEL_PAIRS.map(() => (random() < 0.5 ? 0 : 1)); }, [round]);
+  const [index, setIndex] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const pair = VOWEL_PAIRS[index];
+
+  if (!pair) {
+    return (
+      <div className="grid gap-2" role="status">
+        <p className="m-0 text-xl font-black">{copy.result(score, VOWEL_PAIRS.length)}</p>
+        <button type="button" className={`${button} w-fit border-ink bg-accent text-ink`} onClick={() => { setRound((value) => value + 1); setIndex(0); setPicked(null); setScore(0); }}>{copy.retry}</button>
+      </div>
+    );
+  }
+  const target = targets[index]!;
+  const choose = (option: number) => {
+    if (picked !== null) return;
+    setPicked(option);
+    if (option === target) setScore((value) => value + 1);
+  };
+  const next = () => {
+    if (index + 1 === VOWEL_PAIRS.length) {
+      trackLearning({ kind: "practice", itemId: "hangul-vowel-pairs", language: "ko", skill: "pronunciation", score: Math.round((score / VOWEL_PAIRS.length) * 100), passed: score >= VOWEL_PAIRS.length - 1 });
+    }
+    setIndex((value) => value + 1);
+    setPicked(null);
+  };
+  return (
+    <div className="grid gap-3">
+      <p className="m-0 text-sm font-bold">{copy.question} {index + 1} {copy.of} {VOWEL_PAIRS.length}</p>
+      <button type="button" className={`${button} w-fit border-edge bg-cream text-fg`} onClick={() => speak(pair[target])}><AppIcon name="play" className="app-icon--glyph" /> {copy.listen}</button>
+      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={copy.pairsQuestion}>
+        {pair.map((word, option) => {
+          const state = picked !== null && option === target ? "border-ink bg-accent text-ink" : `border-edge bg-paper text-fg${picked === option ? " opacity-60 line-through" : ""}`;
+          return <button key={word} type="button" role="radio" aria-checked={picked === option} disabled={picked !== null} lang="ko" className={`${button} text-2xl ${state}`} onClick={() => choose(option)}>{word}</button>;
+        })}
+      </div>
+      {picked !== null && (
+        <div className="flex flex-wrap items-center justify-between gap-2" aria-live="polite">
+          <strong>{picked === target ? copy.correct : `${copy.wrong}: ${pair[target]}`}</strong>
+          <button type="button" className={`${button} border-ink bg-accent text-ink`} onClick={next}>{index + 1 === VOWEL_PAIRS.length ? copy.finish : copy.next}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ReadingQuiz({ copy }: { copy: Copy }) {
   const [round, setRound] = useState(() => Math.floor(Math.random() * 1_000_000));
   const questions = useMemo(() => readingQuiz(QUIZ_POOL, QUIZ_LENGTH, seededRandom(round)), [round]);
@@ -162,6 +217,14 @@ export function HangulPage() {
           <LetterGrid letters={BASIC_VOWELS} example={(vowel) => compose("ㅇ", vowel) ?? vowel} speak={speak} copy={copy} />
           <h3 className="m-0 text-base">{copy.compoundVowels}</h3>
           <LetterGrid letters={COMPOUND_VOWELS} example={(vowel) => compose("ㅇ", vowel) ?? vowel} speak={speak} copy={copy} />
+          {/* The pairs are heard, not read: without a Korean voice the note above already says so. */}
+          {available && (
+            <>
+              <h3 className="m-0 text-base">{copy.pairsTitle}</h3>
+              <p className="m-0">{copy.pairsText}</p>
+              <VowelPairs copy={copy} speak={speak} />
+            </>
+          )}
         </section>
 
         <section className={section} aria-labelledby="hangul-consonants">
