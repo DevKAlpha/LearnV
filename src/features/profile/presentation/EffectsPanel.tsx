@@ -8,7 +8,7 @@ import { celebrate, prefersReducedMotion } from "@/shared/effects/celebrate";
 
 const button = "ui-btn w-fit border-edge bg-paper px-4 text-fg";
 
-/** Celebrations, sound, vibration and the seasonal theme. Stored on this device only. */
+/** Celebrations, sound, vibration, the seasonal theme and the journal cursor. Stored on this device only. */
 export function EffectsPanel() {
   const { locale } = useI18n();
   const copy = immersionCopy[locale].effects;
@@ -36,6 +36,7 @@ export function EffectsPanel() {
         {option("sound", copy.sound)}
         {canVibrate && option("vibration", copy.vibration, copy.vibrationHint)}
         {option("seasonal", copy.seasonal)}
+        {option("cursor", copy.cursor, copy.cursorHint)}
       </fieldset>
       {reduced && <p className="m-0 text-sm">{copy.reducedMotion}</p>}
       <button type="button" className={button} onClick={() => void celebrate("pass", locale)}>{copy.preview}</button>

@@ -47,7 +47,7 @@ describe("celebrations", () => {
     matchMedia(false);
     const vibrate = vi.fn();
     vi.stubGlobal("navigator", { ...navigator, vibrate });
-    effectsStore.set({ celebrations: false, sound: false, vibration: true, seasonal: true });
+    effectsStore.set({ celebrations: false, sound: false, vibration: true, seasonal: true, cursor: true });
     await celebrate("cheer", "es");
     expect(document.querySelector(".celebration-confetti")).toBeNull();
     expect(vibrate).toHaveBeenCalledWith([40, 60, 40]);

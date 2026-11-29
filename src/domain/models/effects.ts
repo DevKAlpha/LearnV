@@ -8,14 +8,16 @@ export type EffectsPreferences = {
   sound: boolean;
   vibration: boolean;
   seasonal: boolean;
+  /** The journal cursor on desktop pointers (story 64); see cursor-plan.ts for when it can run. */
+  cursor: boolean;
 };
 
-export const DEFAULT_EFFECTS: EffectsPreferences = { celebrations: true, sound: false, vibration: false, seasonal: true };
+export const DEFAULT_EFFECTS: EffectsPreferences = { celebrations: true, sound: false, vibration: false, seasonal: true, cursor: true };
 
 export function normalizeEffects(raw: unknown): EffectsPreferences {
   const record = typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {};
   const flag = (key: keyof EffectsPreferences) => typeof record[key] === "boolean" ? record[key] as boolean : DEFAULT_EFFECTS[key];
-  return { celebrations: flag("celebrations"), sound: flag("sound"), vibration: flag("vibration"), seasonal: flag("seasonal") };
+  return { celebrations: flag("celebrations"), sound: flag("sound"), vibration: flag("vibration"), seasonal: flag("seasonal"), cursor: flag("cursor") };
 }
 
 export type CelebrationKind = "pass" | "review" | "plan" | "sticker" | "cheer" | "bloom";

@@ -114,3 +114,16 @@ for (const route of ROUTES) {
     }
   });
 }
+
+test("the journal cursor appears only with a fine, hovering pointer (story 64)", async ({ page }) => {
+  await prepare(page);
+  await openReady(page, "/");
+  await page.waitForTimeout(1_500);
+  const state = await page.evaluate(() => ({
+    fine: matchMedia("(hover: hover) and (pointer: fine)").matches,
+    cursor: document.documentElement.dataset.cursor ?? null,
+    layer: document.querySelectorAll(".cursor-layer").length,
+  }));
+  if (state.fine) expect(state).toMatchObject({ cursor: "on", layer: 1 });
+  else expect(state).toMatchObject({ cursor: null, layer: 0 });
+});

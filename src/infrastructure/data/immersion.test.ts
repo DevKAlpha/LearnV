@@ -17,7 +17,7 @@ describe("effects preferences", () => {
   });
 
   it("drops motion when the system asks for reduced motion, but keeps the message", () => {
-    const loud = { celebrations: true, sound: true, vibration: true, seasonal: true };
+    const loud = { celebrations: true, sound: true, vibration: true, seasonal: true, cursor: true };
     expect(planCelebration("pass", loud, false)).toMatchObject({ toast: true, sound: true, vibrate: [30] });
     expect(planCelebration("pass", loud, false).confetti).toBeGreaterThan(0);
     expect(planCelebration("pass", loud, true)).toMatchObject({ confetti: 0, toast: true });

@@ -512,6 +512,11 @@ test.describe("Installable app", () => {
     await context.setOffline(true);
     await openReady(page, "/study/review");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // Lazy islands of precached screens work offline too (10.8: they were missing from the precache).
+    await openReady(page, "/");
+    await expect(page.locator("[data-motivation-card]")).toBeVisible();
+    await openReady(page, "/study/english");
+    await expect(page.locator("[data-mastery-map]")).toBeVisible();
     await context.setOffline(false);
   });
 });
@@ -613,4 +618,54 @@ test("bottom navigation labels never shrink below 12px or get cut on narrow phon
       await expect(page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Documentos" })).toBeVisible();
     }
   }
+});
+
+test.describe("journal cursor and scrollbars (story 64)", () => {
+  test("a desktop pointer gets the journal cursor; text fields keep theirs and clicks reach their targets", async ({ page }) => {
+    await prepare(page);
+    await openReady(page, "/study/writing-lab");
+    await expect(page.locator("html")).toHaveAttribute("data-cursor", "on", { timeout: 10_000 });
+    const cursors = await page.evaluate(() => ({
+      root: getComputedStyle(document.documentElement).cursor,
+      button: getComputedStyle(document.querySelector("#main-content button")!).cursor,
+      field: getComputedStyle(document.querySelector("textarea")!).cursor,
+      scrollbar: getComputedStyle(document.documentElement).scrollbarColor,
+    }));
+    expect(cursors.root).toMatch(/^url\("data:image\/svg\+xml/);
+    expect(cursors.button).toMatch(/^url\("data:image\/svg\+xml.*pointer$/);
+    expect(cursors.field).toMatch(/^(auto|text)$/);
+    expect(cursors.scrollbar).not.toBe("auto");
+
+    const button = page.locator("#main-content button").first();
+    const box = (await button.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.locator(".cursor-layer")).toHaveAttribute("data-visible", "true");
+    // The layer never takes the click: the element under the pointer is the button itself.
+    const hit = await page.evaluate(([x, y]) => {
+      const element = document.elementFromPoint(x!, y!);
+      return Boolean(element && element.closest("#main-content button"));
+    }, [box.x + box.width / 2, box.y + box.height / 2]);
+    expect(hit).toBe(true);
+    await expect(page.locator(".cursor-layer")).toHaveAttribute("aria-hidden", "true");
+    await expect(page.locator(".cursor-layer")).toHaveCSS("pointer-events", "none");
+  });
+
+  test("reduced motion keeps the system cursor and no layer", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await prepare(page);
+    await openReady(page, "/study/writing-lab");
+    await page.waitForTimeout(1_500);
+    await expect(page.locator("html")).not.toHaveAttribute("data-cursor", "on");
+    await expect(page.locator(".cursor-layer")).toHaveCount(0);
+  });
+
+  test("the effects setting turns the journal cursor off at once", async ({ page }) => {
+    await prepare(page);
+    await openReady(page, "/profile");
+    await expect(page.locator("html")).toHaveAttribute("data-cursor", "on", { timeout: 10_000 });
+    await page.getByRole("checkbox", { name: /Cursor del diario/ }).uncheck();
+    await expect(page.locator("html")).not.toHaveAttribute("data-cursor", "on");
+    await expect(page.locator(".cursor-layer")).toHaveCount(0);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("learnv-effects-v1") ?? "{}").cursor)).toBe(false);
+  });
 });

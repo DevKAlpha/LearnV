@@ -28,6 +28,7 @@
   --z-board: 230;
   --z-tour: 300;
   --z-loader: 520;
+  --z-cursor: 600;          /* journal cursor layer (story 64): above everything, never clickable */
 
   /* Type scale (rem). The floor is 0.75rem = 12px, enforced by typography-floor.test.ts. */
   --text-xs: 0.75rem;

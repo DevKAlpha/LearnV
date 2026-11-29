@@ -2,6 +2,12 @@ import type { Locale } from "@/domain/models/i18n";
 import { planCelebration, type CelebrationKind } from "@/domain/models/effects";
 import { earnSticker, type StickerId, type StoredStickerId } from "@/domain/models/milestones";
 import { effectsStore } from "@/infrastructure/data/effects-store";
+
+/**
+ * Re-exported for the lazy cursor module (story 64): importing the store module directly from there
+ * made Rolldown split a startup chunk of its own (about 250 B gzip more at startup).
+ */
+export { effectsStore };
 import { stickerStore } from "@/infrastructure/data/sticker-store";
 
 export function prefersReducedMotion(): boolean {

@@ -1,11 +1,52 @@
+import "@/styles/scrollbars.css";
+import { useEffect, useState } from "react";
 import type { Locale } from "@/domain/models/i18n";
 import { useStudyReminder } from "@/application/controllers/useStudyReminder";
 
+const QUERIES = {
+  finePointer: "(hover: hover) and (pointer: fine)",
+  reducedMotion: "(prefers-reduced-motion: reduce)",
+  forcedColors: "(forced-colors: active)",
+} as const;
+
+const readMedia = () => ({
+  finePointer: window.matchMedia(QUERIES.finePointer).matches,
+  reducedMotion: window.matchMedia(QUERIES.reducedMotion).matches,
+  forcedColors: window.matchMedia(QUERIES.forcedColors).matches,
+});
+
+/** The media facts the cursor plan needs, kept current when a mouse is plugged in or a setting changes. */
+function useCursorMedia() {
+  const [media, setMedia] = useState(readMedia);
+  useEffect(() => {
+    const lists = Object.values(QUERIES).map((query) => window.matchMedia(query));
+    const update = () => setMedia(readMedia());
+    for (const list of lists) list.addEventListener("change", update);
+    return () => { for (const list of lists) list.removeEventListener("change", update); };
+  }, []);
+  return media;
+}
+
 /**
- * The daily reminder, loaded when the browser is idle (Phase 10.6): its code and texts stay out of
- * the startup bundle. A reminder a few seconds late is still on time.
+ * What the app adds once the browser is idle, out of the startup bundle: the daily reminder
+ * (Phase 10.6), the journal scrollbars and, on a device that could show it, the journal cursor
+ * (story 64), whose module then follows the effects settings itself (cursor-plan.ts). Neither this
+ * file nor the cursor imports the effects store module directly: see the note in celebrate.ts.
  */
-export function ReminderScheduler({ activeDates, locale }: { activeDates: readonly string[]; locale: Locale }) {
+export function IdleEnhancements({ activeDates, locale }: { activeDates: readonly string[]; locale: Locale }) {
   useStudyReminder(activeDates, locale);
+  const media = useCursorMedia();
+  const possible = media.finePointer && !media.reducedMotion && !media.forcedColors;
+
+  useEffect(() => {
+    if (!possible) return;
+    let stop: (() => void) | null = null;
+    let active = true;
+    void import("@/shared/effects/cursor/cursor")
+      .then((module) => { if (active) stop = module.watchCursor({ finePointer: true, reducedMotion: false, forcedColors: false }); })
+      .catch(() => { /* Decoration only: without it the system cursor stays. */ });
+    return () => { active = false; stop?.(); };
+  }, [possible]);
+
   return null;
 }

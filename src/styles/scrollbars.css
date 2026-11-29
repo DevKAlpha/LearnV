@@ -1,0 +1,53 @@
+/*
+ * Scrollbars in the journal's colours (story 64). Loaded when the browser is idle, like the seasonal
+ * sheet. One rule covers both themes: the thumb is the theme's text colour at 55 % over a clear
+ * track, so no colour literal and no theme override is needed (scrollbars.test.ts checks the
+ * contrast, at least 3:1, on the page and the paper surfaces of every theme). Bars are never hidden.
+ */
+:root {
+  scrollbar-color: color-mix(in srgb, var(--fg) 55%, transparent) transparent;
+}
+
+/* Inner scroll areas and overlays (chat, library, board, dialogs, tables): a thinner bar. */
+:where(body) :where(*) {
+  scrollbar-width: thin;
+}
+
+/* Under a hovering pointer, the area being scrolled shows a stronger thumb. */
+@media (hover: hover) {
+  :where(body) :where(*):hover {
+    scrollbar-color: color-mix(in srgb, var(--fg) 75%, transparent) transparent;
+  }
+}
+
+/* Browsers without scrollbar-color (older WebKit) draw the same thumb through the old pseudo-elements. */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  :where(body) :where(*)::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--fg) 55%, transparent) padding-box;
+  }
+}
+
+/* High contrast: the system's own scrollbars. */
+@media (forced-colors: active) {
+  :root,
+  :where(body) :where(*) {
+    scrollbar-color: auto;
+    scrollbar-width: auto;
+  }
+}

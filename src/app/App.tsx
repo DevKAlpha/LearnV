@@ -31,7 +31,8 @@ import { FloatingTools } from "@/app/layout/FloatingTools";
 import "@/styles/learning-floating-tools.css";
 
 const SectionTour = lazy(() => import("@/app/layout/SectionTour").then((module) => ({ default: module.SectionTour })));
-const ReminderScheduler = lazy(() => import("@/app/layout/ReminderScheduler").then((module) => ({ default: module.ReminderScheduler })));
+// Reminder, scrollbars and cursor: never worth breaking the app for, so a failed load renders nothing.
+const IdleEnhancements = lazy(() => import("@/app/layout/IdleEnhancements").then((module) => ({ default: module.IdleEnhancements })).catch(() => ({ default: () => null })));
 
 export function App() {
   const progress = useGksProgress();
@@ -122,7 +123,7 @@ export function App() {
       </FloatingTools>
 
       {tourReady && visuallyReadyRoute === location.pathname && <Suspense fallback={null}><SectionTour /></Suspense>}
-      {tourReady && <Suspense fallback={null}><ReminderScheduler activeDates={learning.journey.activeDates} locale={locale} /></Suspense>}
+      {tourReady && <Suspense fallback={null}><IdleEnhancements activeDates={learning.journey.activeDates} locale={locale} /></Suspense>}
     </div>
   );
 }

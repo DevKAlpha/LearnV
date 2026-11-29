@@ -10,7 +10,7 @@ export type ImmersionCopy = {
   stickers: { kicker: string; title: string; intro: string; count: (held: number, total: number) => string; locked: string; earnedOn: (date: string) => string; items: Record<StickerId, Sticker> };
   word: { kicker: string; title: string; listen: (word: string) => string; korean: string; english: string; practice: string };
   calendar: { kicker: string; today: string; inDays: (days: number) => string; lesson: string; listen: (text: string) => string; note: string; earned: string };
-  effects: { kicker: string; title: string; intro: string; celebrations: string; celebrationsHint: string; sound: string; vibration: string; vibrationHint: string; seasonal: string; reducedMotion: string; preview: string };
+  effects: { kicker: string; title: string; intro: string; celebrations: string; celebrationsHint: string; sound: string; vibration: string; vibrationHint: string; seasonal: string; cursor: string; cursorHint: string; reducedMotion: string; preview: string };
   celebrate: Record<CelebrationKind, string> & { sticker: string; newSticker: (name: string) => string };
 };
 
@@ -75,6 +75,8 @@ export const immersionCopy: Record<Locale, ImmersionCopy> = {
       vibration: "Vibración",
       vibrationHint: "Solo en móviles que lo admiten.",
       seasonal: "Tema de temporada en fechas coreanas",
+      cursor: "Cursor del diario",
+      cursorHint: "Solo con ratón o trackpad. Si usas un puntero grande o de otro color del sistema, desactívalo: el del diario tiene un tamaño fijo.",
       reducedMotion: "Tu sistema pide reducir el movimiento: verás el mensaje, sin animaciones.",
       preview: "Probar celebración",
     },
@@ -148,6 +150,8 @@ export const immersionCopy: Record<Locale, ImmersionCopy> = {
       vibration: "Vibration",
       vibrationHint: "Only on phones that support it.",
       seasonal: "Seasonal theme on Korean dates",
+      cursor: "Journal cursor",
+      cursorHint: "Mouse or trackpad only. If you use a large or coloured system pointer, turn it off: the journal cursor has a fixed size.",
       reducedMotion: "Your system asks for reduced motion: you will see the message, without animations.",
       preview: "Try a celebration",
     },
@@ -221,6 +225,8 @@ export const immersionCopy: Record<Locale, ImmersionCopy> = {
       vibration: "진동",
       vibrationHint: "지원하는 휴대폰에서만 작동해요.",
       seasonal: "한국 기념일 시즌 테마",
+      cursor: "다이어리 커서",
+      cursorHint: "마우스나 트랙패드에서만 쓰입니다. 시스템의 큰 포인터나 색 포인터를 쓴다면 끄세요. 다이어리 커서는 크기가 고정되어 있습니다.",
       reducedMotion: "시스템에서 동작 줄이기를 켰어요. 애니메이션 없이 메시지만 보여요.",
       preview: "축하 미리 보기",
     },
