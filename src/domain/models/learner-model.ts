@@ -25,7 +25,30 @@ export type ConceptTrace = {
 };
 
 export type ItemTrace = { seen: number; lastSeen: string; /** 2 first try · 1 assisted · 0 not solved alone */ last: 0 | 1 | 2 };
-export type DayStats = { cycles: number; seconds: number; firstTry: number; graded: number };
+export type DayStats = {
+  cycles: number;
+  seconds: number;
+  firstTry: number;
+  graded: number;
+  /**
+   * Phase 10.9, for the local "how you learn" panel (absent in older data, read as 0):
+   * graded items solved with a hint or the explanation; answers said "sure" and "unsure", and how
+   * many of each were right first time; concept reviews six days or more after the previous one,
+   * and how many of those were remembered (rated good or easy).
+   */
+  hinted?: number;
+  sure?: number;
+  sureRight?: number;
+  unsure?: number;
+  unsureRight?: number;
+  delayed?: number;
+  delayedKept?: number;
+};
+const DAY_FIELDS = ["cycles", "seconds", "firstTry", "graded", "hinted", "sure", "sureRight", "unsure", "unsureRight", "delayed", "delayedKept"] as const;
+const DAY_LIMITS: Record<(typeof DAY_FIELDS)[number], number> = {
+  cycles: 10_000, seconds: 86_400, firstTry: 100_000, graded: 100_000, hinted: 100_000,
+  sure: 100_000, sureRight: 100_000, unsure: 100_000, unsureRight: 100_000, delayed: 100_000, delayedKept: 100_000,
+};
 
 export type LearnerModel = {
   version: 1;
@@ -145,9 +168,12 @@ export function conceptState(trace: ConceptTrace | undefined, now: Date): Concep
 
 /** Adds a finished cycle to today's totals (local date key, e.g. "2026-11-25"). */
 export function recordCycle(model: LearnerModel, day: string, delta: Partial<DayStats>): LearnerModel {
-  const current = model.days[day] ?? { cycles: 0, seconds: 0, firstTry: 0, graded: 0 };
-  const add = (key: keyof DayStats) => current[key] + Math.max(0, Math.round(delta[key] ?? 0));
-  return { ...model, days: { ...model.days, [day]: { cycles: add("cycles"), seconds: add("seconds"), firstTry: add("firstTry"), graded: add("graded") } } };
+  const current: DayStats = model.days[day] ?? { cycles: 0, seconds: 0, firstTry: 0, graded: 0 };
+  const add = (key: keyof DayStats) => (current[key] ?? 0) + Math.max(0, Math.round(delta[key] ?? 0));
+  // The four base totals always; a Phase 10.9 count only once it is above zero.
+  const stats = Object.fromEntries(DAY_FIELDS.map((key, index) => [key, add(key), index < 4] as const)
+    .filter(([, value, base]) => base || value > 0).map(([key, value]) => [key, value])) as DayStats;
+  return { ...model, days: { ...model.days, [day]: stats } };
 }
 
 /** Concept and item ids: no dots, because sync merges by dotted path (sync-merge.ts). */
@@ -199,7 +225,9 @@ export function normalizeLearnerModel(raw: unknown): LearnerModel {
     .slice(0, MAX_DAYS)
     .map(([day, value]) => {
       const stats = record(value)!;
-      return [day, { cycles: count(stats.cycles, 10_000), seconds: count(stats.seconds, 86_400), firstTry: count(stats.firstTry, 100_000), graded: count(stats.graded, 100_000) }] as const;
+      // The four base totals always; the Phase 10.9 counts only when present, so older days stay as they were.
+      const fields = DAY_FIELDS.filter((key, index) => index < 4 || stats[key] !== undefined);
+      return [day, Object.fromEntries(fields.map((key) => [key, count(stats[key], DAY_LIMITS[key])])) as DayStats] as const;
     });
   return { version: 1, concepts, items: Object.fromEntries(items), days: Object.fromEntries(days) };
 }

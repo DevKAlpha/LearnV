@@ -231,23 +231,38 @@ export function conceptToRevisit(records: readonly ItemRecord[]): string | null 
  * review per concept with the worst outcome of the cycle, and today's totals.
  * Items never answered (time ran out first) are left out.
  */
+/** Reviews this long after the previous one count as delayed retention (docs/QA-PHASE-10.md, 10.0). */
+export const DELAYED_DAYS = 6;
+
 export function applyCycleToModel(model: LearnerModel, records: readonly ItemRecord[], context: { now: Date; day: string; seconds: number }): LearnerModel {
   let next = model;
   const worst: Record<string, number> = {};
-  let firstTry = 0;
-  let graded = 0;
+  const totals = { firstTry: 0, graded: 0, hinted: 0, sure: 0, sureRight: 0, unsure: 0, unsureRight: 0, delayed: 0, delayedKept: 0 };
   for (const entry of records) {
     if (!entry.graded || entry.progress.attempts === 0) continue;
     const outcome = itemOutcome(entry.item, entry.progress);
     const evidence = outcomeEvidence(outcome, entry.progress.rungsShown);
     next = recordAnswer(next, entry.item, evidence, context.now);
     for (const concept of entry.item.concepts) worst[concept] = Math.min(worst[concept] ?? 1, evidence);
-    graded += 1;
-    if (outcome === "first-try") firstTry += 1;
+    totals.graded += 1;
+    if (outcome === "first-try") totals.firstTry += 1;
+    // Phase 10.9 ("how you learn"): hints used, and confidence against the first-try result.
+    if (entry.progress.solved && entry.progress.rungsShown > 0) totals.hinted += 1;
+    if (entry.confidence) {
+      totals[entry.confidence] += 1;
+      if (outcome === "first-try") totals[entry.confidence === "sure" ? "sureRight" : "unsureRight"] += 1;
+    }
   }
   const ratings: Record<string, Rating> = Object.fromEntries(Object.entries(worst).map(([concept, evidence]) => [concept, conceptRating(evidence)]));
+  // Delayed retention: a concept reviewed six days or more after its previous review, and whether it held.
+  for (const [concept, rating] of Object.entries(ratings)) {
+    const last = next.concepts[concept]?.memory.lastReview;
+    if (!last || context.now.getTime() - Date.parse(last) < DELAYED_DAYS * 86_400_000) continue;
+    totals.delayed += 1;
+    if (rating >= 3) totals.delayedKept += 1;
+  }
   next = reviewConcepts(next, ratings, context.now);
-  return recordCycle(next, context.day, { cycles: 1, seconds: context.seconds, firstTry, graded });
+  return recordCycle(next, context.day, { cycles: 1, seconds: context.seconds, ...totals });
 }
 
 /**

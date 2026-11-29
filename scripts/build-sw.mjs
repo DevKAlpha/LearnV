@@ -33,6 +33,8 @@ export const CORE_CHUNKS = [
   // Study, the mastery map on the language pages, the Socratic tutor in the cycle, and the idle shell
   // enhancements (reminder, scrollbars, journal cursor). Without them those screens break offline.
   "MotivationCard", "MissionsEntry", "MasteryMap", "SocraticTutorPanel", "IdleEnhancements", "cursor",
+  // Phase 10.9: the study page's "how you learn" panel.
+  "LearningInsightsPanel",
 ];
 
 export function selectPrecache(files) {

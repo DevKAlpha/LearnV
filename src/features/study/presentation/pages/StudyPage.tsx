@@ -18,6 +18,8 @@ import { LoadingSkeleton } from "@/shared/ui/LoadingSkeleton";
 const LearningAnalysisPanel = lazy(() => import("@/features/study/presentation/components/LearningAnalysisPanel").then((module) => ({ default: module.LearningAnalysisPanel })));
 // Phase 10.6: lazy, with its own copy and the mission stamps.
 const MissionsEntry = lazy(() => import("@/features/study/presentation/components/MissionsEntry").then((module) => ({ default: module.MissionsEntry })));
+// Phase 10.9: "how you learn", worked out on this device.
+const LearningInsightsPanel = lazy(() => import("@/features/study/presentation/components/LearningInsightsPanel").then((module) => ({ default: module.LearningInsightsPanel })));
 const AdaptiveRecommendationCenter = lazy(() => import("@/features/study/presentation/components/AdaptiveRecommendationCenter").then((module) => ({ default: module.AdaptiveRecommendationCenter })));
 
 export function StudyPage({ learning }: { learning: LearningJourneyController }) {
@@ -133,6 +135,7 @@ export function StudyPage({ learning }: { learning: LearningJourneyController })
           <div className="study-support-drawer__content">
             <Suspense fallback={<LoadingSkeleton label={copy.common.loadingContent} lines={4} />}>
               <LearningAnalysisPanel learning={learning} />
+              <LearningInsightsPanel dailySeconds={learning.journey.dailySeconds} />
               <AdaptiveRecommendationCenter learning={learning} />
             </Suspense>
           </div>

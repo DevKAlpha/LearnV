@@ -143,6 +143,26 @@ describe("practice cycle session", () => {
     expect(model.concepts["en:a"]!.memory.reps).toBe(1);
     expect(model.items.a!.last).toBe(2);
     expect(model.items.b!.last).toBe(1);
-    expect(model.days["2026-11-26"]).toEqual({ cycles: 1, seconds: 240, firstTry: 1, graded: 2 });
+    expect(model.days["2026-11-26"]).toEqual({ cycles: 1, seconds: 240, firstTry: 1, graded: 2, hinted: 1 });
+  });
+
+  it("records confidence against first-try results and delayed retention, for the local learning panel (10.9)", () => {
+    const first = new Date("2026-11-10T10:00:00.000Z");
+    const later = new Date("2026-11-20T10:00:00.000Z");
+    let state = start(plan([choice("a", "en:a"), choice("b", "en:b")]));
+    state = cycleReducer(state, { type: "confidence", value: "sure" });
+    state = cycleReducer(pick(state, 0), { type: "next" }); // sure, right first time
+    state = cycleReducer(state, { type: "confidence", value: "sure" });
+    state = pick(pick(state, 2), 0); // sure, needed a hint
+    let model = applyCycleToModel(emptyLearnerModel, state.records, { now: first, day: "2026-11-10", seconds: 120 });
+    expect(model.days["2026-11-10"]).toMatchObject({ sure: 2, sureRight: 1, hinted: 1 });
+    expect(model.days["2026-11-10"]).not.toHaveProperty("delayed");
+    // Ten days later both concepts come back: en:a holds (first try), en:b does not (explanation).
+    let again = start(plan([choice("c", "en:a"), choice("d", "en:b")]));
+    again = cycleReducer(again, { type: "confidence", value: "unsure" });
+    again = cycleReducer(pick(again, 0), { type: "next" });
+    again = pick(pick(pick(pick(again, 1), 2), 3), 0);
+    model = applyCycleToModel(model, again.records, { now: later, day: "2026-11-20", seconds: 120 });
+    expect(model.days["2026-11-20"]).toMatchObject({ unsure: 1, unsureRight: 1, delayed: 2, delayedKept: 1 });
   });
 });

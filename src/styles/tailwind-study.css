@@ -36,6 +36,7 @@
 @source "../features/home/presentation/DailyPlanCard.tsx";
 @source "../features/home/presentation/StudyIntention.tsx";
 @source "../features/study/presentation/components/MasteryMap.tsx";
+@source "../features/study/presentation/components/LearningInsightsPanel.tsx";
 @source "../features/study/presentation/pages/MissionsPage.tsx";
 @source "../features/study/presentation/components/MissionsEntry.tsx";
 @source "../features/home/presentation/MotivationCard.tsx";
