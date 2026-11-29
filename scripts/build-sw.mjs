@@ -29,6 +29,10 @@ export const CORE_CHUNKS = [
   "TaskBoardPanel", "LibraryPanel", "AppGuideDialog",
   // Authored exercise banks (Phase 10.5), loaded by the practice cycle: precached for offline practice.
   "exercise-bank-en", "exercise-bank-ko",
+  // Lazy islands of precached screens (Phases 10.6–10.8): Home's motivation card, the missions entry on
+  // Study, the mastery map on the language pages, the Socratic tutor in the cycle, and the idle shell
+  // enhancements (reminder, scrollbars, journal cursor). Without them those screens break offline.
+  "MotivationCard", "MissionsEntry", "MasteryMap", "SocraticTutorPanel", "IdleEnhancements", "cursor",
 ];
 
 export function selectPrecache(files) {
