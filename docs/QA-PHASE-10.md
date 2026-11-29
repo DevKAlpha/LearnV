@@ -661,3 +661,30 @@ Informe completo en `docs/QA-STORY-63.md`.
   - smoke y red visual (`VISUAL=1`): 436/436, sin capturas nuevas (el panel solo aparece con texto escrito);
   - dispositivos: 160/160.
 - **Pendiente:** decisión del responsable sobre una cuota separada para el tutor, y evaluación adversa real con el proveedor (con permiso, porque cuesta dinero).
+
+## 10.8 · Historia 64: barras de scroll y cursor del diario (2026-11-29)
+
+Informe completo en `docs/QA-STORY-64.md`.
+
+- **Barras:** `scrollbars.css` (diferida):
+  - el pulgar es `--fg` al 55 % sobre una pista transparente, con contraste de al menos 3:1 en los tres perfiles de tema;
+  - barras finas en los contenedores internos;
+  - alternativa WebKit dentro de `@supports not`;
+  - las del sistema con `forced-colors`;
+  - un test impide ocultar barras.
+- **Cursor del diario:**
+  - seis estados SVG a partir del tulipán de la marca, con colores de los tokens que siguen al tema;
+  - una capa decorativa: halo y destello, `pointer-events: none`, `--z-cursor: 600`;
+  - los campos de texto conservan el cursor del sistema;
+  - puerta `cursorPlan`: el ajuste `cursor` (por defecto activado, solo en el dispositivo), los efectos visuales, un puntero fino y que se pueda posar, y ni movimiento reducido ni colores forzados;
+  - casilla «Cursor del diario» en Perfil > Efectos.
+- **Carga:** `IdleEnhancements` (antes `ReminderScheduler`) monta el recordatorio, carga las barras y, en dispositivos que pueden mostrarlo, el módulo del cursor, que sigue el ajuste con `watchCursor`.
+- **Corrección de la Fase 10.6 y la 10.7:** los chunks diferidos de pantallas precacheadas (`MotivationCard`, `MissionsEntry`, `MasteryMap`, `SocraticTutorPanel`) no estaban en el precache y fallaban sin conexión en la primera visita. Ya están, y la prueba sin conexión los cubre.
+- **Arranque:** 391.614 B de JS (129.762 B gzip, quedan 238 B) y CSS +5 B gzip por el token. Importar el store de efectos directamente desde el módulo del cursor separaba `milestones` en un chunk de arranque propio (unos 250 B); se importa a través de `celebrate.ts`.
+- **Verificación:**
+  - Vitest: 1.613 pruebas;
+  - `tsc`, ESLint, arquitectura y build;
+  - smoke y red visual: 439/439, con 20 capturas de `/profile` revisadas y aceptadas;
+  - dispositivos: 170/170.
+- **Pendiente de revisión manual:** las barras en Safari de escritorio y la nitidez del cursor en pantallas de alta densidad.
+
