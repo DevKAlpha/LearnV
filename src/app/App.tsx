@@ -28,6 +28,7 @@ import { SeasonalTheme } from "@/app/layout/SeasonalTheme";
 import { SecretWords } from "@/app/layout/SecretWords";
 import { TaskBoardQuickAccess } from "@/app/layout/TaskBoardQuickAccess";
 import { FloatingTools } from "@/app/layout/FloatingTools";
+import { afterHeroPaint } from "@/shared/browser/after-hero-paint";
 import "@/styles/learning-floating-tools.css";
 
 const SectionTour = lazy(() => import("@/app/layout/SectionTour").then((module) => ({ default: module.SectionTour })));
@@ -54,15 +55,11 @@ export function App() {
     return () => setLearningLocale(null);
   }, [interfaceLocale, setLearningLocale]);
 
+  // Tours and idle extras wait for the first route's cover art to paint (Phase 10.9).
+  const firstRouteReady = visuallyReadyRoute !== null;
   useEffect(() => {
-    const requestIdle = (window as unknown as { requestIdleCallback?: Window["requestIdleCallback"] }).requestIdleCallback;
-    if (requestIdle) {
-      const request = requestIdle(() => setTourReady(true), { timeout: 900 });
-      return () => window.cancelIdleCallback?.(request);
-    }
-    const timer = setTimeout(() => setTourReady(true), 350);
-    return () => clearTimeout(timer);
-  }, []);
+    if (firstRouteReady) return afterHeroPaint(() => setTourReady(true));
+  }, [firstRouteReady]);
 
   return (
     <div className="app-shell app-shell--storybook">

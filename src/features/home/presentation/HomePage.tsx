@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { currentCycle } from "@/infrastructure/data/gks-2026";
 import { ProgressOrbit } from "@/shared/ui/ProgressOrbit";
@@ -13,6 +13,7 @@ import { SceneArt } from "@/shared/ui/SceneArt";
 import { storybookCopy } from "@/infrastructure/i18n/storybook-copy";
 import { AppIcon } from "@/shared/ui/AppIcon";
 import { LoadingSkeleton } from "@/shared/ui/LoadingSkeleton";
+import { afterHeroPaint } from "@/shared/browser/after-hero-paint";
 
 // Lazy: the plan carries the review deck, which must stay out of the startup bundle.
 const DailyPlanCard = lazy(() => import("@/features/home/presentation/DailyPlanCard").then((module) => ({ default: module.DailyPlanCard })));
@@ -36,6 +37,10 @@ export function HomePage({ score, progress, toggleTask, learning }: Props) {
   const { locale, copy } = useI18n();
   const story = storybookCopy[locale];
   const [plan, setPlan] = useState<PlanStatus>({ done: 0, total: 0, route: null });
+  // Below the fold: the companion's island waits until the cover art has painted (Phase 10.9).
+  const [motivationReady, setMotivationReady] = useState(false);
+  useEffect(() => afterHeroPaint(() => setMotivationReady(true)), []);
+  const motivationSlot = <div style={{ minHeight: 320 }} aria-hidden="true" data-visual-pending="true" />;
   const reminderStage = getReminderStage(score, plan.done, plan.total);
   const reminderText = copy.home.reminderStages[reminderStage];
   const dateLocale = { es: "es-ES", en: "en-GB", ko: "ko-KR" }[locale];
@@ -89,7 +94,9 @@ export function HomePage({ score, progress, toggleTask, learning }: Props) {
         </Suspense>
       </section>
 
-      <Suspense fallback={<div style={{ minHeight: 320 }} aria-hidden="true" />}><MotivationCard journey={learning.journey} planComplete={planDone} /></Suspense>
+      {motivationReady
+        ? <Suspense fallback={motivationSlot}><MotivationCard journey={learning.journey} planComplete={planDone} /></Suspense>
+        : motivationSlot}
 
       {!isLearningQa && <Suspense fallback={null}><GksCycleCard /></Suspense>}
 
