@@ -688,3 +688,175 @@ Informe completo en `docs/QA-STORY-64.md`.
   - dispositivos: 170/170.
 - **Pendiente de revisión manual:** las barras en Safari de escritorio y la nitidez del cursor en pantallas de alta densidad.
 
+
+## 10.9 · Cierre: «Cómo aprendes», Lighthouse y auditoría (2026-11-29)
+
+### Panel «Cómo aprendes» (aa7a0f6, 66f7454)
+
+- **Dónde:** en el cajón de apoyo de Estudiar, junto al análisis de resultados. Es un chunk diferido de unos 9 KB (3,9 KB gzip) y se precachea con la pantalla.
+- **Qué mide**, con las definiciones de 10.0 (el detalle está en `docs/LEARNING-METHOD.md`):
+  - acierto a la primera y uso de pistas por semana en las 6 últimas, en una tabla de texto;
+  - pistas de esta semana frente a la anterior;
+  - minutos de práctica (`dailySeconds` del journey);
+  - retención diferida: repasos de conceptos hechos 6 días o más después del anterior que se recordaron («bien» o «fácil»);
+  - calibración: acierto a la primera cuando se marcó «seguro» frente a cuando se marcó «dudando». Se interpreta en lenguaje llano a partir de 5 respuestas por lado.
+- **Datos:**
+  - los totales diarios del modelo del alumno ganan siete recuentos opcionales (`hinted`, `sure`, `sureRight`, `unsure`, `unsureRight`, `delayed`, `delayedKept`), que escribe `applyCycleToModel`;
+  - los días que guardaron clientes antiguos se leen como cero;
+  - la sincronización los suma como los demás totales diarios;
+  - la copia del dispositivo los incluye.
+- **Sin telemetría:** `learningInsights()` es una función pura que se calcula en el dispositivo.
+- **Problemas encontrados en la revisión y corregidos en 66f7454:**
+  - **Entre 280 y 420 px la tabla se desplazaba en horizontal dentro de un contenedor sin ningún elemento enfocable**, así que no se podía alcanzar con el teclado.
+    - Ahora, por debajo de `sm`, los ciclos y los minutos se pliegan bajo la semana («20 min · 2 ciclos»).
+    - La barra, que solo repite la cifra, desaparece.
+    - Un smoke abre el cajón a 280 y 1280 px en los dos temas y pasa axe.
+  - **La línea de privacidad decía «no se envía a ningún sitio»**, pero el modelo del alumno viaja con la sincronización opcional de la cuenta. Ahora dice: sin telemetría; solo sale del dispositivo en la copia de seguridad o, si se activa, en la sincronización cifrada.
+
+### Lighthouse puntual
+
+**A/B en la misma sesión:** la build de 9.7 (feb2b70) frente a la actual, en móvil, mediana de 5 pasadas.
+
+| Ruta | Puntuación 9.7 | Puntuación 10.9 | LCP 9.7 | LCP 10.9 | Bytes 9.7 | Bytes 10.9 | Peticiones 9.7 | Peticiones 10.9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `/` | 63 | 71 | 3,32 s | 3,74 s | 278 KB | 293 KB | 58 | 80 |
+| `/study/korean` | 81 | 74 | 3,79 s | 4,89 s | 350 KB | 477 KB | 41 | 64 |
+| `/tests/en/en-reading-01` | 83 | 77 | 3,95 s | 4,70 s | 365 KB | 416 KB | 43 | 69 |
+| `/profile` | 90 | 85 | 3,19 s | 3,80 s | 270 KB | 313 KB | 48 | 61 |
+
+- **CLS:** 0 en todas las rutas.
+- **La puntuación de Home oscila con el TBT:** la build de 9.7 dio 1.293 ms en esta tanda, frente a entre 623 y 1.008 ms en otras. El LCP es la cifra estable.
+- **El LCP empeora en todas las rutas**, entre 0,42 y 1,10 s.
+- **Por qué no se compara con 10.0:** sus cifras (67/81/81/90) se midieron otro día, así que la comparación válida es esta.
+
+**Diagnóstico:**
+- **El LCP de Home es la ilustración de la portada** (`reader.svg`, con `fetchpriority="high"`).
+- **En Chrome real con la CPU 4 veces más lenta, el LCP observado apenas cambia:** mediana de 968 ms en 9.7 y de 1.008 ms ahora.
+- **Lantern, la simulación de Lighthouse, cuenta las peticiones que salen antes del LCP.** En Home eran 40 en 9.7 y ahora son 74.
+  - Son las islas de la Fase 10: el compañero y los retos, los recorridos, las barras y el cursor.
+  - A ellas se suman los módulos compartidos que Rolldown separa en chunks pequeños.
+  - En el preview HTTP/1.1, con 6 conexiones, la imagen esperaba en cola detrás de ellas.
+- **Ya existía antes:** una tarea de estilo y layout de 0,5–0,6 s antes del primer pintado. También aparece en la build de 9.7.
+
+**Arreglo aplicado (7a62571):**
+- `afterHeroPaint()` ejecuta una función cuando han cargado las imágenes con `fetchpriority="high"` (o tras 2,5 s como máximo) y el navegador está libre.
+- Home monta con ella la isla del compañero. Conserva la altura reservada, que ahora va marcada como pendiente para las capturas.
+- El shell arranca con ella los recorridos y las extras que esperan al navegador libre.
+- Resultado en Home (mediana de 5):
+
+  | Medida | Antes del arreglo | Después |
+  | --- | --- | --- |
+  | Puntuación | 60 | 65–71 |
+  | LCP | 4,15 s | 3,74 s |
+  | Bytes | 335 KB | 293 KB |
+
+**Causas pendientes:**
+- **`MasteryMap` carga el banco completo del idioma solo para listar los conceptos de cada etapa:** 113 KB (34 KB gzip) en coreano y 180 KB (57 KB gzip) en inglés.
+  - Un índice etapa → conceptos, comprobado por test contra los bancos, lo evitaría.
+  - Explica la mayor subida, la de `/study/korean`.
+- **El ciclo carga el banco completo de su idioma para una sola etapa.** Hay que partir los bancos por etapa o por habilidad, como ya apuntaba el pendiente de 10.5.
+- **Agrupar en un chunk los módulos compartidos pequeños.**
+- **Perfilar la tarea de estilo previa al primer pintado.**
+
+**Presupuestos al cierre:**
+- **JS de arranque:** 392.068 B (129.932 B gzip) de 400.000 / 130.000. Quedan **68 B gzip**, así que cualquier añadido al arranque romperá el build.
+- **CSS de arranque:** 204.859 B (40.989 B gzip) de 205.000 / 41.400.
+- **Service worker:** 127 ficheros precacheados.
+
+### Auditoría de cierre (impeccable `audit`): 15/20, Good
+
+| # | Dimensión | 9.7 | 10.9 | Hallazgo clave |
+| --- | --- | --- | --- | --- |
+| 1 | Accesibilidad | 4 | 4 | axe con contraste: 0 violaciones serias en todas las rutas y en los estados nuevos (ciclo, tutor, panel), en los dos temas. |
+| 2 | Rendimiento | 3 | **2** | LCP peor en las 4 rutas (A/B de arriba). Las causas están localizadas pero sin arreglar. |
+| 3 | Temas | 2 | 2 | Los ratchets siguen en 301/51 y hay 1.014 colores literales. Lo nuevo usa tokens. |
+| 4 | Responsive | 4 | 4 | Matriz de dispositivos 170/170. El panel cabe desde 280 px. El cursor se apaga en pantallas táctiles. |
+| 5 | Integridad | 3 | 3 | Detector: 1.627 avisos (+6), verificados abajo. Lo nuevo usa primitivas, tokens y `AppIcon`. |
+
+- **No se alcanza el objetivo de 18/20:** la nota baja un punto por el rendimiento.
+- **Hallazgos:**
+
+  | Prioridad | Hallazgos |
+  | --- | --- |
+  | P0 | Ninguno. |
+  | P1 | El LCP. |
+  | P2 | Margen de JS de arranque; overrides de tema; tabla del panel con scroll lateral sin acceso por teclado (corregida en esta pasada). |
+  | P3 | Paleta de respaldo del cursor (`#241a24`, `#b86bd2`) distinta de DESIGN.md (`journal-ink`, `orchid-tulip`); radio asimétrico del bocadillo del compañero, fuera de escala. |
+
+- **Detector:** los 4 colores nuevos son el fixture del test del cursor y su paleta de respaldo; los 2 radios son el bocadillo.
+- **Informe completo:** `.impeccable/audit/2026-11-29T21-14-48Z__src.md` (local).
+- **Siguiente trabajo recomendado:**
+  1. `$impeccable optimize`: índice de conceptos, bancos por etapa, chunks compartidos y margen de arranque.
+  2. `$impeccable polish`: overrides de tema y los dos P3.
+
+### Verificación de 10.9
+
+- **Vitest:** 1.621 pruebas en 146 ficheros. Las nuevas cubren `learningInsights`, el panel en jsdom y `afterHeroPaint`.
+- **Comprobaciones estáticas:** `tsc` (web y API), ESLint, arquitectura y build con presupuestos.
+- **Smoke y red visual (`VISUAL=1`):** 443/443, de las que 4 son nuevas para el panel.
+  - Ninguna captura cambia: el cajón está cerrado en las capturas y la altura reservada de la isla de Home no se mueve.
+- **Dispositivos:** 170/170.
+
+## Cierre de la Fase 10
+
+### Etapas
+
+| Etapa | Contenido | Commits |
+| --- | --- | --- |
+| 10.0 | Línea base, método y auditoría de contenido | 37cfa41, cd6a0ee |
+| 10.1 | Ítems, corrección tolerante, escalera socrática, modelo del alumno, selección adaptativa y ciclos; arreglo de la pronunciación avanzada | a118264, d2fab90, 3b09e7b, f4e82cd, f98ef02 |
+| 10.2 | El ciclo de práctica sustituye a la sesión de test | 68d3280, 5837e2f, d56198c |
+| 10.3 | Ola A: escucha, escritura y pronunciación, etapas 1–6 | 9e36ddf, a287ad8, 454ea9a |
+| 10.4 | Tarjetas de error que enseñan, plan diario v2 y escucha en el test de nivel | 1c7a23c, 460275c |
+| 10.5 | Ola B: lectura, gramática y vocabulario, etapas 1–6; pares mínimos de vocales | efbd51b, f5ce644, 2832b67, 628e5fb |
+| 10.6 | Disciplina, mapa de dominio, misiones, retos y compañero | 19173c2, 2c2eb18, cd34d7a |
+| 10.7 | Historia 63: tutor socrático con IA opcional | 06f29a6, 2b95890, 6441c6c |
+| 10.8 | Historia 64: barras de scroll y cursor del diario | 0cd79ac, 9501e5c, e642722 |
+| 10.9 | «Cómo aprendes», Lighthouse, auditoría e informe | aa7a0f6, 7a62571, 66f7454 y este informe |
+
+### Contenido: antes y después (`node scripts/content-audit.mjs`)
+
+| Medida | 10.0 | Cierre |
+| --- | --- | --- |
+| Ítems puntuables | 1.836 | 2.270 |
+| Enunciados plantilla | 1.220 (66 %) | 894 (39 %) |
+| Feedback genérico | 1.253 (68 %) | 916 (40 %) |
+| Ítems débiles | 1.622 (88 %) | 1.216 (54 %) |
+| Etapas con un solo tipo de ejercicio | 300 | 228 |
+| Etapas en las que el segundo intento ya repite todo | 300 | 228 (en las otras 72 ocurre en el tercero) |
+| Texto tras cada respuesta (media) | 396 caracteres | 242 caracteres |
+| Casillas autoevaluadas | 900 | 684 |
+
+- **Las 72 etapas escritas** (1–6 de cada habilidad, en los dos idiomas) tienen 4 tipos de ejercicio o más, un porqué por opción y una escalera por ítem.
+- **Las etapas 7–22 y las avanzadas** funcionan con el adaptador y concentran la mayor parte de los ítems débiles.
+
+### Presupuestos de toda la fase
+
+| Presupuesto | 10.0 | Cierre | Diferencia |
+| --- | --- | --- | --- |
+| JS de arranque | 391.017 B (129.214 gzip) | 392.068 B (129.932 gzip) | +718 B gzip en nueve etapas |
+| CSS de arranque | 204.844 B (40.984 gzip) | 204.859 B (40.989 gzip) | +5 B gzip |
+
+Todo lo demás se carga diferido y queda precacheado: bancos, ciclo, compañero, misiones, tutor, cursor, barras y panel.
+
+### Pendiente del responsable
+
+- **Rama:** `feature/phase10-learning-reform` no está subida, igual que el resto de la Fase 10.
+- **Tutor de IA:**
+  - decidir si su cuota es separada o compartida con los comentarios de la Fase 8 (hoy es compartida);
+  - autorizar la evaluación adversa real con el proveedor, que cuesta dinero.
+- **Diseño:** las «cubiertas del diario» de los retos siguen sin hacer hasta confirmar que encajan en DESIGN.md.
+- **Medición:** un piloto voluntario con 3–5 alumnos. Es la única forma honesta de comparar la eficacia antes y después, porque los datos no salen del dispositivo.
+- **Revisión manual:**
+  - barras de scroll en Safari de escritorio;
+  - nitidez del cursor en pantallas de alta densidad;
+  - VoiceOver real sobre el ciclo y el panel.
+- **Lanzamiento:** el fichero VERSION y la protección de `main`, como en las fases anteriores.
+
+### Aplazado
+
+- **Contenido:** reescritura de las etapas 7–22 y de las avanzadas; contenido generado por IA.
+- **Coreano:** las tríadas de consonantes (ㄱ/ㅋ/ㄲ), hasta tener grabaciones nativas.
+- **Pronunciación:** puntuación por fonema.
+- **Motivación:** compañero animado, rankings y funciones sociales.
+- **Rendimiento:** los arreglos de LCP de la sección anterior: índice de conceptos, bancos por etapa, chunks compartidos y margen de arranque.

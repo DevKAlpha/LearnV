@@ -119,6 +119,26 @@ El resultado lo dice tal cual: «4 a la primera · 1 con pista».
   - el ciclo termina con una línea para mañana: el concepto que más ayuda necesitó;
   - la revisión semanal compara ciclos y aciertos a la primera con la semana anterior y propone una pregunta de reflexión.
 
+## Cómo aprendes: medir sin telemetría (10.9)
+
+El panel «Cómo aprendes» está en el cajón de apoyo de Estudiar. Se calcula en el dispositivo con el modelo del alumno y el journey; nada sale de él salvo en la copia del dispositivo o en la sincronización opcional.
+
+| Medida | Qué cuenta |
+| --- | --- |
+| Acierto a la primera | Ítems acertados sin pista entre ítems contestados, en las últimas 6 semanas (de lunes a domingo). |
+| Uso de pistas | Ítems resueltos después de ver algún peldaño de la escalera, esta semana frente a la anterior. |
+| Tiempo de práctica | Los minutos que ya mide el journey (`dailySeconds`). |
+| Retención diferida | Repasos de conceptos 6 días o más después del anterior; se cuentan como recordados los de nota «bien» o «fácil». |
+| Calibración | Acierto a la primera cuando el alumno marcó «seguro» frente a cuando marcó «dudando». |
+
+- **Lectura honesta:**
+  - con menos de 30 respuestas el panel avisa de que hay poca evidencia;
+  - la calibración solo se interpreta con 5 respuestas o más en cada lado;
+  - «seguro» con un 80 % o más de acierto es una buena guía; por debajo, se propone comprobar la regla antes de marcarlo;
+  - «dudando» con un 70 % o más de acierto invita a confiar un poco más.
+- **Texto primero:** las cifras semanales son una tabla; las barras solo las repiten. En pantallas estrechas los ciclos y los minutos se pliegan bajo la semana.
+- **Lo que no puede decir:** si el método funciona mejor que otro. Eso exige un piloto voluntario con consentimiento (decisión del responsable).
+
 ## Dificultades de los hispanohablantes
 
 **Inglés:**
