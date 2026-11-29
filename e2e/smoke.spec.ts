@@ -669,3 +669,29 @@ test.describe("journal cursor and scrollbars (story 64)", () => {
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem("learnv-effects-v1") ?? "{}").cursor)).toBe(false);
   });
 });
+
+test.describe("How you learn panel (Phase 10.9)", () => {
+  for (const theme of ["light", "dark"] as const) {
+    for (const width of [280, 1280]) {
+      test(`fits the study drawer at ${width} px with no inner scroll and passes axe · ${theme}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await prepare(page, { theme });
+        await openReady(page, "/study");
+        await page.locator(".study-support-drawer > summary").click();
+        const panel = page.locator("[data-learning-insights]");
+        await expect(panel).toBeVisible();
+        // A header row and six weeks, worked out on the device.
+        await expect(panel.getByRole("row")).toHaveCount(7);
+        // A table that scrolled sideways would be out of keyboard reach: it must fit instead.
+        expect(await panel.evaluate((node) => {
+          const edge = node.getBoundingClientRect().right + 1;
+          const scrolls = (child: Element) => ["auto", "scroll"].includes(getComputedStyle(child).overflowX);
+          return [node, ...node.querySelectorAll("*")].every((child) => !scrolls(child) || child.scrollWidth <= child.clientWidth + 1)
+            && [...node.querySelectorAll("table")].every((table) => table.getBoundingClientRect().right <= edge);
+        })).toBe(true);
+        const results = await new AxeBuilder({ page }).include("[data-learning-insights]").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+        expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical").map((violation) => violation.id)).toEqual([]);
+      });
+    }
+  }
+});
