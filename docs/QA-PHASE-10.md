@@ -860,3 +860,24 @@ Todo lo demás se carga diferido y queda precacheado: bancos, ciclo, compañero,
 - **Pronunciación:** puntuación por fonema.
 - **Motivación:** compañero animado, rankings y funciones sociales.
 - **Rendimiento:** los arreglos de LCP de la sección anterior: índice de conceptos, bancos por etapa, chunks compartidos y margen de arranque.
+
+## Seguimiento: optimización de carga (2026-11-30)
+
+Ejecutado el «Siguiente trabajo recomendado» de la auditoría de 10.9. El detalle está en `docs/AUDITORIA-INTEGRAL.md`, sección 2.
+
+- **Bancos de ejercicios:** se cargan por etapa (72 chunks de 3–6 KB, precacheados).
+- **Mapa de dominio:** lee un índice generado de conceptos (6 KB) en lugar de un banco entero.
+- **Isla diferida:** recibe el precargador de rutas, el favicon dinámico y la palabra secreta, y espera al primer pintado.
+- **Arranque:** 386.140 B (127.010 B gzip) en 5 chunks estáticos, frente a 11; vuelven a quedar unos 3 KB gzip de margen.
+- **LCP frente a 9.7**, mediana de 5 en la misma tanda:
+
+  | Ruta | Cierre 10.9 | Ahora |
+  | --- | --- | --- |
+  | `/` | +0,42 s | +0,15 s |
+  | `/study/korean` | +1,10 s | +0,43 s |
+  | `/tests/en/en-reading-01` | +0,75 s | +0,62 s |
+  | `/profile` | +0,61 s | +0,30 s |
+
+- **Tarea larga previa al primer pintado:** es el primer layout del navegador con las cachés de texto en frío (unos 300 ms con CPU 4×, 1,2 ms en régimen). No depende del CSS de la app.
+- **Auditoría de diseño:** vuelve a 16/20, con rendimiento en 3.
+- **Verificación:** Vitest 1.627; smoke y red visual 443/443; dispositivos 170/170.

@@ -25,6 +25,26 @@ describe("afterHeroPaint (Phase 10.9)", () => {
     expect(run).toHaveBeenCalledTimes(1);
   });
 
+  it("also waits for the first largest-contentful-paint entry where the browser reports it", async () => {
+    vi.useFakeTimers();
+    let report: (() => void) | null = null;
+    class FakeObserver {
+      static supportedEntryTypes = ["largest-contentful-paint", "paint"];
+      constructor(callback: () => void) { report = callback; }
+      observe() { /* entries arrive through `report` */ }
+      disconnect() { report = null; }
+    }
+    vi.stubGlobal("PerformanceObserver", FakeObserver);
+    const run = vi.fn();
+    afterHeroPaint(run);
+    await vi.advanceTimersByTimeAsync(1_500);
+    expect(run).not.toHaveBeenCalled();
+    report!();
+    await vi.advanceTimersByTimeAsync(1_100);
+    expect(run).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
+
   it("never waits on a stalled image for long, and a cancelled call never runs", async () => {
     vi.useFakeTimers();
     hero();
