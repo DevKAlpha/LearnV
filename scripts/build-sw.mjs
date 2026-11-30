@@ -27,8 +27,6 @@ export const CORE_CHUNKS = [
   "SectionTour", "celebration", "GksPage", "StudyPage", "LearningAnalysisPanel", "AdaptiveRecommendationCenter",
   "LanguageStudyPage", "ReviewPage", "HangulPage", "TestPathPage", "CycleSessionPage", "ChecklistPage", "ProfilePage",
   "TaskBoardPanel", "LibraryPanel", "AppGuideDialog",
-  // Authored exercise banks (Phase 10.5), loaded by the practice cycle: precached for offline practice.
-  "exercise-bank-en", "exercise-bank-ko",
   // Lazy islands of precached screens (Phases 10.6–10.8): Home's motivation card, the missions entry on
   // Study, the mastery map on the language pages, the Socratic tutor in the cycle, and the idle shell
   // enhancements (reminder, scrollbars, journal cursor). Without them those screens break offline.
@@ -36,6 +34,9 @@ export const CORE_CHUNKS = [
   // Phase 10.9: the study page's "how you learn" panel.
   "LearningInsightsPanel",
 ];
+
+/** Authored exercise banks, one chunk per stage (bank-loaders.ts): all precached for offline practice. */
+export const BANK_STAGE = /(?:^|\/)exercises\/(?:en|ko)\/[a-z]+-\d{2}\.ts$/;
 
 export function selectPrecache(files) {
   return files
@@ -57,7 +58,7 @@ export function selectFromManifest(manifest, core = CORE_CHUNKS) {
     if (/\.(?:js|css)$/.test(item.file)) files.add(item.file);
     for (const css of item.css ?? []) files.add(css);
     for (const dependency of item.imports ?? []) visit(dependency);
-    for (const lazy of item.dynamicImports ?? []) if (manifest[lazy] && core.includes(chunkName(manifest[lazy]))) visit(lazy);
+    for (const lazy of item.dynamicImports ?? []) if (manifest[lazy] && (core.includes(chunkName(manifest[lazy])) || BANK_STAGE.test(lazy))) visit(lazy);
   };
   for (const [key, item] of Object.entries(manifest)) if (item.isEntry) visit(key);
   return [...files].sort();

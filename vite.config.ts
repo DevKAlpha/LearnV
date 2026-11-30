@@ -91,6 +91,19 @@ export default defineConfig(({ mode, command }) => {
       cssCodeSplit: true,
       // Hidden maps feed the startup budget check, then scripts/strip-sourcemaps.mjs removes them.
       sourcemap: "hidden",
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [{
+              // Small startup modules that lazy screens also import. Left alone, Rolldown gives each
+              // set of importers its own static chunk (eleven requests of 0.1–7 KB before the first
+              // paint); together they are one.
+              name: "startup-shared",
+              test: /[\\/]src[\\/](?:infrastructure[\\/](?:config[\\/]app-scope|events[\\/]learnv-events|storage[\\/]local-store|data[\\/](?:practice-test-metadata|learning-error-log|placement-store))|domain[\\/]models[\\/](?:learning-journey|language-test|language-path|placement)|application[\\/]controllers[\\/](?:learningJourneyEvents|useLocalStore))\.ts$/,
+            }],
+          },
+        },
+      },
     },
   };
 });

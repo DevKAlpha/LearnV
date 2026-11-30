@@ -10,12 +10,10 @@ import { AppGuide } from "@/app/layout/AppGuide";
 import { ImmersionToggle } from "@/app/layout/ImmersionToggle";
 import { interfaceLocaleFor, useImmersion } from "@/application/i18n/immersion";
 import { BottomNav } from "@/app/layout/BottomNav";
-import { DynamicFavicon } from "@/app/layout/DynamicFavicon";
 import { LanguageSwitcher } from "@/app/layout/LanguageSwitcher";
 import { ScrollToTop } from "@/app/routing/ScrollToTop";
 import { AppRoutes } from "@/app/routing/AppRoutes";
 import { AnimatedRouteView } from "@/app/routing/AnimatedRouteView";
-import { RoutePrefetcher } from "@/app/routing/RoutePrefetcher";
 import { VisualReadinessGate } from "@/app/routing/VisualReadinessGate";
 import { BrandMark } from "@/shared/ui/BrandMark";
 import { ThemeToggle } from "@/shared/ui/ThemeToggle";
@@ -25,10 +23,10 @@ import { QaPreviewNotice } from "@/app/layout/QaPreviewNotice";
 import { StoryFolio } from "@/shared/ui/StoryFolio";
 import { LibraryQuickAccess } from "@/app/layout/LibraryQuickAccess";
 import { SeasonalTheme } from "@/app/layout/SeasonalTheme";
-import { SecretWords } from "@/app/layout/SecretWords";
 import { TaskBoardQuickAccess } from "@/app/layout/TaskBoardQuickAccess";
 import { FloatingTools } from "@/app/layout/FloatingTools";
 import { afterHeroPaint } from "@/shared/browser/after-hero-paint";
+import { appContextOf } from "@/app/layout/app-context";
 import "@/styles/learning-floating-tools.css";
 
 const SectionTour = lazy(() => import("@/app/layout/SectionTour").then((module) => ({ default: module.SectionTour })));
@@ -55,6 +53,9 @@ export function App() {
     return () => setLearningLocale(null);
   }, [interfaceLocale, setLearningLocale]);
 
+  // The mobile brand mark takes the route's language colour (app.css): set in the shell, not at idle.
+  useEffect(() => { document.documentElement.dataset.appContext = appContextOf(location.pathname); }, [location.pathname]);
+
   // Tours and idle extras wait for the first route's cover art to paint (Phase 10.9).
   const firstRouteReady = visuallyReadyRoute !== null;
   useEffect(() => {
@@ -64,10 +65,7 @@ export function App() {
   return (
     <div className="app-shell app-shell--storybook">
       <ScrollToTop />
-      <RoutePrefetcher />
-      <DynamicFavicon readiness={progress.score} />
       <SeasonalTheme />
-      <SecretWords />
       <a className="skip-link" href="#main-content">{copy.app.skipLink}</a>
 
       <header className="app-chrome">
@@ -120,7 +118,7 @@ export function App() {
       </FloatingTools>
 
       {tourReady && visuallyReadyRoute === location.pathname && <Suspense fallback={null}><SectionTour /></Suspense>}
-      {tourReady && <Suspense fallback={null}><IdleEnhancements activeDates={learning.journey.activeDates} locale={locale} /></Suspense>}
+      {tourReady && <Suspense fallback={null}><IdleEnhancements activeDates={learning.journey.activeDates} locale={locale} readiness={progress.score} /></Suspense>}
     </div>
   );
 }

@@ -20,6 +20,18 @@ describe("service worker build", () => {
     expect(selectFromManifest(manifest)).toEqual(["assets/ReviewPage-c3.js", "assets/deck-d4.css", "assets/index-a1.css", "assets/index-a1.js", "assets/review-deck-d4.js", "assets/shared-b2.js"]);
   });
 
+  it("precaches every per-stage exercise bank a core screen can load, for offline practice", () => {
+    const manifest = {
+      "index.html": { file: "assets/index-a1.js", isEntry: true, dynamicImports: ["src/CycleSessionPage.tsx"] },
+      "src/CycleSessionPage.tsx": { file: "assets/CycleSessionPage-b2.js", name: "CycleSessionPage", dynamicImports: ["src/infrastructure/data/exercises/en/reading-01.ts", "src/infrastructure/data/exercises/ko/grammar-12.ts", "src/MissionPage.tsx"] },
+      "src/infrastructure/data/exercises/en/reading-01.ts": { file: "assets/reading-01-c3.js", name: "reading-01", imports: ["_build"] },
+      "src/infrastructure/data/exercises/ko/grammar-12.ts": { file: "assets/grammar-12-d4.js", name: "grammar-12", imports: ["_build"] },
+      _build: { file: "assets/build-e5.js" },
+      "src/MissionPage.tsx": { file: "assets/MissionPage-f6.js", name: "MissionPage" },
+    };
+    expect(selectFromManifest(manifest)).toEqual(["assets/CycleSessionPage-b2.js", "assets/build-e5.js", "assets/grammar-12-d4.js", "assets/index-a1.js", "assets/reading-01-c3.js"]);
+  });
+
   it("changes the cache version when any precached file changes", () => {
     const a = cacheVersion([{ path: "index.html", content: Buffer.from("v1") }]);
     expect(cacheVersion([{ path: "index.html", content: Buffer.from("v1") }])).toBe(a);

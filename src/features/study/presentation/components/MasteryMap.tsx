@@ -2,7 +2,6 @@ import "@/styles/tailwind-study.css";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "@/application/i18n/I18nContext";
-import { useExerciseBanks } from "@/application/controllers/useExerciseBanks";
 import { useLanguageTestProgress } from "@/application/controllers/useLanguageTestProgress";
 import { useLocalStore } from "@/application/controllers/useLocalStore";
 import { helpLocaleOf, helpText, type HelpLocale } from "@/domain/models/exercise";
@@ -10,12 +9,12 @@ import type { TestLanguage } from "@/domain/models/language-test";
 import { companionState } from "@/domain/models/companion";
 import { fadingReviewStage, masteryMap, type MasteryEntry, type MasteryState } from "@/domain/models/mastery-map";
 import { conceptLabels } from "@/infrastructure/data/exercises/concept-labels";
+import { stageConcepts } from "@/infrastructure/data/exercises/stage-concepts";
 import { isLanguageStageMetadataUnlocked } from "@/infrastructure/data/language-path-summary";
 import { learnerModelStore } from "@/infrastructure/data/learner-model-store";
 import { foundationStageMetadata } from "@/infrastructure/data/practice-test-metadata";
 import { motivationCopy } from "@/infrastructure/i18n/motivation-copy";
 import { Companion } from "@/shared/ui/Companion";
-import { LoadingSkeleton } from "@/shared/ui/LoadingSkeleton";
 
 const BADGE: Record<MasteryState, string> = {
   mastered: "border-ink bg-accent text-ink",
@@ -27,24 +26,22 @@ const BADGE: Record<MasteryState, string> = {
 /**
  * The mastery map of one language (Phase 10.6): each concept met, by skill, with its state and the
  * evidence behind it, as a text table (never colour alone). "Review what is fading" opens a cycle
- * that practises the fading concepts first. Loaded lazily with the language's banks.
+ * that practises the fading concepts first. Loaded lazily; the stages' concepts come from a generated index (stage-concepts.ts), not the banks.
  */
 export function MasteryMap({ language }: { language: TestLanguage }) {
   const { copy: app, locale } = useI18n();
   const copy = motivationCopy[locale].mastery;
-  const banks = useExerciseBanks(language);
   const { progress } = useLanguageTestProgress();
   const model = useLocalStore(learnerModelStore);
   const trackProgress = progress[language];
 
   const map = useMemo(() => {
-    if (!banks) return null;
     const stages = foundationStageMetadata[language].map((stage) => ({
       id: stage.id, skill: stage.skill, order: stage.order,
-      concepts: banks[stage.id] ? Object.keys(banks[stage.id]!.concepts) : [`${language}:${stage.skill}`],
+      concepts: stageConcepts[stage.id] ?? [`${language}:${stage.skill}`],
     }));
     return masteryMap({ stages, progress: trackProgress, isUnlocked: (id) => isLanguageStageMetadataUnlocked(language, id, trackProgress), model, now: new Date() });
-  }, [banks, language, trackProgress, model]);
+  }, [language, trackProgress, model]);
 
   const label = (entry: MasteryEntry) => {
     const help = conceptLabels[entry.concept];
@@ -54,7 +51,6 @@ export function MasteryMap({ language }: { language: TestLanguage }) {
   };
 
   const titleId = `mastery-map-${language}`;
-  if (!map) return <LoadingSkeleton label={app.common.loadingContent} lines={4} />;
   const review = fadingReviewStage(map, (id) => isLanguageStageMetadataUnlocked(language, id, trackProgress));
   const totals = map.reduce((sum, skill) => ({
     mastered: sum.mastered + skill.counts.mastered, fading: sum.fading + skill.counts.fading,

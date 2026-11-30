@@ -55,11 +55,6 @@ export function DynamicFavicon({ readiness }: DynamicFaviconProps) {
     }
     favicon.type = "image/svg+xml";
     favicon.href = href;
-    document.documentElement.dataset.appContext = location.pathname.includes("/tests/en") || location.pathname.includes("/study/english")
-      ? "english"
-      : location.pathname.includes("/tests/ko") || location.pathname.includes("/study/korean")
-        ? "korean"
-        : "general";
   }, [location.pathname, readiness, theme, totals]);
 
   return null;

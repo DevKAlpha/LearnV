@@ -37,7 +37,7 @@ import pronunciation04 from "./en/pronunciation-04";
 import pronunciation05 from "./en/pronunciation-05";
 import pronunciation06 from "./en/pronunciation-06";
 
-/** Authored banks of the English path, by stage id. Loaded lazily (load.ts). */
+/** Every authored bank of the English path, by stage id: for tests and Node scripts (index.ts). The app loads stages one by one (load.ts). */
 const banks: ExerciseBanks = {
   "en-reading-01": reading01,
   "en-reading-02": reading02,

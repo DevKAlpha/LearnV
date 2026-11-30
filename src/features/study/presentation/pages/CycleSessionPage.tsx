@@ -14,7 +14,7 @@ import { companionState } from "@/domain/models/companion";
 import { applyEvidence, cycleProgress, cycleReducer, initialCycleState, itemsToReview, summarizeCycle } from "@/domain/models/cycle-session";
 import { helpLocaleOf, helpText } from "@/domain/models/exercise";
 import { checkAnswer, draftText, isDraftReady, type Draft } from "@/domain/models/item-check";
-import type { TestStage } from "@/domain/models/language-test";
+import type { StageProgress, TestLanguage, TestStage } from "@/domain/models/language-test";
 import { fadingConcepts } from "@/domain/models/learner-model";
 import { localDateKey } from "@/domain/models/learning-journey";
 import { removedOptions, shouldAskWhy } from "@/domain/models/socratic";
@@ -262,14 +262,27 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
   );
 }
 
+/** The banks a cycle needs: its own stage's and those of the stages already practised in the language. */
+function cycleBankIds(language: TestLanguage, stageId: string | undefined, trackProgress: Record<string, StageProgress> = {}): string[] {
+  const stage = getLanguageStage(language, stageId ?? "") ?? practiceTestTracks[language].stages[0]!;
+  return [stage.id, ...Object.entries(trackProgress).filter(([, entry]) => entry.attempts > 0).map(([id]) => id)];
+}
+
 /** Route entry: a new key per stage and per retry gives each cycle a clean state. */
 export function CycleSessionPage() {
   const { language, stageId } = useParams();
+  const track = language === "ko" ? "ko" : "en";
   const [attempt, setAttempt] = useState(0);
-  const banks = useExerciseBanks(language === "ko" ? "ko" : "en");
+  const { progress } = useLanguageTestProgress();
+  // Its stage's bank and those of the stages already practised (the warm-up draws on them), fixed
+  // when the stage opens: progress saved from another tab never swaps the banks under a cycle.
+  const opened = `${track}:${stageId ?? ""}`;
+  const [needed, setNeeded] = useState(() => ({ opened, ids: cycleBankIds(track, stageId, progress[track]) }));
+  if (needed.opened !== opened) setNeeded({ opened, ids: cycleBankIds(track, stageId, progress[track]) });
+  const banks = useExerciseBanks(track, needed.ids);
   const { copy } = useI18n();
   useEffect(() => { if (attempt > 0) scrollTop(); }, [attempt]);
-  // The authored banks of this language load once, with the first practice screen opened.
+  // Only the banks this cycle needs load, one small chunk per stage.
   if (!banks) return <div className="page test-session-page" id="test-session-top"><LoadingSkeleton label={copy.common.loadingContent} lines={5} /></div>;
   return <CycleSession key={`${language}:${stageId}:${attempt}`} banks={banks} onRestart={() => setAttempt((value) => value + 1)} />;
 }

@@ -560,6 +560,8 @@ test.describe("Immersion, celebrations and easter eggs", () => {
 
   test("typing the secret word blooms the logo and the profile shows the sticker", async ({ page }) => {
     await openReady(page, "/profile");
+    // The secret word listens from the idle island, which loads once the first screen has painted.
+    await expect(page.locator("html[data-idle-ready]")).toHaveCount(1);
     await page.locator("body").click({ position: { x: 5, y: 300 } });
     await page.keyboard.type("tulip");
     await expect(page.locator("#learnv-celebration-status")).toContainText("Pegatina nueva: Tulipán");

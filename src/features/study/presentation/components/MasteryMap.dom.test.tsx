@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { languageTestProgressStore } from "@/application/controllers/useLanguageTestProgress";
 import { emptyLearnerModel, recordAnswer, reviewConcepts, type LearnerModel } from "@/domain/models/learner-model";
-import { loadExerciseBanks } from "@/infrastructure/data/exercises/load";
 import { learnerModelStore } from "@/infrastructure/data/learner-model-store";
 import { motivationCopy } from "@/infrastructure/i18n/motivation-copy";
 import { translations } from "@/infrastructure/i18n/translations";
@@ -17,7 +16,6 @@ const long = new Date(Date.now() - 120 * 86_400_000);
 const item = (concept: string) => ({ id: `${concept.replace(":", "-")}-1`, concepts: [concept], level: 1 as const, kind: "cloze" as const });
 const passed = { attempts: 1, bestScore: 90, lastScore: 90, passed: true, lastCompletedAt: long.toISOString() };
 
-beforeAll(async () => { await loadExerciseBanks("en"); });
 beforeEach(() => {
   localStorage.clear();
   // Two grammar stages passed: en-grammar-03 is open; "a or an" was practised long ago and fades.
