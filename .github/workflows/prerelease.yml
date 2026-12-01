@@ -29,7 +29,7 @@ jobs:
       - name: Validate architecture, tests and production build
         run: pnpm validate
       - name: Store testable pre-release bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: learnv-prerelease-${{ github.sha }}
           path: dist
