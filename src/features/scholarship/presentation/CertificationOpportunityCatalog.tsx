@@ -1,9 +1,11 @@
+import "@/styles/routes/certification-opportunity-catalog.css";
 import { useState } from "react";
 import { useGksCertificationCatalog } from "@/application/controllers/useGksCertificationCatalog";
 import { useI18n } from "@/application/i18n/I18nContext";
 import type { CertificationCost, CertificationLanguage, CertificationModality } from "@/domain/models/gks";
 import { recordGksCertificationLog } from "@/infrastructure/data/gks-certification-log";
 import { gksCertificationCatalogCopy } from "@/infrastructure/i18n/gks-certification-catalog";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 const dateLocales = { es: "es-ES", en: "en-GB", ko: "ko-KR" } as const;
 
@@ -148,7 +150,7 @@ export function CertificationOpportunityCatalog() {
                     rel="noreferrer"
                     onClick={() => recordOfficialLink(opportunity.id)}
                   >
-                    {copy.open}<span aria-hidden="true">↗</span>
+                    {copy.open}<span aria-hidden="true"><AppIcon name="external" className="app-icon--glyph" /></span>
                   </a>
                 </footer>
               </article>

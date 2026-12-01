@@ -5,8 +5,8 @@
   --floating-chat-size: 62px;
   --floating-gap: 12px;
   position: fixed;
-  z-index: 90;
-  right: var(--floating-right);
+  z-index: var(--z-floating);
+  right: max(var(--floating-right), env(safe-area-inset-right));
   bottom: var(--floating-bottom);
   display: grid;
   grid-auto-rows: max-content;
@@ -32,4 +32,41 @@
 }
 @media (orientation: landscape) and (max-height: 550px) {
   .learning-floating-tools { --floating-chat-size: 48px; --floating-right: 12px; display: flex; align-items: center; width: auto; gap: 8px; }
+}
+
+/*
+ * Phase 9.6: on small or short phones the three launchers fold behind one toggle
+ * (app/layout/FloatingTools.tsx) so they never cover a heading or the main action. Elsewhere
+ * the wrapper is transparent to the grid (display: contents) and the toggle is not shown.
+ */
+.floating-tools-items { display: contents; }
+.floating-tools-toggle { display: none; }
+@media (max-width: 899px) and (max-height: 760px), (max-width: 359px) {
+  .learning-floating-tools { --floating-chat-size: 52px; }
+  .floating-tools-toggle {
+    grid-row: 4;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border: 2px solid var(--ink);
+    border-radius: 17px;
+    background: var(--yellow);
+    box-shadow: var(--glass-highlight), 3px 4px 0 var(--ink);
+    color: var(--ink);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .floating-tools-toggle .app-icon { width: 24px; height: 24px; }
+  .floating-tools-toggle[aria-expanded="true"] { background: var(--paper); color: var(--fg); }
+  .floating-tools-toggle:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+  .learning-floating-tools:not([data-open]) .floating-tools-items { display: none; }
+}
+
+/* Tablets in portrait (Phase 9.6): as on desktop, the launchers get their own gutter instead of
+   sitting on the right edge of cards and lists. */
+@media (min-width: 600px) and (max-width: 899px) and (min-height: 761px) {
+  .learning-floating-tools { --floating-right: 16px; --floating-chat-size: 56px; }
+  :root .app-shell .page { padding-inline-end: 88px; }
 }

@@ -1,13 +1,14 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useModal } from "@/shared/ui/useModal";
 import { isAppRouteAvailable } from "@/application/qa/qa-learning-scope";
 import { createPortal } from "react-dom";
 import { NavLink, useLocation } from "react-router-dom";
 import { preloadAppRoute } from "@/app/routing/AppRoutes";
 import {
   hasActiveWrittenSimulator,
-  WRITTEN_SIMULATOR_STATE_EVENT,
 } from "@/application/controllers/writtenSimulatorStatus";
 import { useI18n } from "@/application/i18n/I18nContext";
+import { emitLearnvEvent, onLearnvEvent } from "@/infrastructure/events/learnv-events";
 import { AppIcon, type AppIconName } from "@/shared/ui/AppIcon";
 
 export function BottomNav() {
@@ -15,6 +16,8 @@ export function BottomNav() {
   const location = useLocation();
   const [pendingPath, setPendingPath] = useState<string | null>(null);
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
+  const resetDialogRef = useRef<HTMLElement>(null);
+  const resetCancelRef = useRef<HTMLButtonElement>(null);
   const isWrittenSimulator = location.pathname === "/study/written-simulator";
   const [writtenSimulatorStarted, setWrittenSimulatorStarted] = useState(
     () => isWrittenSimulator && hasActiveWrittenSimulator(),
@@ -27,27 +30,13 @@ export function BottomNav() {
   }, [isWrittenSimulator, location.pathname]);
 
   useEffect(() => {
-    const syncWrittenSimulator = (event: Event) => {
-      const detail = (event as CustomEvent<{ active: boolean }>).detail;
-      setWrittenSimulatorStarted(isWrittenSimulator && detail.active);
-    };
-    window.addEventListener(WRITTEN_SIMULATOR_STATE_EVENT, syncWrittenSimulator);
-    return () => window.removeEventListener(WRITTEN_SIMULATOR_STATE_EVENT, syncWrittenSimulator);
+    return onLearnvEvent("learnv:written-state", (detail) => {
+      setWrittenSimulatorStarted(isWrittenSimulator && detail?.active === true);
+    });
   }, [isWrittenSimulator]);
 
-  useEffect(() => {
-    if (!resetDialogOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setResetDialogOpen(false);
-    };
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [resetDialogOpen]);
+  // Focus starts on Cancel, never on the destructive action.
+  useModal({ open: resetDialogOpen, onClose: () => setResetDialogOpen(false), dialogRef: resetDialogRef, initialFocusRef: resetCancelRef });
   const items: Array<{ to: string; icon: AppIconName; label: string; end?: boolean }> = [
     { to: "/", icon: "home", label: copy.nav.home, end: true },
     { to: "/gks", icon: "scholarship", label: copy.nav.gks },
@@ -106,7 +95,7 @@ export function BottomNav() {
           onClick={() => setResetDialogOpen(true)}
         >
           <span className="nav-item__motion">
-            <span className="nav-symbol" aria-hidden="true">↻</span>
+            <span className="nav-symbol" aria-hidden="true"><AppIcon name="refresh" className="app-icon--glyph" /></span>
             <span className="nav-label">{copy.written.reset}</span>
           </span>
         </button>
@@ -117,28 +106,30 @@ export function BottomNav() {
       resetDialogOpen ? (
           <div
             className="reset-confirm-backdrop"
+            role="presentation"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) setResetDialogOpen(false);
             }}
           >
             <section
+              ref={resetDialogRef}
               className="reset-confirm-dialog"
               role="dialog"
               aria-modal="true"
               aria-labelledby="reset-dialog-title"
               aria-describedby="reset-dialog-description"
             >
-              <span className="reset-confirm-dialog__icon" aria-hidden="true">↻</span>
+              <span className="reset-confirm-dialog__icon" aria-hidden="true"><AppIcon name="refresh" className="app-icon--glyph" /></span>
               <span className="eyebrow">{copy.written.reset}</span>
               <h2 id="reset-dialog-title">{copy.written.resetDialogTitle}</h2>
               <p id="reset-dialog-description">{copy.written.resetDialogText}</p>
               <div className="reset-confirm-dialog__actions">
-                <button type="button" autoFocus onClick={() => setResetDialogOpen(false)}>{copy.written.cancelReset}</button>
+                <button ref={resetCancelRef} type="button" onClick={() => setResetDialogOpen(false)}>{copy.written.cancelReset}</button>
                 <button
                   className="reset-confirm-dialog__accept"
                   type="button"
                   onClick={() => {
-                    window.dispatchEvent(new CustomEvent("learnv:written-reset"));
+                    emitLearnvEvent("learnv:written-reset");
                     setWrittenSimulatorStarted(false);
                     setResetDialogOpen(false);
                   }}

@@ -1,9 +1,12 @@
+import "@/styles/routes/checklist-page.css";
 import { useState, type CSSProperties } from "react";
 import { documents } from "@/infrastructure/data/gks-2026";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { PageEmblem } from "@/shared/ui/PageEmblem";
 import { getDocumentPlan, type DocumentStageId } from "@/domain/models/document-plan";
 import { SceneArt } from "@/shared/ui/SceneArt";
+import { DocumentSchedule } from "./DocumentSchedule";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 type Props = {
   progress: { completedDocuments: string[] };
@@ -42,6 +45,11 @@ export function ChecklistPage({ progress, toggleDocument }: Props) {
         <div aria-live="polite"><span className="eyebrow">{copy.checklist.referenceFile}</span><strong>{completed} {copy.checklist.of} {plan.total}</strong><p>{copy.checklist.prepared}</p></div>
         <div className="mini-progress" style={{ "--progress": `${percent * 3.6}deg` } as CSSProperties}><span>{percent}%</span></div>
       </section>
+
+      <DocumentSchedule
+        completed={progress.completedDocuments}
+        labels={Object.fromEntries(documents.map((document) => [document.id, copy.checklist.items[document.id as keyof typeof copy.checklist.items].label]))}
+      />
 
       <section className="document-route" aria-labelledby="document-route-title">
         <div className="document-route__heading">
@@ -91,10 +99,9 @@ export function ChecklistPage({ progress, toggleDocument }: Props) {
                           className={`document-card${checked ? " document-card--done" : ""}`}
                           onClick={() => toggleDocument(document.id)}
                           aria-pressed={checked}
-                          aria-label={`${checked ? copy.common.unmark : copy.common.mark} ${documentCopy.label}`}
                           key={document.id}
                         >
-                          <span className="document-check" aria-hidden="true">{checked ? "✓" : ""}</span>
+                          <span className="document-check" aria-hidden="true">{checked ? <AppIcon name="check" className="app-icon--glyph" /> : ""}</span>
                           <div>
                             <div className="document-title">
                               <strong>{documentCopy.label}</strong>
@@ -111,7 +118,7 @@ export function ChecklistPage({ progress, toggleDocument }: Props) {
                     })}
                     {stageCompleted === stage.total && plan.stages[stageIndex + 1] && (
                       <button className="primary-button document-stage__next" type="button" onClick={() => openStage(plan.stages[stageIndex + 1].id)}>
-                        {copy.checklist.nextStage}: {copy.checklist.stages[plan.stages[stageIndex + 1].id].title}<span aria-hidden="true">→</span>
+                        {copy.checklist.nextStage}: {copy.checklist.stages[plan.stages[stageIndex + 1].id].title}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span>
                       </button>
                     )}
                   </div>

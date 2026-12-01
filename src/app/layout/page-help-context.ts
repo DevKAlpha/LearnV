@@ -1,5 +1,9 @@
 import type { HelpContext } from "./section-help";
 
+const PRACTICE_PHASES = ["plan", "input", "items", "apply", "result"] as const;
+const readPractice = (value: string | undefined): NonNullable<HelpContext["practice"]> =>
+  PRACTICE_PHASES.find((phase) => phase === value) ?? "plan";
+
 /** Explicit UI state, never learner answers or drafts. */
 export function readPageHelpContext(root: ParentNode = document): HelpContext {
   const practice = root.querySelector<HTMLElement>("[data-help-practice]");
@@ -8,7 +12,7 @@ export function readPageHelpContext(root: ParentNode = document): HelpContext {
   const mode = practice?.dataset.helpMode;
   return {
     phase: phase === "advanced" ? "advanced" : "foundation",
-    practice: practice?.dataset.helpPractice === "result" ? "result" : practice?.dataset.helpPractice === "questions" ? "questions" : "production",
+    practice: readPractice(practice?.dataset.helpPractice),
     mode: mode === "listening" || mode === "speaking" ? mode : "writing",
     retake: practice?.dataset.helpRetake === "true",
     written: written === "knowledge" || written === "personal" || written === "plan" || written === "review" || written === "result" ? written : "intro",

@@ -1,6 +1,9 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { preloadAppRoute } from "@/app/routing/AppRoutes";
+import { prefetchLocale } from "@/application/i18n/I18nContext";
+import { resolveLearningLocale } from "@/application/i18n/learning-locale";
+import { immersionStore, interfaceLocaleFor } from "@/application/i18n/immersion";
 import { isAppRouteAvailable } from "@/application/qa/qa-learning-scope";
 
 const prefetched = new Set<string>();
@@ -15,6 +18,9 @@ function normalizePath(url: URL) {
 function preload(pathname: string) {
   if (!isAppRouteAvailable(pathname) || prefetched.has(pathname)) return;
   prefetched.add(pathname);
+  // Immersive routes switch language: fetch that catalog with the route so the switch is instant.
+  const learningLocale = interfaceLocaleFor(resolveLearningLocale(pathname), immersionStore.get());
+  if (learningLocale) prefetchLocale(learningLocale);
   void preloadAppRoute(pathname).then((loaded) => {
     if (!loaded) prefetched.delete(pathname);
   });
@@ -23,9 +29,9 @@ function preload(pathname: string) {
 function likelyNextRoutes(pathname: string) {
   let contextualRoutes: string[] = [];
   if (pathname === "/") contextualRoutes = ["/study"];
-  else if (pathname === "/study") contextualRoutes = ["/study/english", "/study/korean", "/study/interviews", "/study/written-simulator"];
+  else if (pathname === "/study") contextualRoutes = ["/study/review", "/study/english", "/study/korean", "/study/interviews", "/study/written-simulator"];
   else if (pathname === "/study/english") contextualRoutes = ["/tests/en", "/study/interviews"];
-  else if (pathname === "/study/korean") contextualRoutes = ["/tests/ko", "/study/interviews"];
+  else if (pathname === "/study/korean") contextualRoutes = ["/tests/ko", "/study/hangul", "/study/interviews"];
   else if (/^\/tests\/(en|ko)/.test(pathname)) contextualRoutes = [pathname.startsWith("/tests/en") ? "/study/english" : "/study/korean"];
 
   return [...new Set([

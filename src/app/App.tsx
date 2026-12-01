@@ -3,16 +3,17 @@ import { Link, useLocation } from "react-router-dom";
 import { useGksProgress } from "@/application/controllers/useGksProgress";
 import { useLearningErrorDiagnostics } from "@/application/controllers/useLearningErrorDiagnostics";
 import { useLearningJourney } from "@/application/controllers/useLearningJourney";
+import { useAccountAutoSync } from "@/application/controllers/useAccountAutoSync";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { isImmersiveLearningRoute, resolveLearningLocale } from "@/application/i18n/learning-locale";
 import { AppGuide } from "@/app/layout/AppGuide";
+import { ImmersionToggle } from "@/app/layout/ImmersionToggle";
+import { interfaceLocaleFor, useImmersion } from "@/application/i18n/immersion";
 import { BottomNav } from "@/app/layout/BottomNav";
-import { DynamicFavicon } from "@/app/layout/DynamicFavicon";
 import { LanguageSwitcher } from "@/app/layout/LanguageSwitcher";
 import { ScrollToTop } from "@/app/routing/ScrollToTop";
 import { AppRoutes } from "@/app/routing/AppRoutes";
 import { AnimatedRouteView } from "@/app/routing/AnimatedRouteView";
-import { RoutePrefetcher } from "@/app/routing/RoutePrefetcher";
 import { VisualReadinessGate } from "@/app/routing/VisualReadinessGate";
 import { BrandMark } from "@/shared/ui/BrandMark";
 import { ThemeToggle } from "@/shared/ui/ThemeToggle";
@@ -21,42 +22,50 @@ import { isLearningQa } from "@/infrastructure/config/app-scope";
 import { QaPreviewNotice } from "@/app/layout/QaPreviewNotice";
 import { StoryFolio } from "@/shared/ui/StoryFolio";
 import { LibraryQuickAccess } from "@/app/layout/LibraryQuickAccess";
+import { SeasonalTheme } from "@/app/layout/SeasonalTheme";
 import { TaskBoardQuickAccess } from "@/app/layout/TaskBoardQuickAccess";
+import { FloatingTools } from "@/app/layout/FloatingTools";
+import { afterHeroPaint } from "@/shared/browser/after-hero-paint";
+import { appContextOf } from "@/app/layout/app-context";
 import "@/styles/learning-floating-tools.css";
 
 const SectionTour = lazy(() => import("@/app/layout/SectionTour").then((module) => ({ default: module.SectionTour })));
+// Reminder, scrollbars and cursor: never worth breaking the app for, so a failed load renders nothing.
+const IdleEnhancements = lazy(() => import("@/app/layout/IdleEnhancements").then((module) => ({ default: module.IdleEnhancements })).catch(() => ({ default: () => null })));
 
 export function App() {
   const progress = useGksProgress();
-  const { copy, setLearningLocale } = useI18n();
+  const { copy, locale, setLearningLocale } = useI18n();
   const location = useLocation();
   useLearningErrorDiagnostics(location.pathname);
   const learning = useLearningJourney(location.pathname);
+  useAccountAutoSync();
   const learningLocale = resolveLearningLocale(location.pathname);
   const isImmersiveLearningExperience = isImmersiveLearningRoute(location.pathname);
   const [tourReady, setTourReady] = useState(false);
   const [visuallyReadyRoute, setVisuallyReadyRoute] = useState<string | null>(null);
 
-  useEffect(() => {
-    setLearningLocale(learningLocale);
-    return () => setLearningLocale(null);
-  }, [learningLocale, setLearningLocale]);
+  const { preferences: immersion } = useImmersion();
+  const interfaceLocale = interfaceLocaleFor(learningLocale, immersion);
 
   useEffect(() => {
-    const requestIdle = (window as unknown as { requestIdleCallback?: Window["requestIdleCallback"] }).requestIdleCallback;
-    if (requestIdle) {
-      const request = requestIdle(() => setTourReady(true), { timeout: 900 });
-      return () => window.cancelIdleCallback?.(request);
-    }
-    const timer = setTimeout(() => setTourReady(true), 350);
-    return () => clearTimeout(timer);
-  }, []);
+    setLearningLocale(interfaceLocale);
+    return () => setLearningLocale(null);
+  }, [interfaceLocale, setLearningLocale]);
+
+  // The mobile brand mark takes the route's language colour (app.css): set in the shell, not at idle.
+  useEffect(() => { document.documentElement.dataset.appContext = appContextOf(location.pathname); }, [location.pathname]);
+
+  // Tours and idle extras wait for the first route's cover art to paint (Phase 10.9).
+  const firstRouteReady = visuallyReadyRoute !== null;
+  useEffect(() => {
+    if (firstRouteReady) return afterHeroPaint(() => setTourReady(true));
+  }, [firstRouteReady]);
 
   return (
     <div className="app-shell app-shell--storybook">
       <ScrollToTop />
-      <RoutePrefetcher />
-      <DynamicFavicon readiness={progress.score} />
+      <SeasonalTheme />
       <a className="skip-link" href="#main-content">{copy.app.skipLink}</a>
 
       <header className="app-chrome">
@@ -76,7 +85,7 @@ export function App() {
               <span className="mobile-brand__mark" aria-hidden="true"><BrandMark /></span>
               <strong>LearnV</strong>
             </Link>
-            <div className="test-theme-toolbar__controls"><ThemeToggle compact /><AppGuide /></div>
+            <div className="test-theme-toolbar__controls">{learningLocale && learningLocale !== "es" && <ImmersionToggle practice={learningLocale} />}<ThemeToggle compact /><AppGuide /></div>
           </div>
         )}
       </header>
@@ -95,7 +104,7 @@ export function App() {
         </VisualReadinessGate>
       </main>
 
-      <div className="learning-floating-tools">
+      <FloatingTools>
         <TaskBoardQuickAccess />
         {!isImmersiveLearningExperience && (
           <>
@@ -106,9 +115,10 @@ export function App() {
             />
           </>
         )}
-      </div>
+      </FloatingTools>
 
       {tourReady && visuallyReadyRoute === location.pathname && <Suspense fallback={null}><SectionTour /></Suspense>}
+      {tourReady && <Suspense fallback={null}><IdleEnhancements activeDates={learning.journey.activeDates} locale={locale} readiness={progress.score} /></Suspense>}
     </div>
   );
 }

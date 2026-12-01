@@ -34,8 +34,7 @@
     line-height: 1.45;
   }
 
-  .app-shell .page :is(.eyebrow, .status-badge, .live-pill, .task-content__priority),
-  .app-shell .page :is(
+  .app-shell .page :is(.eyebrow, .status-badge, .live-pill, .task-content__priority), .app-shell .page :is(
     .gks-priority > span, .gks-daily-radar__topline > span:last-child,
     .gks-daily-radar__footer span, .profile-score > span,
     .learning-journey__stat > span, .learning-recommendation > div > span,

@@ -1,4 +1,4 @@
-import type { DocumentItem, GksCertification, GksFact, Source, StudyTask } from "../../domain/models/gks";
+import type { DocumentItem, GksCertification, GksFact, Source } from "../../domain/models/gks";
 
 export const currentCycle = {
   reference: "GKS-U 2027",
@@ -195,7 +195,9 @@ export const keyFacts: GksFact[] = [
 export const eligibilityRules = [
   "La estudiante y sus padres no deben tener ciudadanía coreana.",
   "Debe haber terminado bachillerato o graduarse dentro del plazo de la convocatoria.",
-  "Debe cumplir la edad máxima y el rendimiento académico del ciclo vigente.",
+  "Debe cumplir la edad máxima y el rendimiento académico del ciclo vigente (en la guía 2027: menos de 25 años a 1 de marzo del año de ingreso).",
+  "No debe tener ya un título de grado (licenciatura) ni haber recibido antes una beca del Gobierno coreano para grado; revisa las excepciones de la guía.",
+  "Debe gozar de buena salud física y mental para estudiar en Corea durante todo el programa.",
 ];
 
 export const targetPrograms = [
@@ -204,30 +206,6 @@ export const targetPrograms = [
   { id: "medical-it", category: "health", tone: "pink" },
   { id: "health-sciences", category: "health", tone: "green" },
 ] as const;
-
-export const dailyTasks: StudyTask[] = [
-  {
-    id: "topik-reading-01",
-    title: "Puente TOPIK I → II · lectura",
-    meta: "Vocabulario, conectores y 5 preguntas graduadas",
-    category: "topik",
-    duration: 20,
-  },
-  {
-    id: "english-writing-01",
-    title: "English · argumento académico",
-    meta: "B2 → C1 · cohesión y evidencia",
-    category: "english",
-    duration: 25,
-  },
-  {
-    id: "gks-story-01",
-    title: "Banco de evidencias personal",
-    meta: "Logros que respaldan tu Personal Statement",
-    category: "application",
-    duration: 15,
-  },
-];
 
 export const documents: DocumentItem[] = [
   {
@@ -257,6 +235,18 @@ export const documents: DocumentItem[] = [
     needsTranslation: true,
   },
   {
+    id: "recommendation",
+    label: "Carta de recomendación",
+    detail: "Pídela con semanas de margen a un docente que conozca tu trabajo; usa el formulario oficial y entrégale tu Study Plan como contexto.",
+    required: true,
+  },
+  {
+    id: "pledge-health",
+    label: "Compromiso y autoevaluación médica",
+    detail: "Formularios oficiales de la convocatoria: léelos, complétalos y fírmalos sin modificar su formato.",
+    required: true,
+  },
+  {
     id: "graduation",
     label: "Certificado de graduación",
     detail: "O certificado oficial de graduación prevista cuando la guía lo permita.",
@@ -270,6 +260,19 @@ export const documents: DocumentItem[] = [
     detail: "No convertir informalmente la escala española de 0–10.",
     required: true,
     needsApostille: true,
+    needsTranslation: true,
+  },
+  {
+    id: "passport",
+    label: "Pasaporte vigente",
+    detail: "Necesario para el visado y el viaje. Pide cita con meses de margen y comprueba que no caduque durante el programa.",
+    required: false,
+  },
+  {
+    id: "awards",
+    label: "Méritos y premios",
+    detail: "Certificados de premios, voluntariado o actividades que respalden tu solicitud, si la guía los admite y dentro del número máximo que fije.",
+    required: false,
     needsTranslation: true,
   },
   {

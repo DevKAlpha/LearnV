@@ -1,4 +1,8 @@
+import "@/styles/routes/test-path-page.css";
+import "@/styles/advanced-path.css";
+import "@/styles/learning-path.css";
 import { useEffect, useRef } from "react";
+import { placementCopy } from "@/infrastructure/i18n/placement-copy";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { useLanguageTestProgress } from "@/application/controllers/useLanguageTestProgress";
 import { useI18n } from "@/application/i18n/I18nContext";
@@ -63,7 +67,7 @@ export function TestPathPage() {
   return (
     <div className={`page test-path-page test-path-page--${language} test-path-page--${path.phase}`} data-help-phase={path.phase}>
       <header className="test-path-header">
-        <Link className="test-back-link" to={`/study/${language === "en" ? "english" : "korean"}`}><span aria-hidden="true">←</span>{copy.tests.backLibrary}</Link>
+        <Link className="test-back-link" to={`/study/${language === "en" ? "english" : "korean"}`}><span aria-hidden="true"><AppIcon name="arrow-left" className="app-icon--glyph" /></span>{copy.tests.backLibrary}</Link>
         <LanguageCulture language={language} variant="badge" />
         <span className="eyebrow">{copy.tests.pathKicker}</span>
         <div className="test-path-heading">
@@ -80,12 +84,13 @@ export function TestPathPage() {
         <aside className="advanced-path-notice" aria-label={advancedCopy.current}>
           {path.phase === "advanced" ? <><strong>{language === "en" ? advancedCopy.title : advancedCopy.koreanTitle}</strong><p>{path.complete ? advancedCopy.finished : advancedCopy.criteria}</p><details><summary>{advancedCopy.scope}</summary><small>{advancedCopy.notice}</small></details></>
             : <p>{path.advancedUnlocked ? advancedCopy.archive : advancedCopy.upcoming}</p>}
-          {path.advancedUnlocked && <Link className="test-back-link" to={getLanguagePathHref(language, activeSkill, path.phase === "advanced" ? "foundation" : "advanced")}>{path.phase === "advanced" ? advancedCopy.foundation : advancedCopy.advanced}<span aria-hidden="true">→</span></Link>}
+          {path.advancedUnlocked && <Link className="test-back-link" to={getLanguagePathHref(language, activeSkill, path.phase === "advanced" ? "foundation" : "advanced")}>{path.phase === "advanced" ? advancedCopy.foundation : advancedCopy.advanced}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>}
         </aside>
         <div className="test-stat-row">
-          <span><b>◆</b>{track.target}</span>
-          <span><b>↻</b>{attemptCount} {copy.tests.attempts}</span>
+          <span><b aria-hidden="true">◆</b>{track.target}</span>
+          <span><b aria-hidden="true"><AppIcon name="refresh" className="app-icon--glyph" /></b>{attemptCount} {copy.tests.attempts}</span>
         </div>
+        {path.phase === "foundation" && path.completed < 12 && <Link className="test-back-link" to={`/study/level-test?lang=${language}`}>{placementCopy[locale].title}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>}
       </header>
 
       <section className="test-skill-sections" aria-label={copy.tests.pathTitle}>
@@ -105,7 +110,7 @@ export function TestPathPage() {
 
       <aside className="test-source-note">
         <span>◎</span>
-        <div><small>{copy.tests.officialBasis}</small><a href={track.sourceUrl} target="_blank" rel="noreferrer">{track.sourceLabel} ↗</a></div>
+        <div><small>{copy.tests.officialBasis}</small><a href={track.sourceUrl} target="_blank" rel="noreferrer">{track.sourceLabel} <AppIcon name="external" className="app-icon--glyph" /></a></div>
       </aside>
     </div>
   );

@@ -11,3 +11,7 @@ vite.config.d.ts
 coverage
 .qa-source
 dist-qa-pages-validation
+playwright-report
+test-results
+blob-report
+e2e/*-snapshots/

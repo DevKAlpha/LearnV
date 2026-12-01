@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import "@/styles/routes/language-study-page.css";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLanguageTestProgress } from "@/application/controllers/useLanguageTestProgress";
 import { useI18n } from "@/application/i18n/I18nContext";
@@ -12,6 +13,9 @@ import { LanguageRestartModule } from "@/features/study/presentation/components/
 import { AppIcon } from "@/shared/ui/AppIcon";
 import { LanguageCulture } from "@/shared/ui/LanguageCulture";
 import { getMotionScrollBehavior } from "@/shared/ui/motion-preferences";
+
+// Lazy: the map needs the language's exercise banks and the learner model (Phase 10.6).
+const MasteryMap = lazy(() => import("@/features/study/presentation/components/MasteryMap").then((module) => ({ default: module.MasteryMap })));
 
 type LanguageStudyPageProps = {
   language: TestLanguage;
@@ -32,30 +36,31 @@ export function LanguageStudyPage({ language }: LanguageStudyPageProps) {
     document.getElementById(id)?.scrollIntoView({ behavior: getMotionScrollBehavior(), block: "start" });
   };
 
+  // The materials tab is active once the section's top reaches 190 px from the top of the
+  // viewport. An observer on a band [0, 190 px] reports that without reading layout on scroll.
   useEffect(() => {
-    let frame = 0;
-    const updateActiveSection = () => {
-      window.cancelAnimationFrame(frame);
-      frame = window.requestAnimationFrame(() => {
-        const materials = document.getElementById("language-materials");
-        if (!materials) return;
-        setActiveSection(materials.getBoundingClientRect().top <= 190 ? "materials" : "tests");
-      });
+    const materials = document.getElementById("language-materials");
+    if (!materials || typeof IntersectionObserver === "undefined") return;
+    let observer: IntersectionObserver | null = null;
+    const observe = () => {
+      observer?.disconnect();
+      observer = new IntersectionObserver(([entry]) => {
+        if (entry) setActiveSection(entry.boundingClientRect.top <= 190 ? "materials" : "tests");
+      }, { rootMargin: `0px 0px ${Math.min(0, 190 - window.innerHeight)}px 0px` });
+      observer.observe(materials);
     };
-    updateActiveSection();
-    window.addEventListener("scroll", updateActiveSection, { passive: true });
-    window.addEventListener("resize", updateActiveSection);
+    observe();
+    window.addEventListener("resize", observe);
     return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", updateActiveSection);
-      window.removeEventListener("resize", updateActiveSection);
+      observer?.disconnect();
+      window.removeEventListener("resize", observe);
     };
   }, [language]);
 
   return (
     <div className={`page language-study-page language-study-page--${language}`} data-help-phase={path.phase}>
       <header className="language-study-hero">
-        <Link className="test-back-link" to="/study"><span aria-hidden="true">←</span>{copy.study.backStudy}</Link>
+        <Link className="test-back-link" to="/study"><span aria-hidden="true"><AppIcon name="arrow-left" className="app-icon--glyph" /></span>{copy.study.backStudy}</Link>
         <div className="language-study-hero__main">
           <span className="language-study-symbol" aria-hidden="true">{isEnglish ? "A+" : "한"}</span>
           <div>
@@ -79,6 +84,7 @@ export function LanguageStudyPage({ language }: LanguageStudyPageProps) {
 
       <div id="language-tests">
         <TestTrackCards languages={[language]} introduction={<LanguageRestartModule key={language} language={language} />} />
+        <Suspense fallback={null}><MasteryMap language={language} /></Suspense>
       </div>
       <ResourceLibrary language={language} />
     </div>

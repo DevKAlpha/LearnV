@@ -1,3 +1,4 @@
+import "@/styles/spiral-learning.css";
 import { useI18n } from "@/application/i18n/I18nContext";
 import type { TestLanguage } from "@/domain/models/language-test";
 import { LearningAudioPlayer } from "./LearningAudioPlayer";

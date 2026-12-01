@@ -1,3 +1,4 @@
+import "@/styles/routes/interview-chat-panel.css";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { trackLearning } from "@/application/controllers/learningJourneyEvents";
@@ -257,7 +258,7 @@ export function InterviewChatPanel({ onClose, prioritySkill, focusSignal }: Inte
           <strong id="interview-chat-title">{phase === "welcome" ? copy.name : localize(personality.name, locale)}</strong>
           <small><i />{phase === "welcome" ? copy.role : localize(personality.role, locale)}</small>
         </div>
-        <button ref={closeRef} className="interview-chat__close" type="button" aria-label={copy.close} onClick={onClose}>×</button>
+        <button ref={closeRef} className="interview-chat__close" type="button" aria-label={copy.close} onClick={onClose}><AppIcon name="close" className="app-icon--glyph" /></button>
       </header>
 
       <div className="interview-chat__language" role="group" aria-label={copy.language}>
@@ -285,8 +286,8 @@ export function InterviewChatPanel({ onClose, prioritySkill, focusSignal }: Inte
           <p className="interview-chat__notice">{preparation.practice}</p>
           <InterviewPreparation2027 locale={locale} compact />
           <p className="interview-chat__adaptive"><AppIcon name="chat" />{copy.personalityNote}</p>
-          <p className="interview-chat__privacy"><span aria-hidden="true">✓</span>{copy.privacy}</p>
-          <button className="interview-chat__primary" type="button" onClick={() => startSession()}>{copy.start}<span>→</span></button>
+          <p className="interview-chat__privacy"><span aria-hidden="true"><AppIcon name="check" className="app-icon--glyph" /></span>{copy.privacy}</p>
+          <button className="interview-chat__primary" type="button" onClick={() => startSession()}>{copy.start}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></button>
         </div>
       )}
 
@@ -296,12 +297,12 @@ export function InterviewChatPanel({ onClose, prioritySkill, focusSignal }: Inte
             <span><AppIcon name="chat" />{copy.progress} {Math.min(questionIndex + 1, INTERVIEW_STAGES.length)}/{INTERVIEW_STAGES.length}{awaitingFollowUp ? " · +1" : ""}</span>
             <InterviewTimer key={`${sessionIdRef.current}-${questionIndex}-${awaitingFollowUp}`} label={preparation.timer} />
           </div>
-          <details className="interview-chat__context"><summary><AppIcon name="document" />{preparation.context}</summary><p>{preparation.cards[INTERVIEW_STAGES[questionIndex]].text}</p><a href={interview2027.noticeUrl} target="_blank" rel="noopener noreferrer">{preparation.source} ↗</a></details>
+          <details className="interview-chat__context"><summary><AppIcon name="document" />{preparation.context}</summary><p>{preparation.cards[INTERVIEW_STAGES[questionIndex]].text}</p><a href={interview2027.noticeUrl} target="_blank" rel="noopener noreferrer">{preparation.source} <AppIcon name="external" className="app-icon--glyph" /></a></details>
           <div className="interview-chat__conversation" role="log" aria-live="polite" aria-relevant="additions" aria-label={copy.welcome}>
             {messages.map((message) => (
               <article className={`interview-chat__message interview-chat__message--${message.role}`} key={message.id}>
                 <small><AppIcon name={message.role === "candidate" ? "profile" : message.role === "coach" ? "sparkle" : "chat"} />{message.role === "candidate"
-                  ? (locale === "ko" ? "나" : locale === "en" ? "You" : "Tú")
+                  ? copy.you
                   : message.role === "coach"
                     ? "LearnV Coach"
                     : localize(personality.name, locale)}</small>
@@ -311,7 +312,7 @@ export function InterviewChatPanel({ onClose, prioritySkill, focusSignal }: Inte
                     <b>{message.evaluation.score}/100</b>
                     <ul>{SIGNALS.map((signal) => (
                       <li className={message.evaluation?.signals[signal] ? "is-present" : "is-missing"} key={signal}>
-                        <span aria-hidden="true">{message.evaluation?.signals[signal] ? "✓" : "→"}</span>
+                        <span aria-hidden="true">{message.evaluation?.signals[signal] ? <AppIcon name="check" className="app-icon--glyph" /> : <AppIcon name="arrow-right" className="app-icon--glyph" />}</span>
                         <span className="interview-chat__feedback-copy">
                           <strong>{message.evaluation?.signals[signal] ? copy.signals[signal] : copy.improvements[signal]}</strong>
                           <small>{message.evaluation?.feedback[signal]}</small>
@@ -396,12 +397,12 @@ export function InterviewChatPanel({ onClose, prioritySkill, focusSignal }: Inte
                 navigate(path);
               }}
             >
-              {learningLinkCopy.chatbotMaterialAction}<span aria-hidden="true">→</span>
+              {learningLinkCopy.chatbotMaterialAction}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span>
             </button>
           </section>
           <p className="interview-chat__notice">{copy.notice}</p>
           <InterviewPreparation2027 locale={locale} compact />
-          <button className="interview-chat__primary" type="button" onClick={() => startSession()}>{copy.restart}<span>↻</span></button>
+          <button className="interview-chat__primary" type="button" onClick={() => startSession()}>{copy.restart}<span aria-hidden="true"><AppIcon name="refresh" className="app-icon--glyph" /></span></button>
         </div>
       )}
     </section>

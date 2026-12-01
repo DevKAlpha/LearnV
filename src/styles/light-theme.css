@@ -72,6 +72,7 @@
 :root[data-theme="light"] .language-option--active {
   background: var(--yellow);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 3px 6px rgba(153, 89, 24, 0.16);
+  color: var(--ink);
 }
 
 :root[data-theme="light"] :is(
@@ -177,14 +178,10 @@
   color: var(--ink);
 }
 
-:root[data-theme="light"] .starter-steps a:hover { background: #fffdf8; }
-:root[data-theme="light"] :is(.starter-steps span, .starter-steps i) { color: var(--cobalt); }
-
-:root[data-theme="light"] .study-character--library {
-  background: linear-gradient(145deg, #ffc86f, #f19955);
-  box-shadow: var(--glass-highlight), var(--hard-shadow);
-  color: var(--ink);
+@media (hover: hover) {
+  :root[data-theme="light"] .starter-steps a:hover { background: #fffdf8; }
 }
+:root[data-theme="light"] :is(.starter-steps span, .starter-steps i) { color: var(--cobalt); }
 
 :root[data-theme="light"] :is(
   .study-language-space, .language-study-hero, .test-track-card, .language-card
@@ -275,8 +272,10 @@
   background: rgba(255, 253, 248, 0.78);
   box-shadow: var(--glass-highlight);
 }
-:root[data-theme="light"] .interview-chat-launcher:hover {
+@media (hover: hover) {
+  :root[data-theme="light"] .interview-chat-launcher:hover {
   box-shadow: var(--glass-highlight), 0 13px 28px rgba(139, 55, 25, 0.24);
+}
 }
 
 :root[data-theme="light"] :is(.interview-chat, .app-guide-dialog, .reset-confirm-dialog, .section-tour__card) {

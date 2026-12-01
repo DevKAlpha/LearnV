@@ -31,6 +31,11 @@ describe("startup performance gate", () => {
       ? JSON.stringify({ sources: ["..\\src\\infrastructure\\data\\advanced-practice-tests.ts"] }) : reader()(file);
     expect(() => inspectStartup(graph, load)).toThrow("Question banks leaked");
   });
+  it("rejects the development build of React Router", () => {
+    const dev = "../node_modules/.pnpm/react-router@7/node_modules/react-router/dist/development/chunk-A.mjs";
+    expect(() => inspectStartup(manifest, reader({ "assets/shared.js.map": [dev] }))).toThrow("Development build of React Router");
+    expect(() => inspectStartup(manifest, reader({ "assets/shared.js.map": [dev.replace("development", "production")] }))).not.toThrow();
+  });
   it("deduplicates shared imports and cycles", () => {
     const graph = { ...manifest, shared: { file: "assets/shared.js", imports: ["index.html", "shared"] } };
     expect(inspectStartup(graph, reader()).files).toHaveLength(2);
@@ -39,6 +44,17 @@ describe("startup performance gate", () => {
     expect(() => inspectStartup({ "index.html": entry }, reader())).toThrow("Missing static");
     expect(() => inspectStartup(manifest, () => "not-json")).toThrow();
     expect(() => inspectStartup(manifest, (file) => file.endsWith(".map") ? "{}" : "js")).toThrow("Missing source list");
+  });
+  it("counts the bundler's helper chunks, which have no source map, and nothing else without one", () => {
+    const helpers = ["assets/rolldown-runtime-Ab_1.js", "assets/preload-helper-Cd2.js"];
+    const graph = { ...manifest, "index.html": { ...entry, imports: ["shared", "runtime", "preload"] }, runtime: { file: helpers[0] }, preload: { file: helpers[1] } };
+    const read = (file) => {
+      if (helpers.includes(file)) return "var e=Object.create;";
+      if (helpers.some((helper) => file === `${helper}.map`)) throw new Error("no map");
+      return reader()(file);
+    };
+    expect(inspectStartup(graph, read).files).toEqual(["assets/index.js", "assets/shared.js", ...helpers]);
+    expect(() => inspectStartup({ ...graph, runtime: { file: "assets/other.js" } }, read)).toThrow();
   });
   it("requires exactly one entry", () => {
     expect(() => inspectStartup({}, reader())).toThrow("exactly one");
@@ -49,5 +65,18 @@ describe("startup performance gate", () => {
     expect(() => inspectStartup(manifest, reader(), { bytes: report.bytes - 1, gzip: Infinity })).toThrow("budget exceeded");
     expect(() => inspectStartup(manifest, reader(), { bytes: Infinity, gzip: report.gzip - 1 })).toThrow("budget exceeded");
     expect(inspectStartup(manifest, reader(), report)).toEqual(report);
+  });
+});
+
+describe("startup CSS gate", async () => {
+  const { inspectStartupCss } = await import("./startup-budget.mjs");
+  const graph = { "index.html": { file: "a.js", isEntry: true, css: ["a.css"], imports: ["s"] }, s: { file: "s.js", css: ["s.css", "a.css"] }, lazy: { file: "l.js", css: ["l.css"] } };
+  const css = { "a.css": "body{color:red}", "s.css": ".x{margin:0}" };
+  it("counts each entry stylesheet once and ignores lazy CSS", () => {
+    const report = inspectStartupCss(graph, (file) => css[file]);
+    expect(report.files.sort()).toEqual(["a.css", "s.css"]);
+  });
+  it("fails when the render-blocking CSS grows past the limit", () => {
+    expect(() => inspectStartupCss(graph, (file) => css[file], { bytes: 10, gzip: 10 })).toThrow("Startup CSS budget exceeded");
   });
 });

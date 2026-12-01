@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { readFileSync } from "node:fs";
@@ -9,10 +9,15 @@ import { learningRestartCopy } from "@/infrastructure/i18n/learning-restart-copy
 import { getDefinition } from "@/app/layout/SectionTour";
 import { RestartToolCard } from "@/features/study/presentation/components/RestartToolCard";
 import { RestartToolNote } from "@/features/study/presentation/components/RestartToolNote";
-import { TestSessionPage } from "@/features/study/presentation/pages/TestSessionPage";
+import { CycleSessionPage } from "@/features/study/presentation/pages/CycleSessionPage";
 import { restartLessons, restartTargetId } from "@/infrastructure/data/learning-restart-lessons";
 import { getLanguageStageMetadata } from "@/infrastructure/data/language-path-summary";
 import type { TestProgressState } from "@/domain/models/language-test";
+import { loadExerciseBanks } from "@/infrastructure/data/exercises/load";
+import { restartStorageKey } from "@/infrastructure/data/learning-restart-progress";
+
+// The practice screen renders once the authored banks of its language are loaded (Phase 10.5).
+beforeAll(async () => { await Promise.all([loadExerciseBanks("en"), loadExerciseBanks("ko")]); });
 
 const scenario = vi.hoisted(() => ({ locale: "es" as "es" | "en" | "ko", baseLocale: "es" as "es" | "en" | "ko", progress: { en: {}, ko: {} } as TestProgressState }));
 vi.mock("@/application/i18n/I18nContext", () => ({ useI18n: () => ({ locale: scenario.locale, baseLocale: scenario.baseLocale, copy: translations[scenario.locale], setLocale: vi.fn() }) }));
@@ -66,7 +71,7 @@ describe.each(["es", "en", "ko"] as const)("restart module with %s help", (local
 });
 it.each(["en", "ko"] as const)("limits %s tool support to first-attempt production, not retakes or unrelated activities", (language) => {
   scenario.locale = language; scenario.baseLocale = "es";
-  const session = (id: string) => renderToStaticMarkup(<MemoryRouter initialEntries={[`/tests/${language}/${id}`]}><Routes><Route path="/tests/:language/:stageId" element={<TestSessionPage />} /></Routes></MemoryRouter>);
+  const session = (id: string) => renderToStaticMarkup(<MemoryRouter initialEntries={[`/tests/${language}/${id}`]}><Routes><Route path="/tests/:language/:stageId" element={<CycleSessionPage />} /></Routes></MemoryRouter>);
   for (const lesson of restartLessons[language]) {
     const id = restartTargetId(language, lesson);
     expect(session(id)).toContain('class="restart-tool-note"');
@@ -83,7 +88,7 @@ it("ignores an invalid deep-link lesson instead of mounting unknown content", ()
 });
 it.each(["en", "ko"] as const)("does not copy saved %s completion into test results or preselect a practice answer", (language) => {
   scenario.locale = language; scenario.baseLocale = "es";
-  const values = new Map([[`learnv-restart-v1:${language}`, '["meaning","form","use"]']]);
+  const values = new Map([[restartStorageKey(language), '["meaning","form","use"]']]);
   vi.stubGlobal("localStorage", { getItem: (key: string) => values.get(key) ?? null });
   const html = renderToStaticMarkup(<MemoryRouter initialEntries={[`/study/${language === "en" ? "english" : "korean"}?intro=use`]}><LanguageRestartModule language={language} /></MemoryRouter>);
   expect(html).toContain("3/3");

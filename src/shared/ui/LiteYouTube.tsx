@@ -6,6 +6,8 @@ type LiteYouTubeProps = {
   title: string;
   startSeconds?: number;
   endSeconds?: number;
+  /** Above-the-fold video (e.g. a listening practice): load the thumbnail eagerly. */
+  priority?: boolean;
 };
 
 function warmYouTubeConnection() {
@@ -18,13 +20,13 @@ function warmYouTubeConnection() {
   document.head.append(link);
 }
 
-export function LiteYouTube({ videoId, title, startSeconds = 0, endSeconds }: LiteYouTubeProps) {
-  const { locale } = useI18n();
+export function LiteYouTube({ videoId, title, startSeconds = 0, endSeconds, priority = false }: LiteYouTubeProps) {
+  const { copy } = useI18n();
   const [active, setActive] = useState(false);
 
   useEffect(() => setActive(false), [videoId]);
 
-  const playLabel = locale === "ko" ? `${title} 재생` : locale === "en" ? `Play ${title}` : `Reproducir ${title}`;
+  const playLabel = copy.ui.play.replace("{title}", title);
   const end = endSeconds ? `&end=${endSeconds}` : "";
 
   return active ? (
@@ -48,9 +50,9 @@ export function LiteYouTube({ videoId, title, startSeconds = 0, endSeconds }: Li
       <img
         src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
         alt=""
-        loading="eager"
+        loading={priority ? "eager" : "lazy"}
         decoding="async"
-        fetchPriority="high"
+        fetchPriority={priority ? "high" : "auto"}
         width="480"
         height="360"
       />

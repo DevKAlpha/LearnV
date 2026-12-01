@@ -1,3 +1,4 @@
+import "@/styles/routes/section-tour.css";
 import { scopedStorageKey } from "@/infrastructure/config/app-scope";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
@@ -6,9 +7,11 @@ import type { Locale } from "@/domain/models/i18n";
 import { localize } from "@/domain/models/i18n";
 import { getDefinition, type TourStep } from "./section-help";
 import { useI18n } from "@/application/i18n/I18nContext";
-import { consumePageTourRequest, START_PAGE_TOUR_EVENT } from "@/application/controllers/pageHelpEvents";
+import { consumePageTourRequest } from "@/application/controllers/pageHelpEvents";
+import { onLearnvEvent } from "@/infrastructure/events/learnv-events";
 import { findHelpTarget, isFixedHelpTarget, readPageHelpContext } from "./page-help-context";
 import "@/styles/page-help.css";
+import { AppIcon } from "@/shared/ui/AppIcon";
 export { getDefinition } from "./section-help";
 
 type HighlightRect = { top: number; left: number; width: number; height: number };
@@ -27,6 +30,8 @@ export function SectionTour() {
   const definition = useMemo(() => getDefinition(pathname), [pathname]);
   const [activeDefinition, setActiveDefinition] = useState(definition);
   const [open, setOpen] = useState(false);
+  // First visit to a section shows a small invitation; the tour only opens when the person asks.
+  const [invited, setInvited] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [steps, setSteps] = useState<TourStep[]>([]);
   const [rect, setRect] = useState<HighlightRect | null>(null);
@@ -50,6 +55,7 @@ export function SectionTour() {
     setStepIndex(0);
     setTargetReady(false);
     setTourLocale(preferredLocale);
+    setInvited(false);
     setOpen(true);
   }, [definition.key, pathname, baseLocale, locale]);
 
@@ -63,21 +69,27 @@ export function SectionTour() {
 
   useEffect(() => {
     setOpen(false);
+    setInvited(false);
     setRect(null);
     setTargetReady(false);
     const timer = window.setTimeout(() => {
-      if (startedForRef.current !== definition.key && !readSeenTours()[definition.key] && !readPageHelpContext().timerRunning && !document.querySelector('.app-guide-dialog,[role="dialog"][aria-modal="true"]')) startTour();
-    }, 950);
+      if (startedForRef.current !== definition.key && !readSeenTours()[definition.key] && !readPageHelpContext().timerRunning && !document.querySelector('.app-guide-dialog,[role="dialog"][aria-modal="true"]')) setInvited(true);
+    }, 1200);
     return () => window.clearTimeout(timer);
-  }, [definition.key, startTour]);
+  }, [definition.key]);
+
+  const dismissInvite = useCallback(() => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...readSeenTours(), [definition.key]: true })); } catch { /* Dismissal must not depend on storage. */ }
+    setInvited(false);
+  }, [definition.key]);
 
   useEffect(() => {
     const restart = () => startTour(consumePageTourRequest() ?? baseLocale ?? locale);
-    window.addEventListener(START_PAGE_TOUR_EVENT, restart);
+    const offRestart = onLearnvEvent("learnv:start-tour", restart);
     const pending = consumePageTourRequest();
     if (pending) startTour(pending);
-    return () => window.removeEventListener(START_PAGE_TOUR_EVENT, restart);
-  }, [startTour]);
+    return offRestart;
+  }, [startTour, baseLocale, locale]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -274,17 +286,41 @@ export function SectionTour() {
     };
 
     void waitForVisualTarget();
-    const handleResize = () => { void positionTarget(); };
+    // Resize fires many times per drag: reposition at most once per frame.
+    let resizeFrame = 0;
+    const handleResize = () => {
+      window.cancelAnimationFrame(resizeFrame);
+      resizeFrame = window.requestAnimationFrame(() => { void positionTarget(); });
+    };
     window.addEventListener("resize", handleResize);
     return () => {
       cancelled = true;
       window.clearTimeout(settleTimer);
+      window.cancelAnimationFrame(resizeFrame);
       window.removeEventListener("resize", handleResize);
       forcedElements.forEach((element) => element.classList.remove("section-tour-active-target"));
     };
   }, [open, stepIndex, steps]);
 
-  if (!open || !steps[stepIndex]) return null;
+  if (!open) {
+    if (!invited) return null;
+    const inviteLocale = baseLocale ?? locale;
+    const invite = inviteLocale === "ko"
+      ? { text: "이 화면을 빠르게 둘러볼까요?", start: "둘러보기", later: "나중에" }
+      : inviteLocale === "en"
+        ? { text: "Want a quick tour of this section?", start: "Show me", later: "Not now" }
+        : { text: "¿Quieres un recorrido rápido por esta sección?", start: "Ver recorrido", later: "Ahora no" };
+    return createPortal(
+      <aside className="section-tour-invite" aria-label={invite.text}>
+        <span aria-hidden="true">✦</span>
+        <p>{invite.text}</p>
+        <button type="button" onClick={() => startTour(inviteLocale)}>{invite.start}</button>
+        <button type="button" className="section-tour-invite__later" onClick={dismissInvite}>{invite.later}</button>
+      </aside>,
+      document.body,
+    );
+  }
+  if (!steps[stepIndex]) return null;
   const current = steps[stepIndex];
   const cardAtTop = Boolean(rect && rect.top + rect.height > window.innerHeight * 0.58);
   const labels = tourLocale === "ko"
@@ -310,12 +346,12 @@ export function SectionTour() {
         <p>{localize(current.text, tourLocale)}</p>
         <div className="section-tour__actions">
           <button type="button" className="section-tour__skip" onClick={closeTour}>{labels.skip}</button>
-          {stepIndex > 0 && <button type="button" disabled={!targetReady} onClick={() => setStepIndex((value) => value - 1)}>← {labels.previous}</button>}
+          {stepIndex > 0 && <button type="button" disabled={!targetReady} onClick={() => setStepIndex((value) => value - 1)}><AppIcon name="arrow-left" className="app-icon--glyph" /> {labels.previous}</button>}
           <button ref={nextButtonRef} type="button" className="section-tour__next" disabled={!targetReady} onClick={() => {
             if (!targetReady) return;
             if (stepIndex === steps.length - 1) closeTour();
             else setStepIndex((value) => value + 1);
-          }}>{targetReady ? `${stepIndex === steps.length - 1 ? labels.finish : labels.next} →` : `${labels.preparing}…`}</button>
+          }}>{targetReady ? <>{stepIndex === steps.length - 1 ? labels.finish : labels.next} <AppIcon name="arrow-right" className="app-icon--glyph" /></> : `${labels.preparing}…`}</button>
         </div>
       </section>
     </div>,

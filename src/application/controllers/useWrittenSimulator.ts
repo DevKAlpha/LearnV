@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { onStorageKeyChange } from "../../infrastructure/storage/storage-events";
 import {
   WRITTEN_FOCUS_MINUTES,
   emptyWrittenSimulator,
   isWrittenSimulatorStarted,
+  normalizeWrittenSimulator,
   scoreWrittenSimulator,
   type WrittenLanguage,
   type WrittenSimulatorState,
@@ -24,7 +26,7 @@ function readState(): WrittenSimulatorState {
     if (!stored) return emptyWrittenSimulator;
     const parsed: unknown = JSON.parse(stored);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid written simulator state shape");
-    return { ...emptyWrittenSimulator, ...parsed };
+    return normalizeWrittenSimulator(parsed);
   } catch (error) {
     recordLearningError({ area: "written-simulator", code: "written-state-read-failed", error });
     return emptyWrittenSimulator;
@@ -34,6 +36,8 @@ function readState(): WrittenSimulatorState {
 export function useWrittenSimulator() {
   const [state, setState] = useState<WrittenSimulatorState>(readState);
   const [now, setNow] = useState(Date.now());
+
+  useEffect(() => onStorageKeyChange(WRITTEN_SIMULATOR_STORAGE_KEY, () => setState(readState())), []);
 
   useEffect(() => {
     try {
@@ -103,7 +107,6 @@ export function useWrittenSimulator() {
         lastScore: nextScore.total,
       };
     });
-    window.dispatchEvent(new CustomEvent("learnv:progress"));
   }, []);
 
   const reset = useCallback(() => {

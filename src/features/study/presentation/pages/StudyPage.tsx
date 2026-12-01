@@ -1,3 +1,4 @@
+import "@/styles/routes/study-page.css";
 import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLanguageTestProgress } from "@/application/controllers/useLanguageTestProgress";
@@ -10,8 +11,15 @@ import type { LearningJourneyController } from "@/application/controllers/useLea
 import { isLearningQa } from "@/application/qa/qa-learning-scope";
 import { LanguageCulture } from "@/shared/ui/LanguageCulture";
 import { SceneArt } from "@/shared/ui/SceneArt";
+import { DailyReviewCard } from "@/shared/ui/DailyReviewCard";
+import { AppIcon } from "@/shared/ui/AppIcon";
+import { LoadingSkeleton } from "@/shared/ui/LoadingSkeleton";
 
 const LearningAnalysisPanel = lazy(() => import("@/features/study/presentation/components/LearningAnalysisPanel").then((module) => ({ default: module.LearningAnalysisPanel })));
+// Phase 10.6: lazy, with its own copy and the mission stamps.
+const MissionsEntry = lazy(() => import("@/features/study/presentation/components/MissionsEntry").then((module) => ({ default: module.MissionsEntry })));
+// Phase 10.9: "how you learn", worked out on this device.
+const LearningInsightsPanel = lazy(() => import("@/features/study/presentation/components/LearningInsightsPanel").then((module) => ({ default: module.LearningInsightsPanel })));
 const AdaptiveRecommendationCenter = lazy(() => import("@/features/study/presentation/components/AdaptiveRecommendationCenter").then((module) => ({ default: module.AdaptiveRecommendationCenter })));
 
 export function StudyPage({ learning }: { learning: LearningJourneyController }) {
@@ -67,13 +75,15 @@ export function StudyPage({ learning }: { learning: LearningJourneyController })
               <Link to={step.to}>
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <strong>{step.label}</strong>
-                <i aria-hidden="true">→</i>
+                <i aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></i>
               </Link>
             </li>
           ))}
         </ol>
         <div className="study-start-illustration"><SceneArt scene="garden" /></div>
       </section>
+
+      <DailyReviewCard tools />
 
       <section className="study-language-spaces" aria-labelledby="language-spaces-title">
         <div className="section-heading">
@@ -99,7 +109,7 @@ export function StudyPage({ learning }: { learning: LearningJourneyController })
                   <span><b>{advanced ? path.completed : totals[space.code]}/{path.track.stages.length}</b>{copy.study.testsPassed}</span>
                   <span><b>{resourceCount}</b>{copy.study.resourcesAvailable}</span>
                 </div>
-                <Link to={`/study/${space.language}`}>{copy.study.openSpace}<span aria-hidden="true">→</span></Link>
+                <Link to={`/study/${space.language}`}>{copy.study.openSpace}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>
               </article>
             );
           })}
@@ -123,8 +133,9 @@ export function StudyPage({ learning }: { learning: LearningJourneyController })
         </summary>
         {supportOpen && (
           <div className="study-support-drawer__content">
-            <Suspense fallback={<p role="status">{copy.common.loadingContent}</p>}>
+            <Suspense fallback={<LoadingSkeleton label={copy.common.loadingContent} lines={4} />}>
               <LearningAnalysisPanel learning={learning} />
+              <LearningInsightsPanel dailySeconds={learning.journey.dailySeconds} />
               <AdaptiveRecommendationCenter learning={learning} />
             </Suspense>
           </div>
@@ -148,7 +159,7 @@ export function StudyPage({ learning }: { learning: LearningJourneyController })
               <p>{copy.written.entryText}</p>
               <ul>{copy.written.entryPoints.map((point) => <li key={point}>{point}</li>)}</ul>
             </div>
-            <Link to="/study/written-simulator">{copy.written.entryAction}<span aria-hidden="true">→</span></Link>
+            <Link to="/study/written-simulator">{copy.written.entryAction}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>
           </section>
 
           <section className="interview-entry" aria-labelledby="interview-entry-title">
@@ -159,9 +170,10 @@ export function StudyPage({ learning }: { learning: LearningJourneyController })
               <p>{copy.interview.entryText}</p>
               <ul>{copy.interview.entryPoints.map((point) => <li key={point}>{point}</li>)}</ul>
             </div>
-            <Link to="/study/interviews">{copy.interview.entryAction}<span aria-hidden="true">→</span></Link>
+            <Link to="/study/interviews">{copy.interview.entryAction}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>
           </section>
         </div>
+        <Suspense fallback={null}><MissionsEntry /></Suspense>
       </section>
     </div>
   );

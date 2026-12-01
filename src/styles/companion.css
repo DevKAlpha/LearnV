@@ -1,0 +1,33 @@
+/* The companion (Phase 10.6): a tulip bookmark beside a short message. Tokens only, both themes. */
+.companion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+.companion img {
+  flex: none;
+  width: 72px;
+  height: auto;
+  transform-origin: 50% 90%;
+}
+.companion--sm img { width: 44px; }
+.companion__bubble {
+  margin: 0;
+  padding: 10px 14px;
+  border: 2px solid var(--edge);
+  border-radius: 18px 18px 18px 6px;
+  background: var(--paper);
+  color: var(--fg);
+  font-weight: 750;
+  line-height: 1.45;
+}
+.companion--sm .companion__bubble { padding: 6px 10px; font-size: var(--text-sm); }
+/* A new pose pops in once; with reduced motion it simply changes. */
+@media (prefers-reduced-motion: no-preference) {
+  .companion img { animation: companion-pop 360ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+@keyframes companion-pop {
+  from { transform: scale(0.92) rotate(-3deg); }
+  to { transform: none; }
+}

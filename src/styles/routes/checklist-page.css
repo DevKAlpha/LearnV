@@ -1,0 +1,128 @@
+/* ChecklistPage.tsx only. Phase 9.5 moved these rules out of app.css: each selector needs a class that
+   only this lazy screen renders, so the startup stylesheet no longer carries them. The sheet is
+   imported first in ChecklistPage.tsx, after app.css and before the screen's own sheets, as before. */
+.sticker--green { background: #c9f18e; }
+:root[data-theme="dark"] .mini-progress {
+  border-color: rgba(255,255,255,0.34);
+  background: conic-gradient(#d2a858 var(--progress), rgba(255,255,255,0.13) 0);
+}
+.mini-progress {
+  display: grid;
+  width: 88px;
+  height: 88px;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: conic-gradient(var(--pink) var(--progress), white 0);
+}
+.document-route {
+  display: grid;
+  gap: 18px;
+  margin-top: 34px;
+}
+.document-stage-list { display: grid; gap: 12px; }
+.document-stage__list { display: grid; gap: 10px; padding: 12px; }
+.document-stage__list .document-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.document-card {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 12px;
+  padding: 15px;
+  border: 1.5px solid var(--ink);
+  border-radius: 20px;
+  background: rgba(255, 253, 248, 0.7);
+  box-shadow: var(--glass-highlight), 0 12px 24px rgba(52, 45, 34, 0.07);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 180ms ease, background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .document-card { transition: opacity 180ms ease, background 180ms ease, box-shadow 180ms ease; }
+}
+.document-card--done {
+  background: #e8f4cc;
+  opacity: 0.75;
+}
+.document-check {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(255,255,255,0.9), rgba(255,255,255,0.48));
+  box-shadow: var(--glass-highlight), 3px 3px 0 var(--ink);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-size: 1.15rem;
+  font-weight: 950;
+}
+.document-card--done .document-check { background: var(--green-strong); }
+.document-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+.document-title strong { font-size: 0.83rem; }
+.document-card p { margin: 6px 0 0; color: var(--muted); font-size: var(--text-xs); font-weight: 650; line-height: 1.4; }
+.required-pill,
+.optional-pill {
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: var(--pink);
+  font-size: var(--text-xs);
+  font-weight: 950;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.optional-pill { background: var(--blue); }
+.document-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+html[data-theme="dark"] .document-card {
+  border-color: rgba(255,255,255,0.24);
+  background:
+    radial-gradient(circle at 92% 0%, rgba(109,142,187,0.12), transparent 38%),
+    linear-gradient(145deg, rgba(36,49,67,0.94), rgba(23,32,45,0.94));
+  box-shadow: var(--glass-highlight), 0 12px 24px rgba(0,0,0,0.2);
+  color: #fff;
+}
+html[data-theme="dark"] .document-card p {
+  color: rgba(255,255,255,0.9);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+html[data-theme="dark"] .document-check {
+  border-color: rgba(255,255,255,0.34);
+  background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05));
+  box-shadow: var(--glass-highlight), 3px 3px 0 #070b11;
+  color: #fff;
+}
+html[data-theme="dark"] .document-card--done {
+  background: linear-gradient(145deg, rgba(48,77,62,0.92), rgba(25,42,34,0.94));
+  opacity: 0.88;
+}
+html[data-theme="dark"] .document-tags span {
+  border-color: rgba(255,255,255,0.22);
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  font-size: var(--text-xs);
+}
+
+@media (min-width: 720px) {
+  .document-stage__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 719px) {
+  .document-stage__list { padding: 10px; }
+}

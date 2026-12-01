@@ -1,10 +1,10 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { getDefinition, type HelpContext } from "@/app/layout/section-help";
 import { readSeenTours } from "@/app/layout/SectionTour";
 import { readPageHelpContext, isFixedHelpTarget } from "@/app/layout/page-help-context";
-import { consumePageTourRequest, requestPageTour, START_PAGE_TOUR_EVENT } from "@/application/controllers/pageHelpEvents";
+import { consumePageTourRequest, requestPageTour } from "@/application/controllers/pageHelpEvents";
 import { translations } from "@/infrastructure/i18n/translations";
 import { HomePage } from "@/features/home/presentation/HomePage";
 import { StudyPage } from "@/features/study/presentation/pages/StudyPage";
@@ -12,7 +12,7 @@ import { LanguageStudyPage } from "@/features/study/presentation/pages/LanguageS
 import { InterviewPrepPage } from "@/features/study/presentation/pages/InterviewPrepPage";
 import { WrittenSimulatorPage } from "@/features/study/presentation/pages/WrittenSimulatorPage";
 import { TestPathPage } from "@/features/study/presentation/pages/TestPathPage";
-import { TestSessionPage } from "@/features/study/presentation/pages/TestSessionPage";
+import { CycleSessionPage } from "@/features/study/presentation/pages/CycleSessionPage";
 import { ChecklistPage } from "@/features/documents/presentation/ChecklistPage";
 import { ProfilePage } from "@/features/profile/presentation/ProfilePage";
 import { GksPage } from "@/features/scholarship/presentation/GksPage";
@@ -26,6 +26,10 @@ import { emptyWrittenSimulator, type WrittenSimulatorStep } from "@/domain/model
 import { foundationStageMetadata } from "@/infrastructure/data/practice-test-metadata";
 import type { TestProgressState } from "@/domain/models/language-test";
 import { isImmersiveLearningRoute } from "@/application/i18n/learning-locale";
+import { loadExerciseBanks } from "@/infrastructure/data/exercises/load";
+
+// The practice screen renders once the authored banks of its language are loaded (Phase 10.5).
+beforeAll(async () => { await Promise.all([loadExerciseBanks("en"), loadExerciseBanks("ko")]); });
 
 const scenario = vi.hoisted(() => ({ locale: "es" as "es" | "en" | "ko", qa: false, progress: { en: {}, ko: {} } as TestProgressState, written: "intro" as WrittenSimulatorStep }));
 vi.mock("@/application/i18n/I18nContext", () => ({ useI18n: () => ({ locale: scenario.locale, baseLocale: scenario.locale, copy: translations[scenario.locale], setLocale: vi.fn() }) }));
@@ -35,7 +39,7 @@ vi.mock("@/application/controllers/useGksRadar", () => ({ useGksRadar: () => ({ 
 vi.mock("@/application/controllers/useWrittenSimulator", () => ({ useWrittenSimulator: () => ({ state: { ...emptyWrittenSimulator, step: scenario.written, startedAt: scenario.written === "intro" ? null : "2026-10-27T12:00:00Z", completedAt: scenario.written === "result" ? "2026-10-27T12:05:00Z" : null }, secondsLeft: 2600, score: { total: 0, knowledge: 0, writing: 0, review: 0 }, setLanguage: vi.fn(), begin: vi.fn(), goTo: vi.fn(), reset: vi.fn(), answer: vi.fn(), updateDraft: vi.fn(), toggleRubric: vi.fn(), finish: vi.fn() }) }));
 
 const journey = createLearningJourney();
-const learning = { journey, recommendation: getLearningRecommendation(journey), analysis: analyzeLearningResults(journey), interviewAdaptation: createInterviewAdaptation(journey), activeMinutes: 0, practicedSkills: 0 };
+const learning = { journey, recommendation: getLearningRecommendation(journey), analysis: analyzeLearningResults(journey), interviewAdaptation: createInterviewAdaptation(journey), activeMinutes: 0, practicedSkills: 0, shieldUsedThisWeek: false };
 afterEach(() => { vi.unstubAllGlobals(); scenario.progress = { en: {}, ko: {} }; scenario.written = "intro"; scenario.qa = false; consumePageTourRequest(); });
 const pages = ["/", "/study", "/study/english", "/study/korean", "/study/interviews", "/study/written-simulator", "/tests/en", "/tests/ko", "/gks", "/checklist", "/profile"];
 
@@ -49,7 +53,7 @@ function renderPage(path: string) {
     : path === "/gks" ? <GksPage />
     : path === "/checklist" ? <ChecklistPage progress={{ completedDocuments: [] }} toggleDocument={() => {}} />
     : path === "/profile" ? <ProfilePage score={0} learning={learning} />
-    : <Routes><Route path="/tests/:language" element={<TestPathPage />} /><Route path="/tests/:language/:stageId" element={<TestSessionPage />} /></Routes>;
+    : <Routes><Route path="/tests/:language" element={<TestPathPage />} /><Route path="/tests/:language/:stageId" element={<CycleSessionPage />} /></Routes>;
   return renderToStaticMarkup(<MemoryRouter initialEntries={[path]}>{element}<TaskBoardQuickAccess />{!isImmersiveLearningRoute(path) && <><LibraryQuickAccess /><InterviewChatbotLauncher /></>}</MemoryRouter>);
 }
 
@@ -76,7 +80,7 @@ describe.each(["es", "en", "ko"] as const)("help page map in %s", (locale) => {
       const path = `/tests/${language}/${stage.id}`;
       const mode = stage.skill === "listening" ? "listening" : stage.skill === "pronunciation" ? "speaking" : "writing";
       const html = renderPage(path);
-      expectTargets(html, path, { practice: "production", mode });
+      expectTargets(html, path, { practice: "plan", mode });
       expect(html).toContain(`data-help-mode="${mode}"`);
     }
   });
@@ -98,14 +102,21 @@ describe.each(["es", "en", "ko"] as const)("help page map in %s", (locale) => {
   });
 });
 
-it("changes practice help for questions, timed retakes and results instead of showing production-only targets", () => {
+it("changes practice help for each phase of the cycle and for exam mode", () => {
   for (const language of ["en", "ko"]) {
     const path = `/tests/${language}/${language}-reading-01`;
     for (const retake of [false, true]) {
-      const questions = getDefinition(path, { practice: "questions", retake });
-      expect(questions.steps.map((item) => item.selector)).not.toContain(".production-stage");
-      expect(questions.steps.map((item) => item.selector)).not.toContain(".production-checklist");
-      expect(questions.steps[0].text.en).toContain(retake ? "keeps running" : "untimed");
+      const items = getDefinition(path, { practice: "items", retake });
+      expect(items.steps.map((item) => item.selector)).not.toContain(".production-stage");
+      expect(items.steps.map((item) => item.selector)).not.toContain(".cycle-goals");
+      expect(items.steps[0].text.en).toContain(retake ? "keeps running" : "No timer");
+      expect(items.steps[1].text.es).toContain("pregunta guía");
+    }
+    expect(getDefinition(path, { practice: "input" }).steps.map((item) => item.selector).slice(0, 2)).toEqual([".cycle-input", ".session-action-bar"]);
+    for (const mode of ["writing", "listening", "speaking"] as const) {
+      const apply = getDefinition(path, { practice: "apply", mode });
+      expect(apply.steps.map((item) => item.selector).slice(0, 3)).toEqual([".production-stage", ".production-checklist", ".session-action-bar"]);
+      expect(apply.steps[0].text.en).not.toMatch(/tick/i);
     }
     const result = getDefinition(path, { practice: "result" }).steps.map((item) => item.selector);
     expect(result).toContain(".answer-review"); expect(result).toContain(".result-actions"); expect(result).not.toContain(".session-topbar");
@@ -135,7 +146,7 @@ it("keeps only board help during immersive learning in production and QA", () =>
 it("keeps a replay request made before the deferred tour attaches and consumes it only once", () => {
   const dispatchEvent = vi.fn(); vi.stubGlobal("window", { dispatchEvent });
   requestPageTour("ko");
-  expect(dispatchEvent.mock.calls[0][0].type).toBe(START_PAGE_TOUR_EVENT);
+  expect(dispatchEvent.mock.calls[0][0].type).toBe("learnv:start-tour");
   expect(consumePageTourRequest()).toBe("ko"); expect(consumePageTourRequest()).toBeNull();
 });
 
@@ -149,18 +160,18 @@ it("preserves valid seen-tour flags and ignores invalid flag values", () => {
 
 it("reads explicit practice state without consulting answers or learner drafts", () => {
   const querySelector = vi.fn((selector: string) => ({
-    "[data-help-practice]": { dataset: { helpPractice: "questions", helpMode: "listening", helpRetake: "true" } },
+    "[data-help-practice]": { dataset: { helpPractice: "items", helpMode: "listening", helpRetake: "true" } },
     "[data-help-phase]": { dataset: { helpPhase: "advanced" } },
     '[data-help-timed-running="true"]': {},
   } as Record<string, unknown>)[selector] ?? null);
   const context = readPageHelpContext({ querySelector } as unknown as ParentNode);
-  expect(context).toMatchObject({ practice: "questions", mode: "listening", phase: "advanced", retake: true, timerRunning: true });
+  expect(context).toMatchObject({ practice: "items", mode: "listening", phase: "advanced", retake: true, timerRunning: true });
   expect(querySelector.mock.calls.every(([selector]) => !/textarea|input|answer|draft/.test(selector))).toBe(true);
 });
 
 it("uses safe defaults for absent or unsupported page state", () => {
   const root = { querySelector: (selector: string) => ["[data-help-practice]", "[data-help-written]", "[data-help-phase]"].includes(selector) ? { dataset: { helpPractice: "unknown", helpWritten: "unknown", helpPhase: "unknown", helpMode: "unknown" } } : null } as unknown as ParentNode;
-  expect(readPageHelpContext(root)).toEqual({ practice: "production", mode: "writing", phase: "foundation", written: "intro", retake: false, introOpen: false, timerRunning: false });
+  expect(readPageHelpContext(root)).toEqual({ practice: "plan", mode: "writing", phase: "foundation", written: "intro", retake: false, introOpen: false, timerRunning: false });
 });
 
 it("recognises a floating target through its fixed ancestor", () => {

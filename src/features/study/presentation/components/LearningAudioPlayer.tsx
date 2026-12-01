@@ -1,3 +1,4 @@
+import "@/styles/learning-audio.css";
 import { useEffect, useId, useRef, useState } from "react";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { useLearningVoice } from "@/application/controllers/useLearningVoice";
@@ -6,6 +7,7 @@ import { normalizeVoiceLanguage, voiceAccents, voicePaces, type VoicePreference 
 import { learningVoiceCopy } from "@/infrastructure/i18n/learning-voice-copy";
 import { createLearningSpeech } from "@/infrastructure/audio/learning-speech";
 import { recordLearningError } from "@/infrastructure/data/learning-error-log";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 type Props = { text: string; language: TestLanguage; stageId: string; questionId?: string; label?: string; disabled?: boolean; onCompleted?: () => void; onTranscript?: () => void };
 
@@ -63,7 +65,7 @@ export function LearningAudioPlayer({ text, language, stageId, questionId, label
   return <section className="learning-audio-player" aria-label={label ?? copy.synthetic}>
     <strong>{label ?? copy.synthetic}</strong>
     <div className="learning-audio-player__actions">
-      <button type="button" className="model-audio-button" onClick={status === "playing" ? stop : play} disabled={disabled || (!canPlay && status !== "playing")}><span aria-hidden="true">{status === "playing" ? "■" : "▶"}</span> {status === "playing" ? copy.stop : copy.play}</button>
+      <button type="button" className="model-audio-button" onClick={status === "playing" ? stop : play} disabled={disabled || (!canPlay && status !== "playing")}><span aria-hidden="true">{status === "playing" ? <AppIcon name="stop" className="app-icon--glyph" /> : <AppIcon name="play" className="app-icon--glyph" />}</span> {status === "playing" ? copy.stop : copy.play}</button>
       <button type="button" className="test-text-action" onClick={reveal}>{copy.transcript}</button>
     </div>
     <p className="learning-audio-player__voice">{controls.voice ? `${controls.voice.name} · ${controls.voice.lang} · ${controls.voice.localService ? copy.local : copy.online}` : controls.loading ? copy.loading : copy.unavailable}</p>

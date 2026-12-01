@@ -1,0 +1,23 @@
+/*
+ * Large screens (Phase 9.6), 1600px and up. Same storybook, more room: the reading scale keeps
+ * growing from where the 900-1599px range stops (19px) instead of dropping back to 16px, the
+ * shell and page widths grow with it (the same 67.4rem / 59rem they measure at 19px), and Home
+ * sets today's plan beside its daily cards. Chrome sizes in px stay as they are (DESIGN.md, Desktop Root).
+ */
+@media (min-width: 1600px) {
+  html { font-size: clamp(19px, calc(14px + 0.3125vw), 22px); }
+  .app-shell {
+    --desktop-shell-width: min(calc(100vw - clamp(32px, 4vw, 64px)), 67.4rem);
+    --desktop-page-max-width: 59rem;
+  }
+
+  /* Home: today's plan on the left, the GKS cycle and word-of-the-day cards on the right; header,
+     hero, calendar, shelf and the rest keep the full width (they are laid out for it). */
+  :root .app-shell.app-shell--storybook .page.page--home { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-auto-flow: row dense; column-gap: clamp(28px, 2vw, 44px); align-items: start; }
+  :root .app-shell.app-shell--storybook .page.page--home > * { grid-column: 1 / -1; }
+  :root .app-shell.app-shell--storybook .page.page--home > .home-today { grid-column: 1; grid-row: span 2; }
+  :root .app-shell.app-shell--storybook .page.page--home > .ui-panel:not([data-culture-calendar]) { grid-column: 2; }
+
+  /* Reading measure: body copy stops at 75 characters even in wide cards. */
+  :root .app-shell.app-shell--storybook .page :is(section, article, header, aside, div, li, details, fieldset) > p { max-width: 75ch; }
+}

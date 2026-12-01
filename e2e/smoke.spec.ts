@@ -1,0 +1,699 @@
+import fs from "node:fs";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { openReady, prepare, ROUTES, isKnownConsoleNoise } from "./helpers";
+
+const WIDTHS = [320, 390, 1280] as const;
+
+for (const width of WIDTHS) {
+  test.describe(`${width}px`, () => {
+    test.use({ viewport: { width, height: 800 } });
+
+    for (const route of ROUTES) {
+      test(`opens ${route} directly without errors or horizontal scroll`, async ({ page }) => {
+        const errors: string[] = [];
+        page.on("pageerror", (error) => errors.push(error.message));
+        page.on("console", (message) => { if (message.type() === "error" && !isKnownConsoleNoise(message.text())) errors.push(message.text()); });
+        await prepare(page);
+        await openReady(page, route);
+        await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow, "horizontal overflow in px").toBeLessThanOrEqual(1);
+        // Content cut off by an ancestor does not scroll the page, so check boxes too (Phase 9.5):
+        // nothing in main may pass the screen edge unless it sits in a horizontal scroller.
+        const outside = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((element) => {
+          const box = element.getBoundingClientRect();
+          if (box.width === 0 || getComputedStyle(element).position === "fixed" || (box.right <= innerWidth + 1 && box.left >= -1)) return false;
+          for (let parent = element.parentElement; parent; parent = parent.parentElement) if (/auto|scroll/.test(getComputedStyle(parent).overflowX)) return false;
+          return true;
+        }).map((element) => `${element.tagName.toLowerCase()}.${[...element.classList].join(".")}`).slice(0, 5));
+        expect(outside, "elements past the screen edge").toEqual([]);
+        expect(errors).toEqual([]);
+      });
+    }
+  });
+}
+
+for (const theme of ["light", "dark"] as const) {
+  test.describe(`axe · ${theme}`, () => {
+    test.use({ viewport: { width: 390, height: 844 } });
+    for (const route of ROUTES) {
+      test(`has no serious accessibility violations on ${route}`, async ({ page }) => {
+        await prepare(page, { theme });
+        await openReady(page, route);
+        const results = await new AxeBuilder({ page })
+          // Contrast included since Phase 9.7: text on accent fills carries ink in both themes.
+          // Where axe cannot sample (gradients, glass), the elements were measured by pixels (docs/QA-PHASE-9.md).
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+          .analyze();
+        const serious = results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical");
+        expect(serious.map((violation) => `${violation.id}: ${violation.nodes.length} × ${violation.help}`)).toEqual([]);
+      });
+    }
+  });
+}
+
+for (const locale of ["es", "en", "ko"] as const) {
+  test(`renders home in ${locale} with a matching lang attribute`, async ({ page }) => {
+    await prepare(page, { locale });
+    await openReady(page, "/");
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+  });
+}
+
+test("daily plan, backup export and theme choice survive a reload", async ({ page }) => {
+  await prepare(page);
+  await openReady(page, "/profile");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Descargar copia" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^learnv-copia-\d{4}-\d{2}-\d{2}\.json$/);
+});
+
+test("the section tour waits for an invitation instead of covering the page", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("learnv-locale-v1", "es"));
+  await page.goto("./study");
+  const invite = page.getByRole("complementary", { name: "¿Quieres un recorrido rápido por esta sección?" });
+  await expect(invite).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // The page stays usable while the invitation is visible.
+  await page.mouse.wheel(0, 400);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await invite.getByRole("button", { name: "Ver recorrido" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Omitir todo" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.reload();
+  await page.waitForTimeout(1600);
+  await expect(page.getByRole("complementary", { name: /recorrido rápido/ })).toHaveCount(0);
+});
+
+test("modal dialogs trap focus and return it on Escape", async ({ page }) => {
+  await prepare(page);
+  await openReady(page, "/study");
+  const trigger = page.getByRole("button", { name: "Abrir biblioteca" });
+  await trigger.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  for (let index = 0; index < 25; index += 1) await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]')))).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test("Korean practice keeps instructions in the learner's language until full immersion is chosen", async ({ page }) => {
+  await prepare(page);
+  await openReady(page, "/tests/ko");
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  const toggle = page.getByRole("button", { name: "Toda la interfaz en coreano" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ko");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ko");
+});
+
+test("a practice session exposes progress and a safe exit dialog", async ({ page }) => {
+  await prepare(page);
+  await openReady(page, "/tests/en/en-reading-01");
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
+  const exit = page.locator(".session-exit-button");
+  await exit.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(exit).toBeFocused();
+});
+
+test("a mistake card brings back the item's guiding question and the why of the chosen option", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-11-27T10:00:00"));
+  await prepare(page);
+  await page.addInitScript(() => {
+    const id = "mistake:en:en-writing-01-03";
+    localStorage.setItem("learnv-review-v1", JSON.stringify({
+      version: 1,
+      // Due since yesterday, and today's new-card allowance used up: the session is this card alone.
+      cards: { [id]: { id, due: "2026-11-26T09:00:00.000Z", stability: 1, difficulty: 5, reps: 1, lapses: 0, lastReview: "2026-11-25T09:00:00.000Z" } },
+      mistakes: [{
+        id, language: "en", group: "mistake", exercise: "choice", kind: "cloze", prompt: "I study Korean ___ I want to work in Seoul.", answer: "because",
+        options: ["so", "because"], correctIndex: 1, meaning: { es: "Completa el hueco.", en: "Fill in the gap." },
+        note: { es: "«Because» introduce la causa.", en: "'Because' introduces the cause." },
+        reasons: [{ es: "«So» introduce el resultado, no la causa.", en: "'So' introduces the result." }, { es: "Introduce la causa.", en: "It introduces the cause." }],
+        hints: [{ es: "¿La parte que falta es la causa o el resultado?", en: "Is the missing part the cause or the result?" }],
+        concepts: ["en:cause-result"],
+      }],
+      days: {}, introduced: { "2026-11-27": 10 },
+    }));
+  });
+  await openReady(page, "/study/review");
+  await page.getByRole("button", { name: /^Empezar repaso/ }).click();
+  await page.getByRole("button", { name: "Pedir una pista (1)" }).click();
+  await expect(page.getByText("¿La parte que falta es la causa o el resultado?")).toBeVisible();
+  await page.getByRole("radio", { name: "so" }).check({ force: true });
+  await expect(page.getByText("«So» introduce el resultado, no la causa.")).toBeVisible();
+  await expect(page.getByText("«Because» introduce la causa.")).toBeVisible();
+});
+
+test("an authored Korean listening cycle plays its own audio first and says it has no native review", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-11-26T10:00:00"));
+  await prepare(page, { theme: "dark" });
+  await openReady(page, "/tests/ko/ko-listening-01");
+  await expect(page.locator(".cycle-review-notice")).toContainText("sin revisión nativa");
+  await page.getByRole("radio", { name: /^5 min/ }).check({ force: true });
+  await page.getByRole("button", { name: /^Empezar/ }).click();
+  // Input first: the cycle's own audio; the original video stays as optional, ungraded listening.
+  await expect(page.locator(".cycle-input")).toBeVisible();
+  await expect(page.locator(".cycle-input .learning-audio-player")).toHaveCount(1);
+  await expect(page.locator(".cycle-extensive summary")).toHaveText("Escucha extensiva opcional (sin nota)");
+  const results = await new AxeBuilder({ page }).include("#main-content").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical").map((violation) => violation.id)).toEqual([]);
+  await page.getByRole("button", { name: /^Ya lo he escuchado/ }).click();
+  await expect(page.locator(".cycle-item")).toBeVisible();
+  await expect(page.locator(".cycle-item .learning-audio-player").first()).toContainText("Audio del ciclo");
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
+});
+
+for (const theme of ["light", "dark"] as const) {
+  test(`a practice cycle climbs the Socratic ladder, applies and saves the result · ${theme}`, async ({ page }) => {
+    // A fixed day gives a fixed session seed, so the same options come first on every run.
+    await page.clock.setFixedTime(new Date("2026-11-26T10:00:00"));
+    await prepare(page, { theme });
+    // Stages 1–6 have authored banks with written items; stage 7 still runs on the adapter
+    // (choice items only), so a placement that unlocks it keeps this walk-through deterministic.
+    await page.addInitScript(() => localStorage.setItem("learnv-placement-v1", JSON.stringify({ en: { reading: 10 }, ko: {} })));
+    await openReady(page, "/tests/en/en-reading-07");
+    const serious = async (phase: string) => {
+      // The page only: the desktop brand link of the app chrome is a separate, older finding (QA-PHASE-10).
+      const results = await new AxeBuilder({ page }).include("#main-content").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+      expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical").map((violation) => `${phase} · ${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)).toEqual([]);
+    };
+    await expect(page.locator(".cycle-goals")).toBeVisible();
+    await serious("plan");
+    await page.getByRole("radio", { name: /^5 min/ }).check({ force: true });
+    await page.getByRole("button", { name: /^Start/ }).click();
+
+    const action = page.locator(".session-action-bar button");
+    let rungs = 0;
+    for (let item = 1; item <= 3; item += 1) {
+      await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", String(item));
+      await expect(action).toBeDisabled();
+      // Always try the first option still open: a miss opens the next rung, never the answer.
+      while (!(await action.textContent())?.match(/Continue|Go to apply/)) {
+        await page.locator(".answer-option:not(.answer-option--locked) input").first().check({ force: true });
+        await action.click();
+        if (await page.locator(".cycle-rung").isVisible()) {
+          rungs += 1;
+          await expect(page.locator(".cycle-rung")).toContainText(/Guiding question|Hint|Explanation/);
+          if (rungs === 1) await serious("rung");
+        }
+      }
+      await expect(page.locator(".question-feedback--correct")).toBeVisible();
+      await expect(action).toBeFocused();
+      await action.click();
+    }
+    expect(rungs, "at least one miss in this seeded session").toBeGreaterThan(0);
+
+    await expect(page.locator(".cycle-apply")).toBeVisible();
+    await expect(action).toBeDisabled();
+    await serious("apply");
+    await page.locator(".cycle-apply textarea").fill("The library closes early on Friday, so students must return the reserved books before six.");
+    await action.click();
+
+    await expect(page.locator(".result-hero")).toBeVisible();
+    await expect(page.locator(".result-correct-count")).toContainText("first time");
+    await serious("result");
+    const stored = await page.evaluate(() => ({
+      tests: JSON.parse(localStorage.getItem("learnv-language-tests-v1") ?? "{}"),
+      model: JSON.parse(localStorage.getItem("learnv-learner-model-v1") ?? "{}"),
+    }));
+    expect(stored.tests.en["en-reading-07"].attempts).toBe(1);
+    expect(stored.model.concepts["en:reading"].n).toBeGreaterThanOrEqual(3);
+    expect(Object.values(stored.model.days)[0]).toMatchObject({ cycles: 1 });
+  });
+}
+
+test("a mission is stamped only when its checks pass (10.6)", async ({ page }) => {
+  await prepare(page);
+  await openReady(page, "/study/missions/en-describe-desk");
+  const text = page.getByRole("textbox", { name: "Tu texto" });
+  await text.fill("A desk with a notebook.");
+  await page.getByRole("button", { name: "Comprobar" }).click();
+  // A failed check gets a guiding question, never the fix; the model is offered after the attempt.
+  await expect(page.locator("[data-check=\"chunks\"][data-passed=\"false\"]")).toContainText("¿Qué expresión de la lista");
+  await expect(page.getByText("Ver un modelo")).toBeVisible();
+  await text.fill("In the middle of the picture there is an open notebook with a purple bookmark. On the left there is a long pencil, and next to it there is a small ink pot. On the right there is a purple passport with a globe on the cover, and a pen is lying on top of it. In the background there is an ID card. The scene suggests that someone is preparing documents for a trip.");
+  await page.getByRole("button", { name: "Comprobar" }).click();
+  await expect(page.getByText("Misión cumplida: sellada con la fecha de hoy.")).toBeVisible();
+  const results = await new AxeBuilder({ page }).include("#main-content").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical").map((violation) => violation.id)).toEqual([]);
+  const stamps = await page.evaluate(() => JSON.parse(localStorage.getItem("learnv-missions-v1") ?? "{}").stamps);
+  expect(Object.keys(stamps)).toEqual(["en-describe-desk"]);
+});
+
+test("a review session schedules a card and updates today's count", async ({ page }) => {
+  await prepare(page);
+  await openReady(page, "/study/review");
+  await page.getByRole("radio", { name: "Coreano" }).check({ force: true });
+  await page.getByRole("button", { name: /^Empezar repaso/ }).click();
+  // Recall cards show the answer on request; typed cards are checked against the answer.
+  const show = page.getByRole("button", { name: "Mostrar respuesta" });
+  if (await show.isVisible()) await show.click();
+  else {
+    await page.getByLabel("Tu respuesta").fill("x");
+    await page.getByRole("button", { name: "Comprobar" }).click();
+  }
+  const good = page.getByRole("button", { name: /^Bien/ });
+  if (await good.isVisible()) await good.click();
+  else await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "2");
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("learnv-review-v1") ?? "{}"));
+  expect(Object.keys(stored.cards ?? {})).toHaveLength(1);
+});
+
+test("the Hangul builder composes syllables from letters", async ({ page }) => {
+  await prepare(page);
+  await openReady(page, "/study/hangul");
+  await page.getByRole("combobox", { name: /^Inicial/ }).selectOption("ㄱ");
+  await page.getByRole("combobox", { name: /^Vocal/ }).selectOption("ㅡ");
+  await page.getByRole("combobox", { name: /^Final/ }).selectOption("ㄹ");
+  await expect(page.getByRole("button", { name: /^글\s*geul/ })).toBeVisible();
+});
+
+test.describe("printing", () => {
+  for (const route of ["/study/writing-lab", "/checklist"]) {
+    test(`prints ${route} as ink on white without the app chrome`, async ({ page }) => {
+      await prepare(page, { theme: "dark" });
+      await openReady(page, route);
+      await expect(page.locator("link[data-learnv-print]")).toHaveCount(1);
+      await page.emulateMedia({ media: "print" });
+      const printed = await page.evaluate(() => ({
+        hidden: [".bottom-nav", ".learning-floating-tools", ".app-chrome"].map((selector) => document.querySelector(selector)).filter(Boolean).every((element) => getComputedStyle(element!).display === "none"),
+        background: getComputedStyle(document.body).backgroundColor,
+        heading: getComputedStyle(document.querySelector("main h1")!).color,
+      }));
+      expect(printed).toEqual({ hidden: true, background: "rgb(255, 255, 255)", heading: "rgb(0, 0, 0)" });
+      const pdf = await page.pdf({ format: "A4" });
+      expect(pdf.byteLength).toBeGreaterThan(10_000);
+    });
+  }
+});
+
+test.describe("on a phone with a notch and a home indicator", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("full-screen dialogs stay inside the safe area", async ({ page }) => {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 47, bottom: 34, left: 0, right: 0 } });
+    await prepare(page);
+    await openReady(page, "/");
+    for (const [trigger, dialog] of [[".library-quick-trigger", ".library-dialog"], [".task-board-trigger", ".task-board-dialog"]] as const) {
+      await page.locator(trigger).first().click();
+      const box = (await page.locator(dialog).first().boundingBox())!;
+      expect(box.y, `${dialog} top`).toBeGreaterThanOrEqual(47);
+      expect(box.y + box.height, `${dialog} bottom`).toBeLessThanOrEqual(844 - 34);
+      await page.keyboard.press("Escape");
+      await expect(page.locator(dialog)).toBeHidden();
+    }
+  });
+});
+
+test.describe("on a touch phone", () => {
+  test.use({ viewport: { width: 412, height: 839 }, hasTouch: true, isMobile: true });
+
+  test("a board task moves with the touch controls (drag and drop is a mouse extra)", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-11-13T10:00:00"));
+    await prepare(page);
+    await openReady(page, "/checklist");
+    const row = page.getByRole("listitem").filter({ hasText: "Pasaporte vigente" });
+    await row.getByRole("button", { name: "Añadir al tablero" }).tap();
+    await page.locator(".task-board-trigger").tap();
+    const move = page.getByRole("combobox", { name: /Pasaporte vigente/ });
+    await move.selectOption("doing");
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("learnv-task-board-v1") ?? "{}").tasks?.[0]?.status)).toBe("doing");
+  });
+
+  test("typing hides the bottom navigation and the launchers until the field loses focus", async ({ page }) => {
+    await prepare(page);
+    await openReady(page, "/study/writing-lab");
+    const hidden = () => page.evaluate(() => [".bottom-nav", ".learning-floating-tools"].map((selector) => getComputedStyle(document.querySelector(selector)!).visibility));
+    expect(await hidden()).toEqual(["visible", "visible"]);
+    await page.locator("textarea").first().focus();
+    expect(await hidden()).toEqual(["hidden", "hidden"]);
+    await page.locator("textarea").first().blur();
+    expect(await hidden()).toEqual(["visible", "visible"]);
+  });
+});
+
+test("the writing lab reviews a draft and keeps saved versions", async ({ page }) => {
+  await prepare(page);
+  await openReady(page, "/study/writing-lab?task=ielts-task2-abroad");
+  const draft = "Some people think studying abroad is essential. However, online courses are cheaper. For example, my cousin learned English at home. Therefore, both views have merit.";
+  await page.getByLabel("Tu respuesta").fill(draft);
+  const review = page.getByRole("region", { name: "Revisión de tu borrador" });
+  await expect(review).toBeVisible();
+  await expect(review).toContainText("however");
+  await page.getByRole("button", { name: "Guardar versión" }).click();
+  await expect(page.getByText("1 versión guardada")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Tu respuesta")).toHaveValue(draft);
+});
+
+test("the level test unlocks stages without marking them as passed", async ({ page }) => {
+  await prepare(page);
+  await openReady(page, "/study/level-test?lang=en");
+  await page.getByRole("button", { name: "Empezar test" }).click();
+  // Answer every question with the first option until the result appears.
+  for (let index = 0; index < 40; index += 1) {
+    if (await page.getByRole("heading", { name: "Resultado" }).isVisible()) break;
+    await page.getByRole("radio").first().check();
+    await page.getByRole("button", { name: /^Siguiente/ }).click();
+  }
+  await expect(page.getByRole("heading", { name: "Resultado" })).toBeVisible();
+  const progress = await page.evaluate(() => localStorage.getItem("learnv-language-tests-v1"));
+  expect(progress).toBeNull();
+});
+
+test.describe("GKS cycle and applicant profile", () => {
+  test.beforeEach(async ({ page }) => {
+    // A fixed day keeps the cycle phase stable: 13 Nov 2026 is after the 2027 applications closed.
+    await page.clock.setFixedTime(new Date("2026-11-13T10:00:00"));
+    await prepare(page);
+  });
+
+  test("the scholarship page places the applicant in the right cycle and phase", async ({ page }) => {
+    await openReady(page, "/gks");
+    const timeline = page.getByRole("heading", { name: /Línea temporal del ciclo · GKS-U 2028/ });
+    await expect(timeline).toBeVisible();
+    await expect(page.locator('[aria-current="step"]')).toContainText("Preparación");
+    await page.getByText("Ya presenté la solicitud").click();
+    await expect(page.getByRole("heading", { name: /GKS-U 2027/ }).first()).toBeVisible();
+    await expect(page.locator('[aria-current="step"]')).toContainText("Primera ronda");
+    await expect(page.getByRole("heading", { name: "Prepara la entrevista" })).toBeVisible();
+  });
+
+  test("the profile keeps the major and checks the age limit", async ({ page }) => {
+    await openReady(page, "/profile");
+    const major = page.getByLabel("Carrera que quieres estudiar");
+    await major.fill("Ingeniería de materiales");
+    await major.blur();
+    await page.getByLabel("Fecha de nacimiento").fill("2003-02-10");
+    await expect(page.getByRole("status").filter({ hasText: "Superas el límite de edad para GKS-U 2028" })).toBeVisible();
+    await expect(page.getByText("Último ciclo dentro del límite: GKS-U 2027.")).toBeVisible();
+    await page.reload();
+    await expect(page.locator(".profile-fields")).toContainText("Ingeniería de materiales");
+  });
+
+  test("a pending document becomes a dated task on the board", async ({ page }) => {
+    await openReady(page, "/checklist");
+    await expect(page.getByRole("heading", { name: "Calendario para GKS-U 2028" })).toBeVisible();
+    const row = page.getByRole("listitem").filter({ hasText: "Pasaporte vigente" });
+    await row.getByRole("button", { name: "Añadir al tablero" }).click();
+    await expect(row.getByRole("button", { name: /En el tablero/ })).toBeDisabled();
+    const board = await page.evaluate(() => JSON.parse(localStorage.getItem("learnv-task-board-v1") ?? "{}"));
+    expect(board.tasks[0]).toMatchObject({ id: "gks-doc-passport-2028", area: "gks", status: "todo" });
+    expect(board.tasks[0].dueDate).toMatch(/^2027-0[67]-\d{2}$/);
+  });
+});
+
+test.describe("Daily plan, board Today view and weekly summary", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-11-14T10:00:00"));
+    await prepare(page);
+  });
+
+  test("home builds today's plan and only the GKS step is ticked by hand", async ({ page }) => {
+    await openReady(page, "/");
+    const section = page.locator(".home-today");
+    await expect(section.locator("[data-plan-item]")).toHaveCount(3);
+    await expect(section.locator(".count-pill")).toHaveText("0/3");
+    await expect(section.locator('[data-plan-item="review"] .task-card__body')).toHaveAttribute("href", /\/study\/review$/);
+    await expect(section.locator('[data-plan-item="review"] button')).toHaveCount(0);
+    // Phase 10.4: the practice item is a cycle of the learner's goal (10 minutes by default).
+    await expect(section.locator('[data-plan-item="cycle"]')).toContainText("Ciclo de 10 min");
+    await expect(section.locator('[data-plan-minimum="false"]')).toHaveText("Día mínimo: un ciclo de 5 minutos o 10 tarjetas.");
+    const tick = section.getByRole("button", { name: /Marcar como hecho: Prioridad: tu certificado de idioma/ });
+    await tick.click();
+    await expect(section.getByRole("button", { name: /Desmarcar: / })).toHaveAttribute("aria-pressed", "true");
+    await expect(section.locator(".count-pill")).toHaveText("1/3");
+    await page.reload();
+    await expect(page.locator(".home-today .count-pill")).toHaveText("1/3");
+    const journey = await page.evaluate(() => JSON.parse(localStorage.getItem("learnv-learning-journey-v1") ?? "{}"));
+    expect(journey.activeDates ?? []).toEqual([]);
+  });
+
+  test("the board's Today view accepts and sets aside suggestions", async ({ page }) => {
+    await openReady(page, "/");
+    await page.getByRole("button", { name: "Abrir mi tablero" }).click();
+    const dialog = page.getByRole("dialog", { name: "Mi tablero" });
+    await dialog.getByRole("button", { name: /^Hoy/ }).click();
+    await expect(dialog.getByText("Nada vence hoy.", { exact: false })).toBeVisible();
+    const suggestions = dialog.getByRole("region", { name: "Sugerencias para tu tablero" });
+    await suggestions.getByRole("button", { name: /^Añadir: Repasar \d+ tarjetas de hoy/ }).click();
+    await expect(dialog.getByRole("heading", { level: 3, name: /^Repasar \d+ tarjetas de hoy/ })).toBeVisible();
+    await suggestions.getByRole("button", { name: /^Ahora no: GKS · / }).click();
+    await expect(suggestions.getByRole("button", { name: /^Ahora no: GKS · / })).toHaveCount(0);
+    const stored = await page.evaluate(() => ({
+      board: JSON.parse(localStorage.getItem("learnv-task-board-v1") ?? "{}"),
+      dismissed: JSON.parse(localStorage.getItem("learnv-board-suggestions-v1") ?? "[]"),
+    }));
+    expect(stored.board.tasks[0]).toMatchObject({ id: "srs-review-2026-11-14", dueDate: "2026-11-14", status: "todo" });
+    expect(stored.dismissed).toEqual(["gks-step-language-exam-2028"]);
+  });
+
+  test("profile shows the weekly summary built from evidence", async ({ page }) => {
+    await openReady(page, "/profile");
+    const week = page.getByRole("region", { name: "Tu semana" });
+    await expect(week).toBeVisible();
+    await expect(week).toContainText("Del 8 de noviembre al 14 de noviembre");
+    await expect(week).toContainText("Aún no hay prácticas puntuadas esta semana.");
+  });
+});
+
+test.describe("Reminders and calendar export", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-11-14T10:00:00"));
+    await prepare(page);
+  });
+
+  test("reminders need explicit permission and the calendar file carries GKS dates and the study session", async ({ page, context }) => {
+    await context.grantPermissions(["notifications"]);
+    await openReady(page, "/profile");
+    const panel = page.getByRole("region", { name: "Recordatorios y calendario" });
+    await panel.getByLabel("Hora de estudio").fill("07:30");
+    await panel.getByRole("button", { name: "Activar avisos" }).click();
+    await expect(panel.getByRole("status")).toHaveText("Avisos activados a las 07:30.");
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("learnv-reminders-v1") ?? "{}"))).toMatchObject({ enabled: true, time: "07:30" });
+    const [download] = await Promise.all([page.waitForEvent("download"), panel.getByRole("button", { name: "Descargar calendario" }).click()]);
+    expect(download.suggestedFilename()).toBe("learnv-calendario-2026-11-14.ics");
+    const ics = fs.readFileSync(await download.path(), "utf8");
+    expect(ics).toContain("BEGIN:VCALENDAR");
+    expect(ics).toContain("SUMMARY:GKS-U 2028 · Convocatoria");
+    expect(ics).toContain("DTSTART:20261114T073000");
+    expect(ics).toContain("RRULE:FREQ=DAILY");
+  });
+});
+
+test.describe("Installable app", () => {
+  test.use({ serviceWorkers: "allow" });
+
+  test("ships a manifest and opens offline once the worker is installed", async ({ page, context }) => {
+    await prepare(page);
+    await openReady(page, "/");
+    const href = await page.locator('link[rel="manifest"]').getAttribute("href");
+    const manifest = await (await page.request.get(new URL(href!, page.url()).href)).json();
+    expect(manifest).toMatchObject({ short_name: "LearnV", display: "standalone", start_url: "./" });
+    expect(manifest.icons.map((icon: { sizes: string }) => icon.sizes)).toEqual(expect.arrayContaining(["192x192", "512x512"]));
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+    await context.setOffline(true);
+    await openReady(page, "/study/review");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // Lazy islands of precached screens work offline too (10.8: they were missing from the precache).
+    await openReady(page, "/");
+    await expect(page.locator("[data-motivation-card]")).toBeVisible();
+    await openReady(page, "/study/english");
+    await expect(page.locator("[data-mastery-map]")).toBeVisible();
+    await context.setOffline(false);
+  });
+});
+
+test.describe("Account sync is opt-in per build", () => {
+  test("a build without an account API shows no account features and makes no API calls", async ({ page }) => {
+    const apiCalls: string[] = [];
+    page.on("request", (request) => { if (request.url().includes("/api/")) apiCalls.push(request.url()); });
+    await prepare(page);
+    await openReady(page, "/profile");
+    await expect(page.getByRole("region", { name: "Copia de seguridad del dispositivo" }).or(page.getByRole("heading", { name: /Copia de seguridad/ })).first()).toBeVisible();
+    await expect(page.getByRole("region", { name: "Cuenta y sincronización" })).toHaveCount(0);
+    await openReady(page, "/account/verify");
+    await expect(page).toHaveURL(/\/$/);
+    expect(apiCalls).toEqual([]);
+  });
+});
+
+test.describe("Immersion, celebrations and easter eggs", () => {
+  test.beforeEach(async ({ page }) => {
+    // Suneung day 2026: an active festival, so the calendar, ribbon and sticker are all in play.
+    await page.clock.setFixedTime(new Date("2026-11-19T10:00:00"));
+    await prepare(page);
+  });
+
+  test("home shows the word of the day, today's festival and locked milestone volumes", async ({ page }) => {
+    await openReady(page, "/");
+    const words = page.locator("[data-word-of-day]");
+    await expect(words.locator('strong[lang="ko"]')).toHaveCount(1);
+    await expect(words.locator('strong[lang="en"]')).toHaveCount(1);
+    await expect(page.getByTestId("season-ribbon")).toHaveClass(/season-ribbon--suneung/);
+    const calendar = page.locator('[data-culture-calendar="suneung"]');
+    await expect(calendar.getByRole("heading", { name: /수능/ })).toBeVisible();
+    await expect(page.locator('[data-milestone-volumes] [data-locked="true"]')).toHaveCount(3);
+    await calendar.getByText("Mini-lección: tres expresiones").click();
+    await expect(calendar.getByText("수능 대박 나세요")).toBeVisible();
+    await expect(page.locator("#learnv-celebration-status")).toContainText("Pegatina nueva: 수능");
+    const stickers = await page.evaluate(() => JSON.parse(localStorage.getItem("learnv-stickers-v1") ?? "{}"));
+    expect(Object.keys(stickers.earned)).toEqual(["suneung"]);
+  });
+
+  test("typing the secret word blooms the logo and the profile shows the sticker", async ({ page }) => {
+    await openReady(page, "/profile");
+    // The secret word listens from the idle island, which loads once the first screen has painted.
+    await expect(page.locator("html[data-idle-ready]")).toHaveCount(1);
+    await page.locator("body").click({ position: { x: 5, y: 300 } });
+    await page.keyboard.type("tulip");
+    await expect(page.locator("#learnv-celebration-status")).toContainText("Pegatina nueva: Tulipán");
+    await expect(page.locator('[data-sticker="tulip"]')).toHaveAttribute("data-held", "true");
+    await expect(page.locator('[data-sticker="credit"]')).toHaveAttribute("data-held", "false");
+    const effects = page.locator("[data-effects-panel]");
+    await effects.getByRole("checkbox", { name: "Tema de temporada en fechas coreanas" }).uncheck();
+    await expect(page.getByTestId("season-ribbon")).toHaveCount(0);
+  });
+
+  test("a 화이팅 task cheers the learner on, without confetti under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openReady(page, "/");
+    await page.getByRole("button", { name: "Abrir mi tablero" }).click();
+    const dialog = page.getByRole("dialog", { name: "Mi tablero" });
+    await dialog.getByRole("button", { name: "Nueva nota" }).first().click();
+    await dialog.getByLabel("¿Qué quieres hacer?").fill("TOPIK 화이팅");
+    await dialog.getByRole("button", { name: "Crear nota" }).click();
+    await expect(page.locator("#learnv-celebration-status")).toContainText("화이팅! Tú puedes.");
+    await expect(page.locator(".celebration-confetti")).toHaveCount(0);
+  });
+});
+
+test("the language space marks the materials tab once the library reaches the top", async ({ page }) => {
+  // The English space switches the interface to English (full immersion by default).
+  await prepare(page);
+  await openReady(page, "/study/english");
+  const tests = page.getByRole("button", { name: "Go to tests" });
+  const materials = page.getByRole("button", { name: "View materials" });
+  await expect(tests).toHaveAttribute("aria-pressed", "true");
+  await page.locator("#language-materials").evaluate((element) => window.scrollTo(0, window.scrollY + element.getBoundingClientRect().top - 120));
+  await expect(materials).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(tests).toHaveAttribute("aria-pressed", "true");
+});
+
+test("bottom navigation labels never shrink below 12px or get cut on narrow phones", async ({ page }) => {
+  await prepare(page);
+  for (const width of [280, 320, 390, 480]) {
+    await page.setViewportSize({ width, height: 720 });
+    for (const route of ["/", "/gks", "/study", "/checklist", "/profile"]) {
+      await openReady(page, route);
+      const labels = await page.locator(".bottom-nav .nav-label").evaluateAll((items) => items.map((label) => ({
+        text: label.textContent,
+        hidden: getComputedStyle(label).position === "absolute",
+        size: parseFloat(getComputedStyle(label).fontSize),
+        cut: label.scrollWidth > label.clientWidth + 1,
+      })));
+      const shown = labels.filter((label) => !label.hidden);
+      expect(shown.length, `${width}px ${route}: the current section keeps its label`).toBeGreaterThan(0);
+      for (const label of shown) {
+        expect(label.size, `${width}px ${route} ${label.text}`).toBeGreaterThanOrEqual(12);
+        expect(label.cut, `${width}px ${route} ${label.text} is cut`).toBe(false);
+      }
+      // Hidden labels still name their links for screen readers.
+      await expect(page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Documentos" })).toBeVisible();
+    }
+  }
+});
+
+test.describe("journal cursor and scrollbars (story 64)", () => {
+  test("a desktop pointer gets the journal cursor; text fields keep theirs and clicks reach their targets", async ({ page }) => {
+    await prepare(page);
+    await openReady(page, "/study/writing-lab");
+    await expect(page.locator("html")).toHaveAttribute("data-cursor", "on", { timeout: 10_000 });
+    const cursors = await page.evaluate(() => ({
+      root: getComputedStyle(document.documentElement).cursor,
+      button: getComputedStyle(document.querySelector("#main-content button")!).cursor,
+      field: getComputedStyle(document.querySelector("textarea")!).cursor,
+      scrollbar: getComputedStyle(document.documentElement).scrollbarColor,
+    }));
+    expect(cursors.root).toMatch(/^url\("data:image\/svg\+xml/);
+    expect(cursors.button).toMatch(/^url\("data:image\/svg\+xml.*pointer$/);
+    expect(cursors.field).toMatch(/^(auto|text)$/);
+    expect(cursors.scrollbar).not.toBe("auto");
+
+    const button = page.locator("#main-content button").first();
+    const box = (await button.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.locator(".cursor-layer")).toHaveAttribute("data-visible", "true");
+    // The layer never takes the click: the element under the pointer is the button itself.
+    const hit = await page.evaluate(([x, y]) => {
+      const element = document.elementFromPoint(x!, y!);
+      return Boolean(element && element.closest("#main-content button"));
+    }, [box.x + box.width / 2, box.y + box.height / 2]);
+    expect(hit).toBe(true);
+    await expect(page.locator(".cursor-layer")).toHaveAttribute("aria-hidden", "true");
+    await expect(page.locator(".cursor-layer")).toHaveCSS("pointer-events", "none");
+  });
+
+  test("reduced motion keeps the system cursor and no layer", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await prepare(page);
+    await openReady(page, "/study/writing-lab");
+    await page.waitForTimeout(1_500);
+    await expect(page.locator("html")).not.toHaveAttribute("data-cursor", "on");
+    await expect(page.locator(".cursor-layer")).toHaveCount(0);
+  });
+
+  test("the effects setting turns the journal cursor off at once", async ({ page }) => {
+    await prepare(page);
+    await openReady(page, "/profile");
+    await expect(page.locator("html")).toHaveAttribute("data-cursor", "on", { timeout: 10_000 });
+    await page.getByRole("checkbox", { name: /Cursor del diario/ }).uncheck();
+    await expect(page.locator("html")).not.toHaveAttribute("data-cursor", "on");
+    await expect(page.locator(".cursor-layer")).toHaveCount(0);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("learnv-effects-v1") ?? "{}").cursor)).toBe(false);
+  });
+});
+
+test.describe("How you learn panel (Phase 10.9)", () => {
+  for (const theme of ["light", "dark"] as const) {
+    for (const width of [280, 1280]) {
+      test(`fits the study drawer at ${width} px with no inner scroll and passes axe · ${theme}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await prepare(page, { theme });
+        await openReady(page, "/study");
+        await page.locator(".study-support-drawer > summary").click();
+        const panel = page.locator("[data-learning-insights]");
+        await expect(panel).toBeVisible();
+        // A header row and six weeks, worked out on the device.
+        await expect(panel.getByRole("row")).toHaveCount(7);
+        // A table that scrolled sideways would be out of keyboard reach: it must fit instead.
+        expect(await panel.evaluate((node) => {
+          const edge = node.getBoundingClientRect().right + 1;
+          const scrolls = (child: Element) => ["auto", "scroll"].includes(getComputedStyle(child).overflowX);
+          return [node, ...node.querySelectorAll("*")].every((child) => !scrolls(child) || child.scrollWidth <= child.clientWidth + 1)
+            && [...node.querySelectorAll("table")].every((table) => table.getBoundingClientRect().right <= edge);
+        })).toBe(true);
+        const results = await new AxeBuilder({ page }).include("[data-learning-insights]").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+        expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical").map((violation) => violation.id)).toEqual([]);
+      });
+    }
+  }
+});

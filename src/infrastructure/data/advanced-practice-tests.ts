@@ -244,7 +244,9 @@ function makeAdvancedTrack(language: TestLanguage): TestTrack {
           ko ? "반론이나 한계를 인정하고 조건부 제안을 제시했습니다." : "I acknowledged a counterargument or limitation and made a conditional recommendation.",
           ko ? "표현의 정확성과 자연스러운 연결을 검토했습니다." : "I reviewed precise expression and natural connections."],
         ...(mode === "writing" ? { minimumCharacters: ko ? (isWriting ? 500 : 140) : 100, ...(ko ? { maximumCharacters: isWriting ? 700 : 220 } : { minimumWords: isWriting ? 220 : 60, maximumWords: isWriting ? 260 : 100 }) } : {}),
-        ...(mode === "speaking" ? { targetSeconds: 90 + index * 15 } : {}),
+        // The model to shadow is the scenario's own pronunciation examples, never the whole source text.
+        // Pause marks (" / ") become commas and stressed CAPITALS lower case, so speech synthesis reads them naturally.
+        ...(mode === "speaking" ? { targetSeconds: 90 + index * 15, speakingModel: scenario.pronunciation.map((seed) => seed.example).join(" ").replace(/\s\/\s/gu, ", ").replace(/\b[A-Z]{2,}\b/gu, (word) => word.toLowerCase()) } : {}),
         ...(mode === "listening" ? { listeningScript: scenario.text.replace(/\n+/gu, " ") } : {}),
         retakeInstruction: ko ? "틀린 추론이나 표현 한 가지를 고치고 다른 근거로 같은 제안을 다시 설명하세요." : "Correct one inference or expression, then defend the same recommendation using a different piece of evidence." },
       questions: seeds.map((seed, i) => question(seed, `${id}-q${i + 1}`, skillName, mode === "listening" ? undefined : scenario.text, (index + skillIndex + i) % 4)),

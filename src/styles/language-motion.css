@@ -1,8 +1,12 @@
 /* Story 53: bounded, CSS-only motion. Content and exercise controls stay usable. */
-:is(.study-language-space, .language-card, .test-track-card, .test-map-node, .test-skill-header):hover {
+@media (hover: hover) {
+  :is(.study-language-space, .language-card, .test-track-card, .test-map-node, .test-skill-header):hover {
   filter: none;
 }
-.test-skill-header:hover { transform: none; }
+}
+@media (hover: hover) {
+  .test-skill-header:hover { transform: none; }
+}
 
 .culture-art__book, .culture-art__conversation, .culture-art__hangul {
   transform-box: fill-box;
