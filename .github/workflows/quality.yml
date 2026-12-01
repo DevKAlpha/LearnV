@@ -61,7 +61,8 @@ jobs:
         with:
           name: learnv-dist-${{ github.sha }}
           path: dist
-      - run: pnpm exec playwright install --with-deps chromium
+      # Chromium for the desktop and Android projects, WebKit for the iPhone and iPad ones (devices.spec.ts).
+      - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm e2e
         env:
           CI: "true"
