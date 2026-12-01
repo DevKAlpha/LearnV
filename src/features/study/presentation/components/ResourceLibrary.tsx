@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { localize } from "@/domain/models/i18n";
 import {
@@ -8,6 +8,9 @@ import {
 } from "@/infrastructure/data/learning-resources";
 import { AppIcon, type AppIconName } from "@/shared/ui/AppIcon";
 import { trackLearning } from "@/application/controllers/learningJourneyEvents";
+import { recordLearningError } from "@/infrastructure/data/learning-error-log";
+import { resourceProgressKey, writeResourceProgress } from "@/infrastructure/data/resource-progress";
+import { onStorageKeyChange } from "@/infrastructure/storage/storage-events";
 
 type TypeFilter = "all" | ResourceType;
 
@@ -18,9 +21,24 @@ type ResourceLibraryProps = {
 export function ResourceLibrary({ language }: ResourceLibraryProps) {
   const { locale, copy } = useI18n();
   const [type, setType] = useState<TypeFilter>("all");
-  const [completed, setCompleted] = useState<string[]>(() => {
-    try { return JSON.parse(localStorage.getItem("learnv-resource-progress-v1") ?? "[]"); } catch { return []; }
-  });
+  const [saveFailed, setSaveFailed] = useState<string | null>(null);
+  const read = () => {
+    try {
+      const parsed: unknown = JSON.parse(localStorage.getItem(resourceProgressKey) ?? "[]");
+      if (!Array.isArray(parsed) || !parsed.every((item) => typeof item === "string")) throw new Error("Invalid resource progress shape");
+      return parsed;
+    } catch (error) {
+      recordLearningError({
+        area: language === "ko" ? "korean-learning" : "english-learning",
+        code: "resource-progress-read-failed",
+        error,
+      });
+      return [];
+    }
+  };
+  const [completed, setCompleted] = useState<string[]>(read);
+  // Another tab or the account sync changed the list: show that copy.
+  useEffect(() => onStorageKeyChange(resourceProgressKey, () => setCompleted(read())));
   const resources = useMemo(
     () => learningResources.filter((resource) =>
       resource.languages.includes(language) &&
@@ -54,11 +72,14 @@ export function ResourceLibrary({ language }: ResourceLibraryProps) {
   const toggleComplete = (id: string) => {
     const completing = !completed.includes(id);
     if (completing) trackLearning({ kind: "resource", itemId: id, language, passed: true });
-    setCompleted((current) => {
-      const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
-      localStorage.setItem("learnv-resource-progress-v1", JSON.stringify(next));
-      window.dispatchEvent(new CustomEvent("learnv:progress"));
-      return next;
+    const next = completing ? [...completed, id] : completed.filter((item) => item !== id);
+    const result = writeResourceProgress(next);
+    setCompleted(next); setSaveFailed(result.saved ? null : id);
+    if (!result.saved) recordLearningError({
+      area: language === "ko" ? "korean-learning" : "english-learning",
+      code: "resource-progress-write-failed",
+      error: result.error,
+      context: { resourceId: id, completing },
     });
   };
 
@@ -105,15 +126,16 @@ export function ResourceLibrary({ language }: ResourceLibraryProps) {
               <h3>{localize(resource.title, locale)}</h3>
               <p>{localize(resource.description, locale)}</p>
               <div className="resource-task">
-                <strong>{locale === "ko" ? "이번 활동" : locale === "en" ? "Your task" : "Tu actividad"}</strong>
+                <strong>{copy.ui.resourceTask}</strong>
                 <p>{taskFor(resource.type)}</p>
-                <span>◷ {resource.estimatedMinutes ?? (resource.type === "document" ? 20 : resource.type === "video" ? 15 : 30)} min · {resource.access === "account" || accountResources.has(resource.id) ? (locale === "ko" ? "계정 필요" : locale === "en" ? "Account may be required" : "Puede requerir cuenta") : (locale === "ko" ? "공개 링크" : locale === "en" ? "Open link" : "Enlace abierto")}</span>
+                <span><AppIcon name="clock" className="app-icon--glyph" /> {resource.estimatedMinutes ?? (resource.type === "document" ? 20 : resource.type === "video" ? 15 : 30)} min · {resource.access === "account" || accountResources.has(resource.id) ? (locale === "ko" ? "계정 필요" : locale === "en" ? "Account may be required" : "Puede requerir cuenta") : (locale === "ko" ? "공개 링크" : locale === "en" ? "Open link" : "Enlace abierto")}</span>
               </div>
               <div className="resource-meta">
                 <strong>{resource.organization}</strong>
-                <small>{locale === "ko" ? "자료 카드 검토" : locale === "en" ? "Resource card reviewed" : "Ficha del recurso revisada"} · {resource.verifiedAt}</small>
+                <small>{copy.ui.resourceReviewed} · {resource.verifiedAt}</small>
               </div>
-              <div className="resource-actions"><a href={resource.url} target="_blank" rel="noreferrer" onClick={() => trackLearning({ kind: "resource", itemId: resource.id, language })}>{copy.study.openResource}<span aria-hidden="true">↗</span></a><button type="button" aria-pressed={completed.includes(resource.id)} onClick={() => toggleComplete(resource.id)}>{completed.includes(resource.id) ? "✓ " : ""}{locale === "ko" ? "완료" : locale === "en" ? "Complete" : "Completar"}</button></div>
+              <div className="resource-actions"><a href={resource.url} target="_blank" rel="noreferrer" onClick={() => trackLearning({ kind: "resource", itemId: resource.id, language })}>{copy.study.openResource}<span aria-hidden="true"><AppIcon name="external" className="app-icon--glyph" /></span></a><button type="button" aria-pressed={completed.includes(resource.id)} onClick={() => toggleComplete(resource.id)}>{completed.includes(resource.id) ? <><AppIcon name="check" className="app-icon--glyph" />{" "}</> : null}{locale === "ko" ? "완료" : locale === "en" ? "Complete" : "Completar"}</button></div>
+              {saveFailed === resource.id && <p className="section-intro" role="status">{copy.ui.resourceSaveFailed}</p>}
             </article>
           ))}
         </div>

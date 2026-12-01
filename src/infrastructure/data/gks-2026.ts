@@ -1,19 +1,28 @@
-import type { DocumentItem, GksFact, Source, StudyTask } from "../../domain/models/gks";
+import type { DocumentItem, GksCertification, GksFact, Source } from "../../domain/models/gks";
 
 export const currentCycle = {
-  reference: "GKS-U 2026",
+  reference: "GKS-U 2027",
   target: "GKS-U 2027",
-  targetStatus: "Convocatoria todavía no publicada",
-  verifiedAt: "2026-08-21",
+  targetStatus: "Convocatoria publicada",
+  status: "published" as const,
+  verifiedAt: "2026-09-24",
 };
 
 export const sources: Source[] = [
+  {
+    id: "study-in-korea-2027",
+    title: "2027 GKS-U Application Guidelines",
+    organization: "Study in Korea · NIIED",
+    url: "https://www.studyinkorea.go.kr/ko/notice/scholarshipsRead.do?bbsId=BBSMSTR_000000000461&nttId=4522",
+    publishedAt: "2026-09-09",
+    verifiedAt: "2026-09-24",
+  },
   {
     id: "study-in-korea-notices",
     title: "GKS Scholarship Notices",
     organization: "Study in Korea · NIIED",
     url: "https://www.studyinkorea.go.kr/ko/notice/scholarshipsList.do?boardSort=3",
-    verifiedAt: "2026-08-21",
+    verifiedAt: "2026-09-24",
   },
   {
     id: "study-in-korea-2026",
@@ -43,7 +52,42 @@ export const sources: Source[] = [
     title: "Language Proficiency Requirements & TOPIK",
     organization: "Study in Korea · NIIED",
     url: "https://www.studyinkorea.go.kr/ko/plan/examAndKoreanStudy.do",
-    verifiedAt: "2026-08-21",
+    verifiedAt: "2026-09-24",
+  },
+  {
+    id: "toefl-official",
+    title: "TOEFL iBT Score Breakdown",
+    organization: "ETS",
+    url: "https://www.ets.org/toefl/test-takers/ibt/scores/understand-scores.html",
+    verifiedAt: "2026-09-24",
+  },
+  {
+    id: "ielts-official",
+    title: "IELTS scoring in detail",
+    organization: "IELTS",
+    url: "https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail",
+    verifiedAt: "2026-09-24",
+  },
+  {
+    id: "ef-set-official",
+    title: "EF SET English Certificate",
+    organization: "EF Education First",
+    url: "https://www.efset.org/english-certificate/",
+    verifiedAt: "2026-09-24",
+  },
+  {
+    id: "online-ksi-certificates",
+    title: "Online King Sejong Institute Certificate Guide",
+    organization: "King Sejong Institute Foundation",
+    url: "https://www.iksi.or.kr/lms/main/certificateInfo.do",
+    verifiedAt: "2026-09-24",
+  },
+  {
+    id: "eoi-santander-certification",
+    title: "Pruebas de Certificación",
+    organization: "Escuela Oficial de Idiomas de Santander",
+    url: "https://www.eoisantander.org/pruebas-de-certificacion/",
+    verifiedAt: "2026-09-24",
   },
   {
     id: "apostille-spain",
@@ -58,6 +102,53 @@ export const sources: Source[] = [
     organization: "Embajada de la República de Corea en España",
     url: "https://overseas.mofa.go.kr/es-es/brd/m_8065/list.do",
     verifiedAt: "2026-08-23",
+  },
+];
+
+export const gksCertifications: GksCertification[] = [
+  {
+    id: "topik",
+    icon: "한",
+    priority: "highest",
+    sourceId: "study-in-korea-2027",
+    scoreBands: [
+      { score: "TOPIK 5–6", weight: "100% + 5%" },
+      { score: "TOPIK 4", weight: "90% + 4%" },
+      { score: "TOPIK 3", weight: "80% + 3%" },
+      { score: "TOPIK 2", weight: "70%" },
+      { score: "TOPIK 1", weight: "60%" },
+    ],
+  },
+  {
+    id: "toefl",
+    icon: "T",
+    priority: "high",
+    sourceId: "study-in-korea-2027",
+    scoreBands: [
+      { score: "114+ / 6.0", weight: "90%" },
+      { score: "95+ / 5.0+", weight: "80%" },
+      { score: "72+ / 4.0+", weight: "70%" },
+      { score: "44+ / 3.0+", weight: "60%" },
+    ],
+  },
+  {
+    id: "ielts",
+    icon: "I",
+    priority: "high",
+    sourceId: "study-in-korea-2027",
+    scoreBands: [
+      { score: "IELTS 8.0+", weight: "90%" },
+      { score: "IELTS 7.0+", weight: "80%" },
+      { score: "IELTS 6.0+", weight: "70%" },
+      { score: "IELTS 5.0+", weight: "60%" },
+    ],
+  },
+  {
+    id: "supporting",
+    icon: "★",
+    priority: "supporting",
+    sourceId: "study-in-korea-2027",
+    scoreBands: [],
   },
 ];
 
@@ -104,7 +195,9 @@ export const keyFacts: GksFact[] = [
 export const eligibilityRules = [
   "La estudiante y sus padres no deben tener ciudadanía coreana.",
   "Debe haber terminado bachillerato o graduarse dentro del plazo de la convocatoria.",
-  "Debe cumplir la edad máxima y el rendimiento académico del ciclo vigente.",
+  "Debe cumplir la edad máxima y el rendimiento académico del ciclo vigente (en la guía 2027: menos de 25 años a 1 de marzo del año de ingreso).",
+  "No debe tener ya un título de grado (licenciatura) ni haber recibido antes una beca del Gobierno coreano para grado; revisa las excepciones de la guía.",
+  "Debe gozar de buena salud física y mental para estudiar en Corea durante todo el programa.",
 ];
 
 export const targetPrograms = [
@@ -113,30 +206,6 @@ export const targetPrograms = [
   { id: "medical-it", category: "health", tone: "pink" },
   { id: "health-sciences", category: "health", tone: "green" },
 ] as const;
-
-export const dailyTasks: StudyTask[] = [
-  {
-    id: "topik-reading-01",
-    title: "Puente TOPIK I → II · lectura",
-    meta: "Vocabulario, conectores y 5 preguntas graduadas",
-    category: "topik",
-    duration: 20,
-  },
-  {
-    id: "english-writing-01",
-    title: "English · argumento académico",
-    meta: "B2 → C1 · cohesión y evidencia",
-    category: "english",
-    duration: 25,
-  },
-  {
-    id: "gks-story-01",
-    title: "Banco de evidencias personal",
-    meta: "Logros que respaldan tu Personal Statement",
-    category: "application",
-    duration: 15,
-  },
-];
 
 export const documents: DocumentItem[] = [
   {
@@ -166,6 +235,18 @@ export const documents: DocumentItem[] = [
     needsTranslation: true,
   },
   {
+    id: "recommendation",
+    label: "Carta de recomendación",
+    detail: "Pídela con semanas de margen a un docente que conozca tu trabajo; usa el formulario oficial y entrégale tu Study Plan como contexto.",
+    required: true,
+  },
+  {
+    id: "pledge-health",
+    label: "Compromiso y autoevaluación médica",
+    detail: "Formularios oficiales de la convocatoria: léelos, complétalos y fírmalos sin modificar su formato.",
+    required: true,
+  },
+  {
     id: "graduation",
     label: "Certificado de graduación",
     detail: "O certificado oficial de graduación prevista cuando la guía lo permita.",
@@ -182,9 +263,22 @@ export const documents: DocumentItem[] = [
     needsTranslation: true,
   },
   {
+    id: "passport",
+    label: "Pasaporte vigente",
+    detail: "Necesario para el visado y el viaje. Pide cita con meses de margen y comprueba que no caduque durante el programa.",
+    required: false,
+  },
+  {
+    id: "awards",
+    label: "Méritos y premios",
+    detail: "Certificados de premios, voluntariado o actividades que respalden tu solicitud, si la guía los admite y dentro del número máximo que fije.",
+    required: false,
+    needsTranslation: true,
+  },
+  {
     id: "language",
     label: "TOPIK / IELTS / TOEFL",
-    detail: "Opcional en 2026, pero útil para acreditar competencia y sumar puntuación.",
+    detail: "Opcional en la guía general 2027, pero puntúa y una universidad o carrera puede exigir un mínimo.",
     required: false,
   },
 ];

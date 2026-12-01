@@ -2,32 +2,62 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f7f1e5" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fffaf1" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#140b19" />
+    <script data-learnv-route-restore>
+      (() => {
+        const saved = new URLSearchParams(location.search).get("learnv-route");
+        if (!saved || !saved.startsWith("/") || saved.startsWith("//") || /[\\\u0000-\u001f]/.test(saved)) return;
+        try {
+          const base = "%BASE_URL%";
+          const restored = new URL(saved, location.origin);
+          if (restored.origin !== location.origin || !(restored.pathname === base.slice(0, -1) || restored.pathname.startsWith(base))) return;
+          restored.searchParams.delete("learnv-route");
+          history.replaceState(null, "", restored.pathname + restored.search + restored.hash);
+        } catch { /* Ignore invalid route parameters, never block startup. */ }
+      })();
+    </script>
     <script>
       (() => {
-        const saved = localStorage.getItem("learnv-theme-v1");
+        let saved;
+        try { saved = localStorage.getItem("learnv-theme-v1"); } catch { /* Fall back to the system theme. */ }
         const theme = saved === "light" || saved === "dark"
           ? saved
           : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
-        document.documentElement.classList.add("app-visual-loading");
+        if (saved === theme) document.querySelectorAll?.('meta[name="theme-color"]').forEach((meta) => meta.setAttribute("content", theme === "dark" ? "#140b19" : "#fffaf1"));
       })();
     </script>
     <style>
-      #learnv-bootstrap-loader{position:fixed;z-index:519;inset:0;display:grid;place-items:center;min-height:100vh;min-height:100dvh;background:#f8eee8;color:#241a24;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif}
+      #learnv-bootstrap-loader{position:fixed;z-index:519;inset:0;display:grid;place-items:center;min-height:100vh;min-height:100dvh;contain:layout paint;background:#f8eee8;color:#241a24;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s ease,visibility .16s ease}
+      #learnv-bootstrap-loader.is-visible{opacity:1;visibility:visible;pointer-events:auto}
+      #learnv-bootstrap-loader::before{position:absolute;top:0;right:0;left:0;height:3px;transform-origin:left;background:linear-gradient(90deg,#a663c2,#ec2745,#ffbd20,#66834d);animation:learnv-bootstrap-progress .9s cubic-bezier(.22,1,.36,1) infinite;content:"";will-change:transform}
       [data-theme="dark"] #learnv-bootstrap-loader{background:#181219;color:#fff8f2}
+      [data-theme="light"] #learnv-bootstrap-loader{background:#fffaf1;color:#33241f}
+      [data-theme="light"] #learnv-bootstrap-loader::before{background:linear-gradient(90deg,#ffd35e,#ef8431,#df3343)}
+      [data-theme="light"] .learnv-bootstrap-books i:nth-child(3){background:#ffe0a3}
       .learnv-bootstrap-scene{display:grid;width:120px;place-items:center;gap:4px}
-      .learnv-bootstrap-scene svg{width:72px;height:82px;animation:learnv-bootstrap-tulip 1.8s ease-in-out infinite;filter:drop-shadow(3px 4px 0 rgba(43,24,48,.22))}
+      .learnv-bootstrap-scene svg{width:72px;height:82px;animation:learnv-bootstrap-tulip 1.8s ease-in-out infinite;filter:drop-shadow(3px 4px 0 rgba(43,24,48,.22));will-change:transform}
       .learnv-bootstrap-books{display:grid;width:108px;gap:3px;margin-top:-5px}
       .learnv-bootstrap-books i{display:block;height:12px;border:1.5px solid #241a24;border-radius:4px 9px 9px 4px}
       .learnv-bootstrap-books i:nth-child(1){width:88px;justify-self:center;background:#ffbd20}.learnv-bootstrap-books i:nth-child(2){width:108px;background:#ec2745}.learnv-bootstrap-books i:nth-child(3){width:96px;justify-self:end;background:#c3a1dc}
+      .learnv-bootstrap-books i:nth-child(odd){animation:learnv-bootstrap-book-left 1.2s ease-in-out infinite}.learnv-bootstrap-books i:nth-child(even){animation:learnv-bootstrap-book-right 1.2s .12s ease-in-out infinite}
+      #learnv-bootstrap-loader::before,.learnv-bootstrap-scene svg,.learnv-bootstrap-books i{animation-play-state:paused}
+      #learnv-bootstrap-loader.is-visible::before,#learnv-bootstrap-loader.is-visible .learnv-bootstrap-scene svg,#learnv-bootstrap-loader.is-visible .learnv-bootstrap-books i{animation-play-state:running}
+      #learnv-bootstrap-loader.is-stalled::before,#learnv-bootstrap-loader.is-stalled .learnv-bootstrap-scene svg,#learnv-bootstrap-loader.is-stalled .learnv-bootstrap-books i{animation-play-state:paused}
       .learnv-bootstrap-scene strong{margin-top:8px;font-size:13px;letter-spacing:.03em}
+      .learnv-bootstrap-retry{display:block;margin-top:8px;padding:7px 12px;border:1.5px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:700 12px/1 ui-sans-serif,system-ui,-apple-system,sans-serif;cursor:pointer}
+      .learnv-bootstrap-retry[hidden]{display:none}
+      @keyframes learnv-bootstrap-progress{0%{opacity:.5;transform:scaleX(0)}65%{opacity:1;transform:scaleX(.78)}100%{opacity:.72;transform:scaleX(1)}}
       @keyframes learnv-bootstrap-tulip{0%,100%{transform:translateY(0) rotate(-2.5deg)}50%{transform:translateY(-4px) rotate(2.5deg)}}
-      @media(prefers-reduced-motion:reduce){.learnv-bootstrap-scene svg{animation:none}}
+      @keyframes learnv-bootstrap-book-left{50%{transform:translate3d(-2px,0,0)}}@keyframes learnv-bootstrap-book-right{50%{transform:translate3d(2px,0,0)}}
+      @media(prefers-reduced-motion:reduce){#learnv-bootstrap-loader::before,.learnv-bootstrap-scene svg,.learnv-bootstrap-books i{animation:none}}
     </style>
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png" />
     <meta
       name="description"
       content="LearnV: preparación guiada, verificable y móvil para la beca Global Korea Scholarship."
@@ -36,19 +66,114 @@
   </head>
   <body>
     <div id="learnv-bootstrap-loader" role="status" aria-label="Cargando LearnV">
-      <div class="learnv-bootstrap-scene" aria-hidden="true">
-        <svg viewBox="0 0 72 82" fill="none"><path d="M35 48v29" stroke="#557645" stroke-width="5" stroke-linecap="round"/><path d="M34 65c-10-7-18-4-22 4 9 4 17 3 22-4Z" fill="#78965a" stroke="#2d3927" stroke-width="2"/><path d="M38 59c8-7 15-6 20 0-7 5-14 5-20 0Z" fill="#91aa6e" stroke="#2d3927" stroke-width="2"/><path d="M36 52C21 52 10 41 11 25c8 1 15 5 20 12-1-11 1-21 5-31 5 10 7 20 5 31 5-7 12-11 20-12 1 16-10 27-25 27Z" fill="#b86bd2" stroke="#2b1830" stroke-width="2.6" stroke-linejoin="round"/><path d="M36 52c-9-3-14-11-13-25 6 4 10 9 13 17 3-8 7-13 13-17 1 14-4 22-13 25Z" fill="#a85bc5" fill-opacity=".58" stroke="#2b1830" stroke-width="1.8"/></svg>
+      <div class="learnv-bootstrap-scene">
+        <!-- learnv:tulip (vite.config.ts injects loaderTulipSvg from src/shared/ui/brand-tulip.ts) -->
         <div class="learnv-bootstrap-books"><i></i><i></i><i></i></div>
         <strong>LearnV</strong>
+        <button class="learnv-bootstrap-retry" type="button" hidden>Reintentar</button>
       </div>
     </div>
     <script>
       (() => {
-        const locale = localStorage.getItem("learnv-locale-v1");
-        const labels = { es: "Cargando LearnV", en: "Loading LearnV", ko: "LearnV 불러오는 중" };
+        let locale;
+        try { locale = localStorage.getItem("learnv-locale-v1"); } catch { /* Fall back to the browser language. */ }
+        if (locale !== "es" && locale !== "en" && locale !== "ko") {
+          const browser = (navigator.language || "es").toLowerCase();
+          locale = browser.startsWith("ko") ? "ko" : browser.startsWith("en") ? "en" : "es";
+        }
+        const labels = {
+          es: { loading: "Cargando LearnV", recovering: "Actualizando LearnV…", stalled: "No pudimos completar la carga", retry: "Reintentar" },
+          en: { loading: "Loading LearnV", recovering: "Refreshing LearnV…", stalled: "We could not finish loading", retry: "Retry" },
+          ko: { loading: "LearnV 불러오는 중", recovering: "LearnV 새로 고치는 중…", stalled: "불러오기를 완료하지 못했습니다", retry: "다시 시도" },
+        };
         const activeLocale = locale === "en" || locale === "ko" ? locale : "es";
         document.documentElement.lang = activeLocale;
-        document.getElementById("learnv-bootstrap-loader")?.setAttribute("aria-label", labels[activeLocale]);
+        const loader = document.getElementById("learnv-bootstrap-loader");
+        const status = loader?.querySelector("strong");
+        const retry = loader?.querySelector("button");
+        const startedAt = Date.now();
+        let recovering = false;
+        let fallbackTimer;
+        const isReady = () => document.documentElement.dataset.learnvReady === "true";
+        const release = () => {
+          clearTimeout(window.__learnvBootstrapLoaderTimer);
+          clearTimeout(fallbackTimer);
+          loader?.remove();
+          document.documentElement.classList.remove("app-visual-loading");
+        };
+        loader?.setAttribute("aria-label", labels[activeLocale].loading);
+        const showFallback = () => {
+          if (isReady()) { release(); return; }
+          if (!loader?.isConnected) return;
+          loader.classList.add("is-visible", "is-stalled");
+          document.documentElement.classList.add("app-visual-loading");
+          if (status) status.textContent = labels[activeLocale].stalled;
+          if (retry) retry.hidden = false;
+        };
+        const recoverAssetOnce = (force = false) => {
+          if (isReady()) { release(); return; }
+          if (recovering) return;
+          if (navigator.onLine === false && !force) { showFallback(); return; }
+          const urlAttempt = Number(new URL(location.href).searchParams.get("learnv-recover"));
+          let recentAttempt = urlAttempt > 0 && Date.now() - urlAttempt < 30_000;
+          try {
+            const previousAttempt = Number(sessionStorage.getItem("learnv-asset-recovery-v1"));
+            recentAttempt ||= previousAttempt > 0 && Number.isFinite(previousAttempt) && Date.now() - previousAttempt < 30_000;
+            if (!recentAttempt || force) sessionStorage.setItem("learnv-asset-recovery-v1", Date.now().toString());
+          } catch {
+            recentAttempt = location.search.includes("learnv-recover=");
+          }
+          if (recentAttempt && !force) {
+            showFallback();
+            return;
+          }
+          recovering = true;
+          if (status) status.textContent = labels[activeLocale].recovering;
+          const recoveryUrl = new URL(location.href);
+          recoveryUrl.searchParams.set("learnv-recover", Date.now().toString());
+          location.replace(recoveryUrl);
+        };
+        if (retry) {
+          retry.textContent = labels[activeLocale].retry;
+          retry.addEventListener("click", () => recoverAssetOnce(true));
+        }
+        const resemblesAssetFailure = (value) => /chunk|module script|dynamically imported|failed to fetch|stylesheet/i.test(String(value ?? ""));
+        const onAssetError = (event) => {
+          const target = event.target;
+          if (target instanceof HTMLScriptElement || target instanceof HTMLLinkElement || resemblesAssetFailure(event.message)) {
+            recoverAssetOnce();
+          }
+        };
+        const onUnhandledRejection = (event) => {
+          if (resemblesAssetFailure(event.reason?.message ?? event.reason)) recoverAssetOnce();
+        };
+        addEventListener("error", onAssetError, true);
+        addEventListener("unhandledrejection", onUnhandledRejection);
+        window.__learnvBootstrapLoaderTimer = window.setTimeout(() => {
+          if (!loader?.isConnected) return;
+          document.documentElement.classList.add("app-visual-loading");
+          loader.classList.add("is-visible");
+        }, 260);
+        // Timers may be frozen while a mobile tab is discarded. Check elapsed wall time on return.
+        const checkResume = () => {
+          if (document.visibilityState !== "visible") return;
+          if (isReady()) { release(); return; }
+          if (Date.now() - startedAt >= 6_000) recoverAssetOnce();
+        };
+        const onOnline = () => { if (!isReady()) recoverAssetOnce(); };
+        fallbackTimer = window.setTimeout(() => recoverAssetOnce(), 6_000);
+        addEventListener("pageshow", checkResume);
+        addEventListener("online", onOnline);
+        document.addEventListener("visibilitychange", checkResume);
+        window.__learnvBootstrapCleanup = () => {
+          clearTimeout(window.__learnvBootstrapLoaderTimer);
+          clearTimeout(fallbackTimer);
+          removeEventListener("error", onAssetError, true);
+          removeEventListener("unhandledrejection", onUnhandledRejection);
+          removeEventListener("pageshow", checkResume);
+          removeEventListener("online", onOnline);
+          document.removeEventListener("visibilitychange", checkResume);
+        };
       })();
     </script>
     <div id="root"></div>

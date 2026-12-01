@@ -1,5 +1,7 @@
+import type { ContentReview, ExerciseItem, StageInput } from "./exercise";
+
 export type TestLanguage = "en" | "ko";
-export type TestSkill = "writing" | "listening" | "pronunciation";
+export type TestSkill = "reading" | "grammar" | "vocabulary" | "writing" | "listening" | "pronunciation";
 export type ProductionMode = "speaking" | "writing" | "listening";
 
 export type ProductionTask = {
@@ -8,10 +10,25 @@ export type ProductionTask = {
   instructions: string;
   checklist: string[];
   minimumCharacters?: number;
+  maximumCharacters?: number;
   minimumWords?: number;
   maximumWords?: number;
   targetSeconds?: number;
   retakeInstruction?: string;
+  listeningScript?: string;
+  context?: string;
+  /** What the learner shadows and SpeechCheck compares with, when it is not the first question's passage. */
+  speakingModel?: string;
+  /** Chunks the production must use (Phase 10.3), checked by the practice cycle. */
+  chunks?: string[];
+};
+
+export type LearningBridge = {
+  previousStageId: string;
+  previousTitle: string;
+  recall: string;
+  application: string;
+  example: string;
 };
 
 export type ListeningMedia = {
@@ -37,6 +54,10 @@ export type TestQuestion = {
   correctIndex: number;
   explanation: string;
   improvement: string;
+  optionFeedback: string[];
+  lesson: string;
+  example: string;
+  transfer: string;
 };
 
 export type TestStage = {
@@ -50,9 +71,18 @@ export type TestStage = {
   estimatedMinutes: number;
   passScore: number;
   media?: ListeningMedia;
+  learningBridge?: LearningBridge;
   productionTask: ProductionTask;
   questions: TestQuestion[];
   challengeQuestions: TestQuestion[];
+  /** Phase 10: authored exercise items. Without them the cycle adapts `questions` (see cycle.ts). */
+  pool?: ExerciseItem[];
+  /** Concepts the stage trains, e.g. "en:present-perfect". */
+  concepts?: string[];
+  /** Short input of the cycle: a text or audio script. */
+  input?: StageInput;
+  /** Content provenance of an authored pool. */
+  review?: ContentReview;
 };
 
 export type TestTrack = {
@@ -91,6 +121,35 @@ export type TestResult = {
 
 export const emptyTestProgress: TestProgressState = { en: {}, ko: {} };
 
+export function writingLengthFromPrompt(prompt: string): { minimum: number; maximum: number } | undefined {
+  const match = prompt.match(/(\d+)(?:[–~-](\d+))?\s*(?:-?words?\b|자)/u);
+  if (!match) return undefined;
+  const target = Number(match[1]);
+  return match[2]
+    ? { minimum: target, maximum: Number(match[2]) }
+    : { minimum: target, maximum: target + Math.max(10, Math.ceil(target * 0.1)) };
+}
+
+export function meetsWritingRequirements(language: TestLanguage, task: ProductionTask, response: string): boolean {
+  const draft = response.trim();
+  if (language === "en" && task.minimumWords) {
+    const words = draft ? draft.split(/\s+/u).length : 0;
+    return words >= task.minimumWords && words <= (task.maximumWords ?? Number.POSITIVE_INFINITY);
+  }
+  return draft.length >= (task.minimumCharacters ?? 0) && draft.length <= (task.maximumCharacters ?? Number.POSITIVE_INFINITY);
+}
+
+export function listeningReadiness(
+  task: ProductionTask,
+  reviewed: boolean,
+  checklistComplete: boolean,
+  scriptPlayed: boolean,
+  transcriptUsed: boolean,
+): { canContinue: boolean; verified: boolean } {
+  const verified = reviewed && checklistComplete && (!task.listeningScript || scriptPlayed);
+  return { verified, canContinue: verified || Boolean(task.listeningScript && reviewed && checklistComplete && transcriptUsed) };
+}
+
 export function getAttemptQuestions(stage: TestStage, attemptNumber: number): TestQuestion[] {
   if (attemptNumber <= 1) return stage.questions;
 
@@ -99,17 +158,19 @@ export function getAttemptQuestions(stage: TestStage, attemptNumber: number): Te
   return [...rotated.slice(0, 3), ...stage.challengeQuestions];
 }
 
+/** `placed`: stages per skill unlocked by the level test (see placement.ts). */
 export function isStageUnlocked(
-  stages: TestStage[],
+  stages: readonly Pick<TestStage, "id" | "skill">[],
   stageIndex: number,
   progress: Record<string, StageProgress>,
+  placed: Partial<Record<TestSkill, number>> = {},
 ): boolean {
   const stage = stages[stageIndex];
   if (!stage) return false;
   const skillStages = stages.filter((candidate) => candidate.skill === stage.skill);
   const skillIndex = skillStages.findIndex((candidate) => candidate.id === stage.id);
-  if (skillIndex <= 0) return true;
-  return Boolean(progress[skillStages[skillIndex - 1].id]?.passed);
+  if (skillIndex <= 0 || skillIndex < (placed[stage.skill] ?? 0)) return true;
+  return progress[skillStages[skillIndex - 1].id]?.passed === true;
 }
 
 export function gradeAttempt(

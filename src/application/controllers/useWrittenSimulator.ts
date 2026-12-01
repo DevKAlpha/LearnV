@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { onStorageKeyChange } from "../../infrastructure/storage/storage-events";
 import {
   WRITTEN_FOCUS_MINUTES,
   emptyWrittenSimulator,
   isWrittenSimulatorStarted,
+  normalizeWrittenSimulator,
   scoreWrittenSimulator,
   type WrittenLanguage,
   type WrittenSimulatorState,
@@ -16,12 +18,17 @@ import {
   announceWrittenSimulatorState,
   WRITTEN_SIMULATOR_STORAGE_KEY,
 } from "./writtenSimulatorStatus";
+import { recordLearningError } from "../../infrastructure/data/learning-error-log";
 
 function readState(): WrittenSimulatorState {
   try {
     const stored = localStorage.getItem(WRITTEN_SIMULATOR_STORAGE_KEY);
-    return stored ? { ...emptyWrittenSimulator, ...JSON.parse(stored) } : emptyWrittenSimulator;
-  } catch {
+    if (!stored) return emptyWrittenSimulator;
+    const parsed: unknown = JSON.parse(stored);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid written simulator state shape");
+    return normalizeWrittenSimulator(parsed);
+  } catch (error) {
+    recordLearningError({ area: "written-simulator", code: "written-state-read-failed", error });
     return emptyWrittenSimulator;
   }
 }
@@ -30,8 +37,14 @@ export function useWrittenSimulator() {
   const [state, setState] = useState<WrittenSimulatorState>(readState);
   const [now, setNow] = useState(Date.now());
 
+  useEffect(() => onStorageKeyChange(WRITTEN_SIMULATOR_STORAGE_KEY, () => setState(readState())), []);
+
   useEffect(() => {
-    localStorage.setItem(WRITTEN_SIMULATOR_STORAGE_KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(WRITTEN_SIMULATOR_STORAGE_KEY, JSON.stringify(state));
+    } catch (error) {
+      recordLearningError({ area: "written-simulator", code: "written-state-write-failed", error });
+    }
     announceWrittenSimulatorState(isWrittenSimulatorStarted(state));
   }, [state]);
 
@@ -94,7 +107,6 @@ export function useWrittenSimulator() {
         lastScore: nextScore.total,
       };
     });
-    window.dispatchEvent(new CustomEvent("learnv:progress"));
   }, []);
 
   const reset = useCallback(() => {

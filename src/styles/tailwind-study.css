@@ -1,0 +1,57 @@
+/*
+ * Tailwind utilities for lazily loaded screens: study tools (review, Hangul, writing lab,
+ * feedback, level test) and the GKS cycle and applicant profile.
+ *
+ * Imported by those modules, so Vite ships it with their lazy chunks: the startup
+ * stylesheet does not grow with each new screen. Same rules as tailwind.css: no preflight,
+ * utilities in their layer (legacy unlayered CSS still wins), explicit sources only.
+ * A utility also used at startup appears in both sheets; identical rules are harmless.
+ */
+@layer theme, base, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "../features/study/presentation/pages/ReviewPage.tsx";
+@source "../features/study/presentation/pages/HangulPage.tsx";
+@source "../features/study/presentation/pages/WritingLabPage.tsx";
+@source "../features/study/presentation/components/WritingFeedbackPanel.tsx";
+@source "../features/study/presentation/components/SpeechCheck.tsx";
+@source "../features/study/presentation/components/HangulKeyboard.tsx";
+@source "../features/study/presentation/components/exercises/ChoiceExercise.tsx";
+@source "../features/study/presentation/components/exercises/TypedExercise.tsx";
+@source "../features/study/presentation/components/exercises/OrderExercise.tsx";
+@source "../features/study/presentation/components/exercises/MatchExercise.tsx";
+@source "../features/study/presentation/components/exercises/SpotErrorExercise.tsx";
+@source "../features/study/presentation/components/exercises/DialogueExercise.tsx";
+@source "../features/study/presentation/components/exercises/ShadowExercise.tsx";
+@source "../features/study/presentation/components/exercises/ItemCoach.tsx";
+@source "../features/study/presentation/components/cycle/CycleApplyView.tsx";
+@source "../features/study/presentation/pages/PlacementPage.tsx";
+@source "../shared/ui/GksCycleCard.tsx";
+@source "../features/scholarship/presentation/GksCycleTimeline.tsx";
+@source "../features/scholarship/presentation/RadarSourceStatus.tsx";
+@source "../features/profile/presentation/ApplicantProfileEditor.tsx";
+@source "../features/documents/presentation/DocumentSchedule.tsx";
+@source "../shared/ui/DailyReviewCard.tsx";
+@source "../features/home/presentation/DailyPlanCard.tsx";
+@source "../features/home/presentation/StudyIntention.tsx";
+@source "../features/study/presentation/components/MasteryMap.tsx";
+@source "../features/study/presentation/components/LearningInsightsPanel.tsx";
+@source "../features/study/presentation/pages/MissionsPage.tsx";
+@source "../features/study/presentation/components/MissionsEntry.tsx";
+@source "../features/home/presentation/MotivationCard.tsx";
+@source "../features/task-board/presentation/TaskBoardToday.tsx";
+@source "../features/profile/presentation/WeeklySummaryCard.tsx";
+@source "../features/profile/presentation/RemindersPanel.tsx";
+@source "../features/profile/presentation/AccountSyncPanel.tsx";
+@source "../features/profile/presentation/AccountVerifyPage.tsx";
+@source "../features/home/presentation/WordOfDayCard.tsx";
+@source "../features/home/presentation/CulturalCalendarCard.tsx";
+@source "../features/home/presentation/MilestoneVolumes.tsx";
+@source "../features/profile/presentation/StickerCollection.tsx";
+@source "../features/profile/presentation/EffectsPanel.tsx";
+@source "../shared/ui/AiFeedbackPanel.tsx";
+@source "../shared/ui/SocraticTutorPanel.tsx";
+
+@import "./tailwind-theme.css";
+@import "./tailwind-primitives.css";

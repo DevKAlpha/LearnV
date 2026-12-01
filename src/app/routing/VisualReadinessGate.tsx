@@ -1,352 +1,107 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  Suspense,
-  type PropsWithChildren,
-} from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type PropsWithChildren } from "react";
 import { RouteLoader } from "@/app/routing/RouteLoader";
-import {
-  PAGE_CACHE_RELOAD_MS,
-  shouldReloadAfterResume,
-} from "@/app/routing/resume-policy";
+import { RouteRecoveryBoundary } from "@/app/routing/RouteRecoveryBoundary";
+import { ASSET_LOAD_TIMEOUT_MS, recoverFromAssetFailure } from "@/app/routing/asset-recovery";
+import { visualLoaderDelay } from "@/app/routing/resume-policy";
 
-type VisualReadinessGateProps = PropsWithChildren<{
-  label: string;
-  onReady?: () => void;
-}>;
-
-type LoaderPhase = "loading" | "leaving" | "hidden";
-
-const FONT_TIMEOUT_MS = 1_200;
-const IMAGE_TIMEOUT_MS = 3_000;
-const MOTION_TIMEOUT_MS = 700;
-const DOM_SETTLE_TIMEOUT_MS = 2_000;
-const DOM_QUIET_MS = 240;
-const PENDING_CONTENT_TIMEOUT_MS = 3_200;
-const LOADER_EXIT_MS = 210;
-
-function afterFrames(count = 1) {
-  return new Promise<void>((resolve) => {
-    const advance = (remaining: number) => {
-      if (remaining <= 0) {
-        resolve();
-        return;
-      }
-      window.requestAnimationFrame(() => advance(remaining - 1));
-    };
-    advance(count);
-  });
-}
-
-function afterDelay(delay: number) {
-  return new Promise<void>((resolve) => window.setTimeout(resolve, delay));
-}
-
-async function withTimeout(work: Promise<unknown>, timeout: number) {
-  await Promise.race([work, afterDelay(timeout)]);
-}
-
-function waitForDomQuiet(root: HTMLElement) {
-  return new Promise<void>((resolve) => {
-    let quietTimer = 0;
-    let settled = false;
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      window.clearTimeout(quietTimer);
-      window.clearTimeout(maxTimer);
-      mutationObserver.disconnect();
-      resizeObserver?.disconnect();
-      resolve();
-    };
-    const scheduleQuietCheck = () => {
-      window.clearTimeout(quietTimer);
-      quietTimer = window.setTimeout(finish, DOM_QUIET_MS);
-    };
-    const mutationObserver = new MutationObserver(scheduleQuietCheck);
-    const resizeObserver = typeof ResizeObserver === "undefined"
-      ? null
-      : new ResizeObserver(scheduleQuietCheck);
-    const maxTimer = window.setTimeout(finish, DOM_SETTLE_TIMEOUT_MS);
-    mutationObserver.observe(root, { attributes: true, characterData: true, childList: true, subtree: true });
-    resizeObserver?.observe(root);
-    root.querySelectorAll<HTMLElement>("header, section, article, img").forEach((element) => {
-      resizeObserver?.observe(element);
-    });
-    scheduleQuietCheck();
-  });
-}
-
-function pendingVisualContent(root: HTMLElement) {
-  return root.querySelector('[data-visual-pending="true"]');
-}
-
-function waitForPendingVisualContent(root: HTMLElement) {
-  if (!pendingVisualContent(root)) return Promise.resolve();
-
-  return new Promise<void>((resolve) => {
-    let settled = false;
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      window.clearTimeout(maxTimer);
-      observer.disconnect();
-      resolve();
-    };
-    const observer = new MutationObserver(() => {
-      if (!pendingVisualContent(root)) finish();
-    });
-    const maxTimer = window.setTimeout(finish, PENDING_CONTENT_TIMEOUT_MS);
-    observer.observe(root, { attributes: true, childList: true, subtree: true });
-  });
-}
-
-async function waitForStableLayout(root: HTMLElement) {
-  let stableFrames = 0;
-  let previousSignature = "";
-
-  for (let frame = 0; frame < 18 && stableFrames < 3; frame += 1) {
-    await afterFrames();
-    const signature = [
-      root.childElementCount,
-      root.querySelectorAll("*").length,
-      root.scrollWidth,
-      root.scrollHeight,
-    ].join(":");
-
-    if (signature === previousSignature) stableFrames += 1;
-    else stableFrames = 0;
-    previousSignature = signature;
-  }
-}
-
-function isNearViewport(element: Element) {
-  const rect = element.getBoundingClientRect();
-  return rect.bottom >= -window.innerHeight * 0.25
-    && rect.top <= window.innerHeight * 1.25
-    && rect.right >= 0
-    && rect.left <= window.innerWidth;
-}
-
-async function waitForImage(image: HTMLImageElement) {
-  if (!image.complete) {
-    await new Promise<void>((resolve) => {
-      image.addEventListener("load", () => resolve(), { once: true });
-      image.addEventListener("error", () => resolve(), { once: true });
-    });
-  }
-  if (image.complete && image.naturalWidth > 0 && image.decode) {
-    await image.decode().catch(() => undefined);
-  }
-}
-
-function finiteAnimations(root: HTMLElement) {
-  return root.getAnimations({ subtree: true }).filter((animation) => {
-    const timing = animation.effect?.getComputedTiming();
-    if (!timing) return false;
-    const iterations = Number(timing.iterations);
-    const duration = Number(timing.duration);
-    return Number.isFinite(iterations)
-      && Number.isFinite(duration)
-      && animation.playState !== "finished"
-      && animation.playState !== "idle";
-  });
-}
-
-async function waitForVisualStability(root: HTMLElement) {
-  if (document.readyState !== "complete") {
-    await withTimeout(new Promise<void>((resolve) => {
-      window.addEventListener("load", () => resolve(), { once: true });
-    }), IMAGE_TIMEOUT_MS);
-  }
-
-  if (document.fonts?.ready) {
-    await withTimeout(document.fonts.ready, FONT_TIMEOUT_MS);
-  }
-
-  await waitForPendingVisualContent(root);
-  await waitForDomQuiet(root);
-  await afterFrames(2);
-
-  const routeImages = Array.from(root.querySelectorAll<HTMLImageElement>("img"));
-  const imagesToDecode = routeImages.filter((image) => image.loading !== "lazy" || isNearViewport(image));
-  if (imagesToDecode.length > 0) {
-    await withTimeout(Promise.all(imagesToDecode.map(waitForImage)), IMAGE_TIMEOUT_MS);
-  }
-
-  await waitForDomQuiet(root);
-  await waitForStableLayout(root);
-  await afterFrames(2);
-
-  const animations = finiteAnimations(root);
-  if (animations.length > 0) {
-    await withTimeout(
-      Promise.allSettled(animations.map((animation) => animation.finished)),
-      MOTION_TIMEOUT_MS,
-    );
-  }
-
-  await waitForDomQuiet(root);
-  await waitForStableLayout(root);
-  await afterFrames(2);
-}
-
-function removeBootstrapLoader() {
+function releaseBootstrap(ready: boolean) {
+  const bootstrapWindow = window as Window & {
+    __learnvBootstrapLoaderTimer?: number;
+    __learnvBootstrapCleanup?: () => void;
+  };
+  window.clearTimeout(bootstrapWindow.__learnvBootstrapLoaderTimer);
+  bootstrapWindow.__learnvBootstrapCleanup?.();
+  delete bootstrapWindow.__learnvBootstrapLoaderTimer;
+  delete bootstrapWindow.__learnvBootstrapCleanup;
   document.getElementById("learnv-bootstrap-loader")?.remove();
+  document.documentElement.classList.remove("app-visual-loading");
+  if (!ready) return;
+  document.documentElement.dataset.learnvReady = "true";
+  try { window.sessionStorage.removeItem("learnv-asset-recovery-v1"); } catch { /* Storage is optional. */ }
+  const url = new URL(window.location.href);
+  if (url.searchParams.has("learnv-recover")) {
+    url.searchParams.delete("learnv-recover");
+    window.history.replaceState(window.history.state, "", url);
+  }
 }
 
-function usesMobileResumeProtection() {
-  return window.matchMedia("(pointer: coarse)").matches
-    || window.matchMedia("(max-width: 719px)").matches;
-}
-
-type ReadyProbeProps = PropsWithChildren<{
-  onCommit: (root: HTMLElement) => void;
-}>;
-
-function ReadyProbe({ children, onCommit }: ReadyProbeProps) {
+function ReadyProbe({ children, onCommit }: PropsWithChildren<{ onCommit: (root: HTMLElement) => void }>) {
   const rootRef = useRef<HTMLDivElement>(null);
-
   useLayoutEffect(() => {
     if (rootRef.current) onCommit(rootRef.current);
   }, [onCommit]);
-
   return <div ref={rootRef} className="visual-readiness-content">{children}</div>;
 }
 
-/** Keeps route changes and mobile app resumes covered until the visible UI is stable. */
-export function VisualReadinessGate({ children, label, onReady }: VisualReadinessGateProps) {
-  const [phase, setPhase] = useState<LoaderPhase>("loading");
+function FailedRoute({ failed }: { failed: boolean }) {
+  if (failed) throw new Error("Asset load timed out");
+  return null;
+}
+
+/** A committed route is usable immediately; decorative fonts and images never block navigation. */
+export function VisualReadinessGate({ children, label, onReady }: PropsWithChildren<{
+  label: string;
+  onReady?: () => void;
+}>) {
+  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(true);
+  const [failed, setFailed] = useState(false);
   const contentRef = useRef<HTMLElement | null>(null);
-  const runRef = useRef(0);
-  const exitTimerRef = useRef(0);
-  const resumeTimerRef = useRef(0);
-  const hiddenAtRef = useRef<number | null>(null);
-  const restoredFromPageCacheRef = useRef(false);
-  const reloadScheduledRef = useRef(false);
+  const startedAt = useRef(Date.now());
+  const loaderTimer = useRef(0);
+  const deadlineTimer = useRef(0);
   const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
 
-  useEffect(() => {
-    onReadyRef.current = onReady;
-  }, [onReady]);
-
-  useLayoutEffect(() => {
-    document.documentElement.classList.add("app-visual-loading");
-  }, []);
-
-  const prepare = useCallback((root: HTMLElement) => {
-    contentRef.current = root;
-    const run = ++runRef.current;
-    window.clearTimeout(exitTimerRef.current);
-    document.documentElement.classList.add("app-visual-loading");
-    setPhase("loading");
-
-    void waitForVisualStability(root).then(() => {
-      if (runRef.current !== run) return;
-      removeBootstrapLoader();
-      setPhase("leaving");
-      exitTimerRef.current = window.setTimeout(() => {
-        if (runRef.current !== run) return;
-        setPhase("hidden");
-        document.documentElement.classList.remove("app-visual-loading");
-        onReadyRef.current?.();
-      }, LOADER_EXIT_MS);
-    });
+  const finishReady = useCallback((root?: HTMLElement) => {
+    if (root) contentRef.current = root;
+    window.clearTimeout(loaderTimer.current);
+    window.clearTimeout(deadlineTimer.current);
+    releaseBootstrap(Boolean(contentRef.current?.isConnected));
+    setLoading(false);
+    setBusy(false);
+    onReadyRef.current?.();
   }, []);
 
   useEffect(() => {
-    const coverCurrentRoute = () => {
-      runRef.current += 1;
-      window.clearTimeout(exitTimerRef.current);
-      document.documentElement.classList.add("app-visual-loading");
-      setPhase("loading");
+    const checkPending = () => {
+      if (contentRef.current?.isConnected) { finishReady(); return; }
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - startedAt.current < ASSET_LOAD_TIMEOUT_MS) return;
+      if (navigator.onLine !== false) recoverFromAssetFailure(new Error("Asset load timed out"));
+      setFailed(true);
     };
-    const reloadCurrentRoute = () => {
-      if (reloadScheduledRef.current) return;
-      reloadScheduledRef.current = true;
-      coverCurrentRoute();
-      void afterFrames(2).then(() => window.location.reload());
+    const onOnline = () => {
+      if (!contentRef.current?.isConnected) startedAt.current = 0;
+      checkPending();
     };
-    const resume = (restoredFromPageCache: boolean) => {
-      const mobileDevice = usesMobileResumeProtection();
-      if (!mobileDevice) {
-        hiddenAtRef.current = null;
-        restoredFromPageCacheRef.current = false;
-        return;
-      }
-      if (
-        document.visibilityState !== "visible"
-        || hiddenAtRef.current === null
-        || !contentRef.current
-        || reloadScheduledRef.current
-      ) return;
-
-      const elapsedMs = Date.now() - hiddenAtRef.current;
-      if (shouldReloadAfterResume({ elapsedMs, restoredFromPageCache, mobileDevice })) {
-        reloadCurrentRoute();
-        return;
-      }
-
-      hiddenAtRef.current = null;
-      restoredFromPageCacheRef.current = false;
-      prepare(contentRef.current);
-    };
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "hidden") {
-        if (!usesMobileResumeProtection()) {
-          hiddenAtRef.current = null;
-          restoredFromPageCacheRef.current = false;
-          return;
-        }
-        window.clearTimeout(resumeTimerRef.current);
-        hiddenAtRef.current = Date.now();
-        coverCurrentRoute();
-        return;
-      }
-      window.clearTimeout(resumeTimerRef.current);
-      resumeTimerRef.current = window.setTimeout(() => resume(restoredFromPageCacheRef.current), 50);
-    };
-    const onPageHide = () => {
-      if (!usesMobileResumeProtection()) return;
-      window.clearTimeout(resumeTimerRef.current);
-      hiddenAtRef.current ??= Date.now();
-      coverCurrentRoute();
-    };
-    const onPageShow = (event: PageTransitionEvent) => {
-      if (event.persisted && usesMobileResumeProtection()) {
-        window.clearTimeout(resumeTimerRef.current);
-        restoredFromPageCacheRef.current = true;
-        hiddenAtRef.current ??= Date.now() - PAGE_CACHE_RELOAD_MS;
-        resume(true);
-      }
-    };
-
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    window.addEventListener("pagehide", onPageHide);
-    window.addEventListener("pageshow", onPageShow);
+    if (!contentRef.current?.isConnected) {
+      const mobile = window.matchMedia("(pointer: coarse), (max-width: 719px)").matches;
+      loaderTimer.current = window.setTimeout(() => setLoading(true), visualLoaderDelay(mobile));
+      deadlineTimer.current = window.setTimeout(checkPending, ASSET_LOAD_TIMEOUT_MS);
+    }
+    document.addEventListener("visibilitychange", checkPending);
+    window.addEventListener("pageshow", checkPending);
+    window.addEventListener("online", onOnline);
     return () => {
-      window.clearTimeout(resumeTimerRef.current);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("pagehide", onPageHide);
-      window.removeEventListener("pageshow", onPageShow);
+      window.clearTimeout(loaderTimer.current);
+      window.clearTimeout(deadlineTimer.current);
+      document.documentElement.classList.remove("app-visual-loading");
+      document.removeEventListener("visibilitychange", checkPending);
+      window.removeEventListener("pageshow", checkPending);
+      window.removeEventListener("online", onOnline);
     };
-  }, [prepare]);
-
-  useEffect(() => () => {
-    runRef.current += 1;
-    window.clearTimeout(exitTimerRef.current);
-    window.clearTimeout(resumeTimerRef.current);
-  }, []);
+  }, [finishReady]);
 
   return (
-    <div className="visual-readiness-gate" aria-busy={phase !== "hidden"}>
-      <Suspense fallback={null}>
-        <ReadyProbe onCommit={prepare}>{children}</ReadyProbe>
-      </Suspense>
-      {phase !== "hidden" && <RouteLoader label={label} leaving={phase === "leaving"} />}
+    <div className="visual-readiness-gate" aria-busy={busy}>
+      <RouteRecoveryBoundary onFailure={() => finishReady()}>
+        <FailedRoute failed={failed} />
+        <Suspense fallback={null}>
+          <ReadyProbe onCommit={finishReady}>{children}</ReadyProbe>
+        </Suspense>
+      </RouteRecoveryBoundary>
+      {loading && <RouteLoader label={label} />}
     </div>
   );
 }

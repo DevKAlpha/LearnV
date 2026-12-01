@@ -1,0 +1,141 @@
+/* LanguageStudyPage.tsx only. Phase 9.5 moved these rules out of app.css: each selector needs a class that
+   only this lazy screen renders, so the startup stylesheet no longer carries them. The sheet is
+   imported first in LanguageStudyPage.tsx, after app.css and before the screen's own sheets, as before. */
+.language-study-hero__main { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: start; gap: 14px; }
+.language-study-symbol { display: grid; width: 56px; height: 56px; place-items: center; border: 2px solid var(--ink); border-radius: 18px; background: rgba(255,255,255,0.72); box-shadow: 3px 4px 0 var(--ink); font-family: var(--font-display); font-size: 1.05rem; }
+.language-study-hero__main p { margin: 0; color: var(--muted); font-size: var(--text-xs); font-weight: 700; line-height: 1.5; }
+.language-study-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 22px; }
+.language-study-facts strong { font-size: 0.9rem; }
+.language-study-jump-nav :is(a, button).is-active { background: var(--ink); color: white; box-shadow: inset 0 1px 0 rgba(255,255,255,0.24); }
+.language-swap-icon { position: relative; display: inline-grid; width: 22px; height: 18px; place-items: center; font-size: var(--text-xs) !important; line-height: 1; }
+#language-tests > .test-hub { margin-top: 46px; }
+.language-resource-library { margin-top: 52px; }
+.resource-heading { align-items: end; }
+.resource-count {
+  display: grid;
+  min-width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 15px;
+  background: linear-gradient(145deg, rgba(255,255,255,0.86), rgba(176,217,255,0.56));
+  box-shadow: var(--glass-highlight), 3px 4px 0 var(--ink);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 950;
+}
+.resource-filters {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0;
+}
+.type-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+}
+.resource-grid {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+}
+.resource-card::after {
+  position: absolute;
+  top: 7px;
+  right: 12px;
+  left: 12px;
+  height: 18%;
+  border-radius: 20px 20px 45% 45%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.2), transparent);
+  content: "";
+  pointer-events: none;
+}
+.resource-card > * { position: relative; z-index: 1; }
+.resource-card__topline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.resource-icon {
+  position: relative;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 15px;
+  background: rgba(255,255,255,0.55);
+  box-shadow: inset 0 1px 0 white, 3px 4px 0 var(--ink);
+  font-size: 1.28rem;
+}
+.resource-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.resource-badges .official-badge { background: rgba(161, 231, 190, 0.76); }
+.resource-level { align-self: flex-start; margin-top: 20px; }
+.resource-card h3 {
+  margin: 11px 0 7px;
+  font-size: 1.15rem;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+.resource-meta {
+  display: grid;
+  gap: 2px;
+  margin: auto 0 14px;
+  padding-top: 16px;
+}
+.resource-meta strong { font-size: var(--text-xs); }
+.resource-card > a span { color: var(--yellow); font-size: var(--text-base); }
+.resource-task { display: grid; gap: 5px; margin-top: 14px; padding: 11px; border: 1.5px solid rgba(23,23,23,0.42); border-radius: 14px; background: rgba(255,255,255,0.48); }
+.resource-task > strong { font-size: var(--text-xs); text-transform: uppercase; }
+.resource-task > p { font-size: var(--text-xs); }
+.resource-task > span { color: var(--muted); font-size: var(--text-xs); font-weight: 800; }
+.resource-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
+.resource-actions a { background: var(--ink); color: white; }
+.resource-actions button { background: rgba(255,255,255,0.7); color: var(--ink); }
+.resource-actions button[aria-pressed="true"] { background: #bce4ae; }
+.empty-resources {
+  padding: 28px;
+  border: 1.5px dashed var(--ink);
+  border-radius: 22px;
+  text-align: center;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+.test-hub { margin-top: 44px; }
+.test-track-grid {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+.test-track-target {
+  display: inline-flex;
+  align-items: center;
+  min-height: 29px;
+  padding: 5px 10px;
+  border: 1px solid rgba(255,255,255,0.46);
+  border-radius: 999px;
+  background: rgba(17,23,54,0.28);
+  font-size: var(--text-xs);
+  font-weight: 900;
+}
+.test-track-target { align-self: flex-start; margin-top: 28px; color: #fff2ad; }
+.test-track-progress { margin-top: auto; padding-top: 20px; }
+.test-track-progress i { display: block; height: 100%; border-radius: inherit; background: var(--yellow); transition: width 260ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .test-track-progress i { transition: none; }
+}
+.test-track-progress strong { font-size: var(--text-xs); }
+.test-track-card__footer { margin-top: 13px; }
+
+@media (min-width: 720px) {
+  .language-study-hero__main { grid-template-columns: 72px minmax(0, 1fr); }
+  .language-study-symbol { width: 68px; height: 68px; font-size: 1.2rem; }
+}
+
+@media (min-width: 560px) {
+  .type-filters { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .resource-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

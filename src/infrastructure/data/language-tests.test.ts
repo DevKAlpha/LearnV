@@ -8,13 +8,13 @@ import {
 import { practiceTestTracks as languageTestTracks } from "./practice-tests";
 
 describe("language test paths", () => {
-  it("provides twenty tests for each of the three skills in both languages", () => {
+  it("provides twenty-two tests for each of the six skills in both languages", () => {
     Object.values(languageTestTracks).forEach((track) => {
-      expect(track.stages).toHaveLength(60);
-      (["writing", "listening", "pronunciation"] as const).forEach((skill) => {
+      expect(track.stages).toHaveLength(132);
+      (["reading", "grammar", "vocabulary", "writing", "listening", "pronunciation"] as const).forEach((skill) => {
         const stages = track.stages.filter((stage) => stage.skill === skill);
-        expect(stages).toHaveLength(20);
-        expect(stages.map((stage) => stage.order)).toEqual(Array.from({ length: 20 }, (_, index) => index + 1));
+        expect(stages).toHaveLength(22);
+        expect(stages.map((stage) => stage.order)).toEqual(Array.from({ length: 22 }, (_, index) => index + 1));
       });
       expect(track.stages.some((stage) => stage.productionTask.mode === "speaking")).toBe(true);
       expect(track.stages.some((stage) => stage.productionTask.mode === "writing")).toBe(true);
@@ -28,7 +28,7 @@ describe("language test paths", () => {
         } else if (stage.productionTask.mode === "writing") {
           expect(stage.productionTask.minimumCharacters).toBeGreaterThanOrEqual(40);
           if (track.language === "en") {
-            expect(stage.productionTask.minimumWords).toBeGreaterThanOrEqual(100);
+            expect(stage.productionTask.minimumWords).toBeGreaterThanOrEqual(stage.skill === "writing" ? 100 : 35);
             expect(stage.productionTask.maximumWords).toBeGreaterThan(stage.productionTask.minimumWords ?? 0);
           }
         }
@@ -37,22 +37,22 @@ describe("language test paths", () => {
     });
   });
 
-  it("keeps all 120 activities and 40 listening resources distinct", () => {
+  it("keeps all 264 activities and 40 existing listening resources distinct", () => {
     const tracks = Object.values(languageTestTracks);
     const stages = tracks.flatMap((track) => track.stages);
     const listeningMedia = stages.flatMap((stage) => stage.media ? [stage.media] : []);
 
-    expect(stages).toHaveLength(120);
-    expect(new Set(stages.map((stage) => stage.id)).size).toBe(120);
+    expect(stages).toHaveLength(264);
+    expect(new Set(stages.map((stage) => stage.id)).size).toBe(264);
     expect(listeningMedia).toHaveLength(40);
     expect(new Set(listeningMedia.map((media) => media.videoId)).size).toBe(40);
 
     tracks.forEach((track) => {
-      (["writing", "listening", "pronunciation"] as const).forEach((skill) => {
+      (["reading", "grammar", "vocabulary", "writing", "listening", "pronunciation"] as const).forEach((skill) => {
         const skillStages = track.stages.filter((stage) => stage.skill === skill);
-        expect(new Set(skillStages.map((stage) => stage.title)).size).toBe(20);
-        expect(new Set(skillStages.map((stage) => stage.description)).size).toBe(20);
-        expect(new Set(skillStages.map((stage) => stage.productionTask.prompt)).size).toBe(20);
+        expect(new Set(skillStages.map((stage) => stage.title)).size).toBe(22);
+        expect(new Set(skillStages.map((stage) => stage.description)).size).toBe(22);
+        expect(new Set(skillStages.map((stage) => stage.productionTask.prompt)).size).toBe(22);
       });
     });
   });
@@ -61,16 +61,17 @@ describe("language test paths", () => {
     expect(languageTestTracks.ko.label).toContain("TOPIK I → II");
     expect(languageTestTracks.ko.target).toContain("TOPIK I");
     expect(languageTestTracks.ko.target).toContain("3급");
-    expect(languageTestTracks.ko.stages[0].title).toContain("TOPIK I");
+    expect(languageTestTracks.ko.stages[0].focus).toContain("TOPIK I");
     expect(languageTestTracks.ko.stages.at(-1)?.title).toContain("GKS");
   });
 
-  it("uses a verified YouTube story or song in every listening stage", () => {
+  it("preserves twenty YouTube resources and adds two original listening scripts per language", () => {
     Object.values(languageTestTracks).forEach((track) => {
       const listening = track.stages.filter((stage) => stage.skill === "listening");
       expect(listening.filter((stage) => stage.media?.kind === "story")).toHaveLength(10);
       expect(listening.filter((stage) => stage.media?.kind === "song")).toHaveLength(10);
-      listening.forEach((stage) => {
+      expect(listening.filter((stage) => stage.productionTask.listeningScript)).toHaveLength(2);
+      listening.filter((stage) => stage.media).forEach((stage) => {
         expect(stage.media?.provider).toBe("youtube");
         expect(stage.media?.videoId).toMatch(/^[\w-]{11}$/);
         expect(stage.media?.sourceUrl).toContain(stage.media?.videoId);
@@ -107,6 +108,11 @@ describe("language test paths", () => {
           expect(question.correctIndex).toBeLessThan(question.options.length);
           expect(question.explanation.trim()).not.toBe("");
           expect(question.improvement.trim()).not.toBe("");
+          expect(question.optionFeedback).toHaveLength(question.options.length);
+          expect(question.optionFeedback.every((feedback) => feedback.trim().length > 0)).toBe(true);
+          expect(question.lesson.trim()).not.toBe("");
+          expect(question.example.trim()).not.toBe("");
+          expect(question.transfer.trim()).not.toBe("");
         });
       });
     });
@@ -117,8 +123,7 @@ describe("language test paths", () => {
     const progress: Record<string, StageProgress> = {};
     expect(isStageUnlocked(stages, 0, progress)).toBe(true);
     expect(isStageUnlocked(stages, 1, progress)).toBe(false);
-    expect(isStageUnlocked(stages, 20, progress)).toBe(true);
-    expect(isStageUnlocked(stages, 40, progress)).toBe(true);
+    [22, 44, 66, 88, 110].forEach((index) => expect(isStageUnlocked(stages, index, progress)).toBe(true));
 
     progress[stages[0].id] = {
       attempts: 1,
@@ -140,5 +145,37 @@ describe("language test paths", () => {
     expect(incomplete.passed).toBe(false);
     expect(incomplete.productionVerified).toBe(false);
     expect(verified.passed).toBe(true);
+  });
+});
+
+describe("question quality", () => {
+  const absurd = /longest option|Never review|Ignore previous feedback|Memorise the title|Add very, really|가장 긴 선택지|피드백을 보지|제목만 외운다/u;
+
+  it("never offers duplicate options or absurd meta distractors", () => {
+    Object.values(languageTestTracks).forEach((track) => track.stages.forEach((stage) => {
+      [...stage.questions, ...stage.challengeQuestions].forEach((question) => {
+        expect(new Set(question.options).size, question.id).toBe(question.options.length);
+        question.options.forEach((option) => expect(option, question.id).not.toMatch(absurd));
+      });
+    }));
+  });
+
+  it("recalls the previous stage, and retakes reach two stages back", () => {
+    const stages = languageTestTracks.ko.stages.filter((stage) => stage.skill === "grammar");
+    const previous = stages[0].questions.find((question) => question.id.endsWith("-context"))!;
+    const review = stages[1].questions.find((question) => question.id.endsWith("-recall"))!;
+    expect(review.options[review.correctIndex]).toBe(previous.options[previous.correctIndex]);
+    const twoBack = stages[0].questions.find((question) => question.id.endsWith("-context"))!;
+    const retake = stages[2].challengeQuestions.find((question) => question.id.endsWith("-challenge-review"))!;
+    expect(retake.options[retake.correctIndex]).toBe(twoBack.options[twoBack.correctIndex]);
+  });
+});
+
+describe("Korean listening order", () => {
+  it("starts with graded and beginner material, not an hour of natural conversation", () => {
+    const listening = languageTestTracks.ko.stages.filter((stage) => stage.skill === "listening");
+    expect(listening[0].title).toBe("수준별 짧은 이야기");
+    expect(listening[1].title).toBe("세종한국어 자기소개");
+    expect(listening.findIndex((stage) => stage.title === "자연스러운 한국어 대화")).toBeGreaterThan(10);
   });
 });

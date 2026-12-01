@@ -29,20 +29,20 @@ El artefacto sirve para pruebas manuales y no constituye una versión pública.
 
 ## Apertura de una versión
 
-La versión todavía no se ha asignado. Cuando se autorice la primera, se creará el archivo `VERSION` con:
+La primera versión publicada es **0.1AV** (2026-12-01): fases 0–10 del plan de mejora, la optimización de carga y la auditoría integral (`docs/AUDITORIA-INTEGRAL.md`). El archivo `VERSION` contiene:
 
 ```text
-1.0.0A
+0.1AV
 ```
 
-El formato aceptado es `MAYOR.MENOR.PARCHELETRA`. Se mantiene separado de `package.json` porque `1.0.0A` es una identificación de producto propia de LearnV y no una versión SemVer de npm.
+El formato aceptado es `MAYOR.MENOR[.PARCHE]` seguido de una o dos letras mayúsculas: `0.1AV`, `1.0.0A`. Se mantiene separado de `package.json` porque es una identificación de producto propia de LearnV y no una versión SemVer de npm.
 
 El commit que crea o modifica `VERSION`, todos los commits posteriores de esa candidata y el título del Pull Request deben incluir la versión:
 
 ```text
-[1.0.0A] chore(release): abrir primera candidata
-[1.0.0A] fix(study): corregir hallazgo de validación
-[1.0.0A] release: LearnV 1.0.0A
+[0.1AV] chore(release): abrir LearnV 0.1AV
+[0.1AV] fix(study): corregir hallazgo de validación
+[0.1AV] release: LearnV 0.1AV
 ```
 
 Los commits anteriores a la apertura formal del ciclo no necesitan esa marca.
@@ -55,7 +55,7 @@ Los commits anteriores a la apertura formal del ciclo no necesitan esa marca.
 4. Esperar la compuerta `Gate LearnV production release`.
 5. Integrar únicamente si arquitectura, pruebas, build, origen de rama, versión y commits pasan.
 6. Verificar el despliegue de GitHub Pages desde `main`.
-7. Crear sobre ese commit la etiqueta `v<VERSION>`; por ejemplo `v1.0.0A`.
+7. Crear sobre ese commit la etiqueta `v<VERSION>`; por ejemplo `v0.1AV`.
 
 La etiqueta ejecuta nuevamente toda la validación, comprueba que el commit pertenece a `main`, empaqueta `dist` y crea el GitHub Release con notas automáticas. Una etiqueta o release publicado no debe moverse ni reemplazarse.
 

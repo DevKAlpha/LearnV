@@ -1,15 +1,20 @@
-import { useEffect, type CSSProperties } from "react";
+import "@/styles/routes/written-simulator-page.css";
+import { useDeferredValue, useEffect, useMemo, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useWrittenSimulator } from "@/application/controllers/useWrittenSimulator";
+import { onLearnvEvent } from "@/infrastructure/events/learnv-events";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { localize } from "@/domain/models/i18n";
-import { getWrittenCharacterLimit } from "@/domain/models/written-simulator";
+import { getWrittenCharacterLimit, type WrittenLanguage } from "@/domain/models/written-simulator";
+import { analyzeWriting } from "@/domain/models/writing-feedback";
+import { WritingFeedbackPanel } from "../components/WritingFeedbackPanel";
 import {
   writtenSimulatorQuestions,
   writtenSimulatorRubricIds,
 } from "@/infrastructure/data/written-simulator";
 import { SourceLink } from "@/shared/ui/SourceLink";
 import { trackLearning } from "@/application/controllers/learningJourneyEvents";
+import { AppIcon } from "@/shared/ui/AppIcon";
 
 function formatTime(seconds: number) {
   const minutes = Math.floor(seconds / 60).toString().padStart(2, "0");
@@ -30,22 +35,19 @@ export function WrittenSimulatorPage() {
       ? copy.written.resultDeveloping
       : copy.written.resultRevise;
   const draftChecks = [
-    { ok: state.personalStatement.trim().length >= 600, label: locale === "ko" ? "자기소개서 초안이 최소 연습 길이에 도달했습니다." : locale === "en" ? "The Personal Statement reaches the practice length." : "El Personal Statement alcanza la extensión de práctica." },
-    { ok: state.studyPlan.trim().length >= 600, label: locale === "ko" ? "학업계획서 초안이 최소 연습 길이에 도달했습니다." : locale === "en" ? "The Study Plan reaches the practice length." : "El Study Plan alcanza la extensión de práctica." },
-    { ok: /\d/u.test(`${state.personalStatement} ${state.studyPlan}`), label: locale === "ko" ? "확인 가능한 숫자 또는 기간이 포함되어 있습니다." : locale === "en" ? "A verifiable number or timeline is included." : "Incluye una cifra o plazo verificable." },
-    { ok: state.personalStatement.trim() !== state.studyPlan.trim(), label: locale === "ko" ? "두 글이 서로 다른 목적을 수행합니다." : locale === "en" ? "The two drafts serve different purposes." : "Los dos borradores cumplen propósitos distintos." },
+    { ok: state.personalStatement.trim().length >= 600, label: copy.ui.draftChecks.personalLength },
+    { ok: state.studyPlan.trim().length >= 600, label: copy.ui.draftChecks.planLength },
+    { ok: /\d/u.test(`${state.personalStatement} ${state.studyPlan}`), label: copy.ui.draftChecks.numeric },
+    { ok: state.personalStatement.trim() !== state.studyPlan.trim(), label: copy.ui.draftChecks.distinct },
   ];
 
-  useEffect(() => {
-    const reset = () => simulator.reset();
-    window.addEventListener("learnv:written-reset", reset);
-    return () => window.removeEventListener("learnv:written-reset", reset);
-  }, [simulator.reset]);
+  const resetSimulator = simulator.reset;
+  useEffect(() => onLearnvEvent("learnv:written-reset", resetSimulator), [resetSimulator]);
 
   return (
-    <div className="page written-simulator-page">
+    <div className="page written-simulator-page" data-help-written={state.step} data-help-timed-running={!!state.startedAt && !state.completedAt && simulator.secondsLeft > 0}>
       <header className="written-simulator-hero">
-        <Link className="test-back-link" to="/study"><span aria-hidden="true">←</span>{copy.written.back}</Link>
+        <Link className="test-back-link" to="/study"><span aria-hidden="true"><AppIcon name="arrow-left" className="app-icon--glyph" /></span>{copy.written.back}</Link>
         <span className="sticker sticker--pink">{copy.written.sticker}</span>
         <h1>{copy.written.title}</h1>
         <p>{copy.written.intro}</p>
@@ -57,7 +59,7 @@ export function WrittenSimulatorPage() {
 
       <aside className="written-official-note" aria-label={copy.written.referenceBadge}>
         <strong>{copy.written.officialNotice}</strong>
-        <div><SourceLink sourceId="study-in-korea-2026" /><SourceLink sourceId="spain-embassy-notices" /></div>
+        <div><SourceLink sourceId="study-in-korea-2027" /><SourceLink sourceId="spain-embassy-notices" /></div>
       </aside>
 
       {state.step !== "intro" && state.step !== "result" && (
@@ -69,7 +71,7 @@ export function WrittenSimulatorPage() {
           <ol aria-label={copy.written.title}>
             {copy.written.steps.map((step, index) => (
               <li className={index === stepIndex ? "is-current" : index < stepIndex ? "is-complete" : ""} key={step}>
-                <span>{index < stepIndex ? "✓" : index + 1}</span><small>{step}</small>
+                <span>{index < stepIndex ? <AppIcon name="check" className="app-icon--glyph" /> : index + 1}</span><small>{step}</small>
               </li>
             ))}
           </ol>
@@ -90,7 +92,7 @@ export function WrittenSimulatorPage() {
               <span>한</span><strong>{copy.written.korean}</strong>
             </button>
           </div>
-          <button className="test-primary-action" type="button" onClick={simulator.begin}>{copy.written.start}<span aria-hidden="true">→</span></button>
+          <button className="test-primary-action" type="button" onClick={simulator.begin}>{copy.written.start}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></button>
         </section>
       )}
 
@@ -121,13 +123,14 @@ export function WrittenSimulatorPage() {
           {!answeredAll && <p className="written-stage__hint">{copy.written.answerAll}</p>}
           <div className="written-stage__actions">
             <button className="test-secondary-action" type="button" onClick={simulator.reset}>{copy.written.previous}</button>
-            <button className="test-primary-action" type="button" disabled={!answeredAll} onClick={() => simulator.goTo("personal")}>{copy.written.next}<span aria-hidden="true">→</span></button>
+            <button className="test-primary-action" type="button" disabled={!answeredAll} onClick={() => simulator.goTo("personal")}>{copy.written.next}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></button>
           </div>
         </section>
       )}
 
       {state.step === "personal" && (
         <WritingStage
+          language={state.language}
           copy={copy.written}
           step="02"
           title={copy.written.personalTitle}
@@ -143,6 +146,7 @@ export function WrittenSimulatorPage() {
 
       {state.step === "plan" && (
         <WritingStage
+          language={state.language}
           copy={copy.written}
           step="03"
           title={copy.written.planTitle}
@@ -165,7 +169,7 @@ export function WrittenSimulatorPage() {
             {writtenSimulatorRubricIds.map((id, index) => (
               <label className={state.rubric.includes(id) ? "is-checked" : ""} key={id}>
                 <input type="checkbox" checked={state.rubric.includes(id)} onChange={() => simulator.toggleRubric(id)} />
-                <span aria-hidden="true">{state.rubric.includes(id) ? "✓" : String(index + 1).padStart(2, "0")}</span>
+                <span aria-hidden="true">{state.rubric.includes(id) ? <AppIcon name="check" className="app-icon--glyph" /> : String(index + 1).padStart(2, "0")}</span>
                 <strong>{copy.written.rubric[index]}</strong>
               </label>
             ))}
@@ -175,7 +179,7 @@ export function WrittenSimulatorPage() {
             <button className="test-primary-action" type="button" onClick={() => {
               trackLearning({ kind: "practice", itemId: "written-simulator", language: state.language, skill: "application", score: simulator.score.total, passed: simulator.score.total >= 65 });
               simulator.finish();
-            }}>{copy.written.finish}<span aria-hidden="true">→</span></button>
+            }}>{copy.written.finish}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></button>
           </div>
         </section>
       )}
@@ -193,13 +197,13 @@ export function WrittenSimulatorPage() {
           </div>
           <p className="written-result__notice">{copy.written.resultNotice}</p>
           <div className="written-result__checks">
-            <h3>{locale === "ko" ? "자동으로 확인한 항목" : locale === "en" ? "Automated completion checks" : "Comprobaciones automáticas"}</h3>
-            <ul>{draftChecks.map((check) => <li className={check.ok ? "is-complete" : "is-missing"} key={check.label}><span>{check.ok ? "✓" : "!"}</span>{check.label}</li>)}</ul>
-            <small>{locale === "ko" ? "LearnV는 글의 품질이나 선발 가능성을 자동 평가하지 않습니다." : locale === "en" ? "LearnV does not automatically judge writing quality or selection chances." : "LearnV no califica automáticamente la calidad del texto ni predice la selección."}</small>
+            <h3>{copy.ui.autoChecksTitle}</h3>
+            <ul>{draftChecks.map((check) => <li className={check.ok ? "is-complete" : "is-missing"} key={check.label}><span>{check.ok ? <AppIcon name="check" className="app-icon--glyph" /> : "!"}</span>{check.label}</li>)}</ul>
+            <small>{copy.ui.autoChecksDisclaimer}</small>
           </div>
           <div className="written-stage__actions">
             <Link className="test-secondary-action" to="/study">{copy.written.backStudy}</Link>
-            <button className="test-primary-action" type="button" onClick={simulator.reset}>{copy.written.retry}<span aria-hidden="true">↻</span></button>
+            <button className="test-primary-action" type="button" onClick={simulator.reset}>{copy.written.retry}<span aria-hidden="true"><AppIcon name="refresh" className="app-icon--glyph" /></span></button>
           </div>
         </section>
       )}
@@ -216,13 +220,16 @@ type WritingStageProps = {
   help: string;
   value: string;
   limit: number;
+  language: WrittenLanguage;
   onChange: (value: string) => void;
   onBack: () => void;
   onNext: () => void;
 };
 
-function WritingStage({ copy, step, title, prompt, help, value, limit, onChange, onBack, onNext }: WritingStageProps) {
+function WritingStage({ copy, step, title, prompt, help, value, limit, language, onChange, onBack, onNext }: WritingStageProps) {
   const ready = value.trim().length >= 600;
+  const deferred = useDeferredValue(value);
+  const analysis = useMemo(() => deferred.trim().length >= 120 ? analyzeWriting(deferred, { language }) : null, [deferred, language]);
   return (
     <section className="written-stage written-stage--writing">
       <span className="eyebrow">{step} · {title}</span>
@@ -234,9 +241,10 @@ function WritingStage({ copy, step, title, prompt, help, value, limit, onChange,
         <span>{copy.targetDraft}</span>
         <strong className={value.length > limit * 0.9 ? "is-near-limit" : ""}>{value.length.toLocaleString()} / {limit.toLocaleString()} {copy.characters}</strong>
       </div>
+      {analysis && <WritingFeedbackPanel analysis={analysis} />}
       <div className="written-stage__actions">
         <button className="test-secondary-action" type="button" onClick={onBack}>{copy.previous}</button>
-        <button className="test-primary-action" type="button" disabled={!ready} onClick={onNext}>{copy.next}<span aria-hidden="true">→</span></button>
+        <button className="test-primary-action" type="button" disabled={!ready} onClick={onNext}>{copy.next}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></button>
       </div>
     </section>
   );

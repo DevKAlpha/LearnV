@@ -1,0 +1,27 @@
+/*
+ * Shared primitives for utility-based components (Phase 9.5). Each one is only the part every
+ * use shares; size, colour and state tints stay at the call site, where plain utilities override
+ * them (Tailwind sorts these multi-property utilities first).
+ *
+ * - ui-btn: pill button, 44px touch target, keyboard ring, not-allowed cursor when disabled.
+ * - ui-chip: pill label around a radio or checkbox; the ring follows the focused input.
+ * - ui-panel: paper card with the ink edge.
+ * - ui-field: text input or select at touch height.
+ *
+ * Imported by tailwind.css and tailwind-study.css; a utility is only emitted where it is used.
+ */
+@utility ui-btn {
+  @apply min-h-11 cursor-pointer rounded-full border-2 font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-not-allowed;
+}
+
+@utility ui-chip {
+  @apply inline-flex min-h-11 cursor-pointer items-center rounded-full border-2 px-4 has-focus-visible:outline-3 has-focus-visible:outline-offset-2;
+}
+
+@utility ui-panel {
+  @apply grid rounded-3xl border-2 border-edge bg-paper text-fg;
+}
+
+@utility ui-field {
+  @apply min-h-11 rounded-xl border-2 border-edge bg-paper px-3 text-fg;
+}

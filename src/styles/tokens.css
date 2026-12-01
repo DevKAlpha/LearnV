@@ -1,0 +1,69 @@
+/*
+ * Shared design scales. Colour tokens still live in app.css / light-theme.css per theme;
+ * these scales are theme-independent and replace ad-hoc magic numbers as screens migrate.
+ */
+:root {
+  /*
+   * Stacking order, lowest to highest: the one place that shows what covers what.
+   * Components reference these names; values below 4 stay local to a component.
+   */
+  --z-raised: 1;
+  --z-page-tabs: 8;          /* sticky skill tabs on the test path */
+  --z-board-coach: 11;       /* task board coach panel */
+  --z-board-popover: 12;     /* task board menus */
+  --z-practice-toolbar: 20;  /* toolbar on practice routes */
+  --z-page-bar: 25;          /* written simulator session bar */
+  --z-page-nav: 45;          /* language space jump navigation */
+  --z-sticky: 50;            /* bottom navigation */
+  --z-toolbar: 70;           /* app toolbar */
+  --z-chrome: 80;            /* desktop app chrome */
+  --z-floating: 90;          /* floating tools and the chat launcher */
+  --z-tour-invite: 95;
+  --z-skip-link: 100;
+  --z-exit-dialog: 100;      /* leave-the-test dialog */
+  --z-overlay: 180;          /* reset confirmation backdrop */
+  --z-chat: 190;
+  --z-modal: 200;            /* app guide */
+  --z-library: 220;
+  --z-board: 230;
+  --z-tour: 300;
+  --z-loader: 520;
+  --z-cursor: 600;          /* journal cursor layer (story 64): above everything, never clickable */
+
+  /* Type scale (rem). The floor is 0.75rem = 12px, enforced by typography-floor.test.ts. */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+
+  /* Spacing and radii. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+}
+
+/*
+ * Semantic colour aliases. Legacy palette names describe the original lilac theme and are
+ * misleading in the other themes (--blue is honey-yellow in light, lilac in dark;
+ * --cobalt is brown in light, purple in dark). New code uses these role names; each
+ * resolves through the active theme's palette, so they never need a theme override.
+ */
+:root {
+  --color-page: var(--cream);
+  --color-surface: var(--paper);
+  --color-border-strong: var(--ink);
+  --color-text-muted: var(--muted);
+  --color-accent: var(--yellow);
+  --color-accent-soft: var(--blue);
+  --color-brand: var(--purple);
+  --color-brand-strong: var(--cobalt);
+  --color-danger: var(--hot-pink);
+  --color-success: var(--green);
+}
