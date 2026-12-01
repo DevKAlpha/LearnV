@@ -7,6 +7,7 @@ import { missions } from "@/infrastructure/data/missions";
 import { motivationCopy } from "@/infrastructure/i18n/motivation-copy";
 import { translations } from "@/infrastructure/i18n/translations";
 import { MissionsPage } from "./MissionsPage";
+import { scopedStorageKey } from "@/infrastructure/config/app-scope";
 
 vi.mock("@/application/i18n/I18nContext", () => ({ useI18n: () => ({ locale: "es", copy: translations.es }) }));
 const celebrate = vi.hoisted(() => vi.fn(() => Promise.resolve()));
@@ -17,7 +18,7 @@ vi.mock("@/application/controllers/learningJourneyEvents", () => ({ trackLearnin
 const copy = motivationCopy.es.missions;
 const notice = missions.find((mission) => mission.id === "en-notice-library")!;
 const open = (path: string) => render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/study/missions" element={<MissionsPage />} /><Route path="/study/missions/:missionId" element={<MissionsPage />} /></Routes></MemoryRouter>);
-const stored = () => JSON.parse(localStorage.getItem("learnv-missions-v1") ?? "{}") as { stamps?: Record<string, string> };
+const stored = () => JSON.parse(localStorage.getItem(scopedStorageKey("learnv-missions-v1")) ?? "{}") as { stamps?: Record<string, string> };
 
 beforeEach(() => { localStorage.clear(); missionStore.refresh(); missionDraftStore.refresh(); });
 afterEach(() => { cleanup(); celebrate.mockClear(); track.mockClear(); });

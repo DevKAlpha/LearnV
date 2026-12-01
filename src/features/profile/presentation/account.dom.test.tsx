@@ -9,6 +9,7 @@ import { announceStorageChange } from "@/infrastructure/storage/storage-events";
 import { emptySyncMeta, syncMetaStore } from "@/infrastructure/sync/sync-meta-store";
 import { AccountSyncPanel } from "./AccountSyncPanel";
 import { AccountVerifyPage } from "./AccountVerifyPage";
+import { scopedStorageKey } from "@/infrastructure/config/app-scope";
 
 vi.mock("@/infrastructure/sync/sync-config", () => ({ syncApiBase: "/api/v1/" }));
 
@@ -127,9 +128,9 @@ describe("stores follow account sync", () => {
     const { result } = renderHook(() => useLearningJourney("/"));
     const synced = { ...result.current.journey, sessionCount: 42 };
     act(() => {
-      const previous = localStorage.getItem("learnv-learning-journey-v1");
-      localStorage.setItem("learnv-learning-journey-v1", JSON.stringify(synced));
-      announceStorageChange("learnv-learning-journey-v1", previous, JSON.stringify(synced));
+      const previous = localStorage.getItem(scopedStorageKey("learnv-learning-journey-v1"));
+      localStorage.setItem(scopedStorageKey("learnv-learning-journey-v1"), JSON.stringify(synced));
+      announceStorageChange(scopedStorageKey("learnv-learning-journey-v1"), previous, JSON.stringify(synced));
     });
     await waitFor(() => expect(result.current.journey.sessionCount).toBe(42));
   });

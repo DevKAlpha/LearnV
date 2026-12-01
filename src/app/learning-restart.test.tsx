@@ -14,6 +14,7 @@ import { restartLessons, restartTargetId } from "@/infrastructure/data/learning-
 import { getLanguageStageMetadata } from "@/infrastructure/data/language-path-summary";
 import type { TestProgressState } from "@/domain/models/language-test";
 import { loadExerciseBanks } from "@/infrastructure/data/exercises/load";
+import { restartStorageKey } from "@/infrastructure/data/learning-restart-progress";
 
 // The practice screen renders once the authored banks of its language are loaded (Phase 10.5).
 beforeAll(async () => { await Promise.all([loadExerciseBanks("en"), loadExerciseBanks("ko")]); });
@@ -87,7 +88,7 @@ it("ignores an invalid deep-link lesson instead of mounting unknown content", ()
 });
 it.each(["en", "ko"] as const)("does not copy saved %s completion into test results or preselect a practice answer", (language) => {
   scenario.locale = language; scenario.baseLocale = "es";
-  const values = new Map([[`learnv-restart-v1:${language}`, '["meaning","form","use"]']]);
+  const values = new Map([[restartStorageKey(language), '["meaning","form","use"]']]);
   vi.stubGlobal("localStorage", { getItem: (key: string) => values.get(key) ?? null });
   const html = renderToStaticMarkup(<MemoryRouter initialEntries={[`/study/${language === "en" ? "english" : "korean"}?intro=use`]}><LanguageRestartModule language={language} /></MemoryRouter>);
   expect(html).toContain("3/3");

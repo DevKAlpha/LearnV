@@ -6,11 +6,12 @@ import { studyPlanStore } from "@/infrastructure/data/study-plan-store";
 import { intentionCopy } from "@/infrastructure/i18n/intention-copy";
 import { translations } from "@/infrastructure/i18n/translations";
 import { StudyIntention } from "./StudyIntention";
+import { scopedStorageKey } from "@/infrastructure/config/app-scope";
 
 vi.mock("@/application/i18n/I18nContext", () => ({ useI18n: () => ({ locale: "es", copy: translations.es }) }));
 
 const copy = intentionCopy.es;
-const stored = () => JSON.parse(localStorage.getItem("learnv-study-plan-v1") ?? "{}") as Record<string, unknown>;
+const stored = () => JSON.parse(localStorage.getItem(scopedStorageKey("learnv-study-plan-v1")) ?? "{}") as Record<string, unknown>;
 beforeEach(() => { localStorage.clear(); studyPlanStore.refresh(); });
 afterEach(cleanup);
 

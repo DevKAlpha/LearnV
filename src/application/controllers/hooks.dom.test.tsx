@@ -6,10 +6,11 @@ import { useLearningJourney } from "./useLearningJourney";
 import { useWrittenSimulator } from "./useWrittenSimulator";
 import { trackLearning } from "./learningJourneyEvents";
 import { gksPlanId } from "@/domain/models/daily-plan";
+import { scopedStorageKey } from "@/infrastructure/config/app-scope";
 
-const JOURNEY_KEY = "learnv-learning-journey-v1";
-const PROGRESS_KEY = "learnv-progress-v1";
-const SIMULATOR_KEY = "learnv-written-simulator-v1";
+const JOURNEY_KEY = scopedStorageKey("learnv-learning-journey-v1");
+const PROGRESS_KEY = scopedStorageKey("learnv-progress-v1");
+const SIMULATOR_KEY = scopedStorageKey("learnv-written-simulator-v1");
 
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.useRealTimers());
@@ -80,6 +81,6 @@ describe("useLanguageTestProgress", () => {
     act(() => first.result.current.recordAttempt("en", "en-reading-01", 100, true));
     expect(second.result.current.progress.en["en-reading-01"]?.passed).toBe(true);
     expect(second.result.current.totals.en).toBe(1);
-    expect(JSON.parse(localStorage.getItem("learnv-language-tests-v1") ?? "{}").en["en-reading-01"].bestScore).toBe(100);
+    expect(JSON.parse(localStorage.getItem(scopedStorageKey("learnv-language-tests-v1")) ?? "{}").en["en-reading-01"].bestScore).toBe(100);
   });
 });

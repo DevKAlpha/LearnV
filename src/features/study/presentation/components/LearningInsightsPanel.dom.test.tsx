@@ -6,6 +6,7 @@ import { learnerModelStore } from "@/infrastructure/data/learner-model-store";
 import { learningInsightsCopy } from "@/infrastructure/i18n/learning-insights-copy";
 import { translations } from "@/infrastructure/i18n/translations";
 import { LearningInsightsPanel } from "./LearningInsightsPanel";
+import { scopedStorageKey } from "@/infrastructure/config/app-scope";
 
 vi.mock("@/application/i18n/I18nContext", () => ({ useI18n: () => ({ locale: "es", copy: translations.es }) }));
 const copy = learningInsightsCopy.es;
@@ -17,7 +18,7 @@ beforeEach(() => {
   let model = emptyLearnerModel;
   model = recordCycle(model, "2026-11-24", { cycles: 2, firstTry: 8, graded: 10, hinted: 2, sure: 6, sureRight: 3, unsure: 2, unsureRight: 1, delayed: 4, delayedKept: 3 });
   model = recordCycle(model, "2026-11-17", { cycles: 1, firstTry: 3, graded: 6, hinted: 3 });
-  localStorage.setItem("learnv-learner-model-v1", JSON.stringify(model));
+  localStorage.setItem(scopedStorageKey("learnv-learner-model-v1"), JSON.stringify(model));
   learnerModelStore.refresh();
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });

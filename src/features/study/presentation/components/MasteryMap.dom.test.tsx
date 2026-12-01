@@ -8,6 +8,7 @@ import { learnerModelStore } from "@/infrastructure/data/learner-model-store";
 import { motivationCopy } from "@/infrastructure/i18n/motivation-copy";
 import { translations } from "@/infrastructure/i18n/translations";
 import { MasteryMap } from "./MasteryMap";
+import { scopedStorageKey } from "@/infrastructure/config/app-scope";
 
 vi.mock("@/application/i18n/I18nContext", () => ({ useI18n: () => ({ locale: "es", copy: translations.es }) }));
 
@@ -19,11 +20,11 @@ const passed = { attempts: 1, bestScore: 90, lastScore: 90, passed: true, lastCo
 beforeEach(() => {
   localStorage.clear();
   // Two grammar stages passed: en-grammar-03 is open; "a or an" was practised long ago and fades.
-  localStorage.setItem("learnv-language-tests-v1", JSON.stringify({ en: { "en-grammar-01": passed, "en-grammar-02": passed }, ko: {} }));
+  localStorage.setItem(scopedStorageKey("learnv-language-tests-v1"), JSON.stringify({ en: { "en-grammar-01": passed, "en-grammar-02": passed }, ko: {} }));
   let model: LearnerModel = emptyLearnerModel;
   for (let index = 0; index < 4; index++) model = recordAnswer(model, item("en:a-an"), 1, long);
   model = reviewConcepts(model, { "en:a-an": 3 }, long);
-  localStorage.setItem("learnv-learner-model-v1", JSON.stringify(model));
+  localStorage.setItem(scopedStorageKey("learnv-learner-model-v1"), JSON.stringify(model));
   learnerModelStore.refresh();
   languageTestProgressStore.refresh();
 });

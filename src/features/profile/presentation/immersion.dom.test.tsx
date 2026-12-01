@@ -8,6 +8,7 @@ import { stickerStore } from "@/infrastructure/data/sticker-store";
 import { celebrate, earnStoredSticker } from "@/shared/effects/celebrate";
 import { EffectsPanel } from "./EffectsPanel";
 import { StickerCollection } from "./StickerCollection";
+import { scopedStorageKey } from "@/infrastructure/config/app-scope";
 
 const wrap = (node: React.ReactNode) => render(<I18nProvider><MemoryRouter>{node}</MemoryRouter></I18nProvider>);
 const status = () => document.getElementById("learnv-celebration-status");
@@ -70,7 +71,7 @@ describe("profile panels", () => {
     const sound = screen.getByRole("checkbox", { name: "Sonido" }) as HTMLInputElement;
     expect(sound.checked).toBe(false);
     fireEvent.click(sound);
-    expect(JSON.parse(localStorage.getItem("learnv-effects-v1")!)).toMatchObject({ sound: true, celebrations: true });
+    expect(JSON.parse(localStorage.getItem(scopedStorageKey("learnv-effects-v1"))!)).toMatchObject({ sound: true, celebrations: true });
   });
 
   it("shows held stickers and hints for the hidden ones", () => {
