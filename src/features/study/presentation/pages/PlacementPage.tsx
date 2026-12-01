@@ -27,7 +27,7 @@ const button = "ui-btn w-fit px-5 py-2 no-underline disabled:opacity-50";
 const primary = `${button} border-ink bg-accent text-ink`;
 const secondary = `${button} border-edge bg-paper text-fg`;
 
-function Runner({ language, banks, copy, onDone }: { language: TestLanguage; banks: ExerciseBanks; copy: Copy; onDone: (results: Results, answers: Answer[]) => void }) {
+function Runner({ language, banks, copy, onSkill, onDone }: { language: TestLanguage; banks: ExerciseBanks; copy: Copy; onSkill: (skill: PlacementSkill, passes: boolean[], answers: Answer[]) => void; onDone: () => void }) {
   const { locale } = useI18n();
   // Checkpoint items per skill (see placementItems); a skill without any is skipped.
   const bank = useMemo(() => {
@@ -43,6 +43,7 @@ function Runner({ language, banks, copy, onDone }: { language: TestLanguage; ban
   const [transcript, setTranscript] = useState(false);
   const [results, setResults] = useState<Results>({});
   const answers = useRef<Answer[]>([]);
+  const skillStart = useRef(0);
   const skill = skills[skillIndex]!;
   const checkpoints = bank[skill];
   const items = checkpoints[checkpoint]!;
@@ -63,8 +64,11 @@ function Runner({ language, banks, copy, onDone }: { language: TestLanguage; ban
     setStep(0); setFirstRight(false);
     // A miss (or the last checkpoint) ends this skill; the next skill starts from its easiest level.
     if (passed && checkpoint + 1 < checkpoints.length) { setCheckpoint(checkpoint + 1); return; }
+    // The skill ends here and is saved at once: leaving the test half-way keeps the skills already placed.
+    onSkill(skill, nextResults[skill]!, answers.current.slice(skillStart.current));
+    skillStart.current = answers.current.length;
     if (skillIndex + 1 < skills.length) { setSkillIndex(skillIndex + 1); setCheckpoint(0); return; }
-    onDone(nextResults, answers.current);
+    onDone();
   };
 
   const promptLang = helpLocaleOf(item.prompt, locale);
@@ -98,14 +102,16 @@ export function PlacementPage() {
   const [placed, setPlaced] = useState<Partial<Record<PlacementSkill, number>>>({});
   const [run, setRun] = useState(0);
 
-  const finish = (results: Results, answers: Answer[]) => {
-    const next = Object.fromEntries(PLACEMENT_SKILLS.map((skill) => [skill, placedStages(results[skill] ?? [])])) as Record<PlacementSkill, number>;
+  // Each skill is saved when it ends (unlocked stages and the learner model's priors), not only at the
+  // end of the test: a reload or a closed tab half-way loses at most the skill in progress.
+  const saveSkill = (skill: PlacementSkill, passes: boolean[], answers: Answer[]) => {
+    const stages = placedStages(passes);
     placementStore.refresh();
-    placementStore.set((state) => applyPlacement(state, language, next));
+    placementStore.set((state) => applyPlacement(state, language, { [skill]: stages }));
     savePlacementPriors(answers);
-    setPlaced(next);
-    setPhase("done");
+    setPlaced((current) => ({ ...current, [skill]: stages }));
   };
+  const finish = () => setPhase("done");
 
   return (
     <div className="page page--placement">
@@ -125,11 +131,11 @@ export function PlacementPage() {
               ))}
             </div>
             <ul className="m-0 grid gap-1 pl-5">{copy.rules.map((rule) => <li key={rule}>{rule}</li>)}</ul>
-            <button type="button" className={primary} onClick={() => { setRun(run + 1); setPhase("test"); }}>{copy.start}</button>
+            <button type="button" className={primary} onClick={() => { setRun(run + 1); setPlaced({}); setPhase("test"); }}>{copy.start}</button>
           </section>
         )}
         {phase === "test" && (banks
-          ? <Runner key={`${language}:${run}`} language={language} banks={banks} copy={copy} onDone={finish} />
+          ? <Runner key={`${language}:${run}`} language={language} banks={banks} copy={copy} onSkill={saveSkill} onDone={finish} />
           : <LoadingSkeleton label={app.common.loadingContent} lines={4} />)}
         {phase === "done" && (
           <section className={panel} aria-labelledby="placement-result" role="status">

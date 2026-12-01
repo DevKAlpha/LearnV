@@ -35,6 +35,8 @@ const DEVICE_ONLY = [
   "learnv-asset-recovery-v1",
   "learnv-gks-certification-log-v1",
   "learnv-gks-certification-backup-v1",
+  // A practice cycle half-way through: it resumes on the device where it started.
+  "learnv-cycle-session-v1",
 ] as const;
 
 /**

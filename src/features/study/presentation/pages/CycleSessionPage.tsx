@@ -20,6 +20,8 @@ import { localDateKey } from "@/domain/models/learning-journey";
 import { removedOptions, shouldAskWhy } from "@/domain/models/socratic";
 import { getLanguageStage, isLanguageStageUnlocked } from "@/infrastructure/data/language-paths";
 import { recordLearningError } from "@/infrastructure/data/learning-error-log";
+import { clearSavedCycle, readSavedCycle, writeSavedCycle } from "@/infrastructure/data/cycle-session-store";
+import type { SavedCycle } from "@/domain/models/saved-cycle";
 import { practiceTestTracks } from "@/infrastructure/data/practice-tests";
 import { withExercises } from "@/infrastructure/data/exercises/attach";
 import type { ExerciseBanks } from "@/infrastructure/data/exercises/load";
@@ -75,13 +77,18 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
 
   // Fixed for this mount: the attempt number, the day, and the learner model the plan starts from.
   const [attempt] = useState(() => (trackProgress[stage.id]?.attempts ?? 0) + 1);
+  // A cycle left half-way (reload, a tab the phone discarded, a closed browser) resumes where it stopped.
+  const [resumed] = useState(() => {
+    const saved = readSavedCycle();
+    return saved && saved.language === language && saved.stageId === stage.id && saved.attempt === attempt ? saved : null;
+  });
   const [startModel] = useState(model);
   const [now] = useState(() => new Date());
   // "Review what is fading" (mastery map, Phase 10.6): this cycle practises the fading concepts first.
   const [searchParams] = useSearchParams();
   const [focus] = useState(() => searchParams.get("focus") === "fading" ? fadingConcepts(startModel, now) : []);
   const { plan: studyPlan, setGoal: setStudyGoal } = useStudyPlan();
-  const [goal, setGoal] = useState<CycleGoal>(studyPlan.goal);
+  const [goal, setGoal] = useState<CycleGoal>(resumed?.goal ?? studyPlan.goal);
   const [timed, setTimed] = useState(false);
   const warmUpPool = useMemo(() => Object.entries(trackProgress)
     .filter(([id, entry]) => id !== stage.id && entry.attempts > 0)
@@ -89,15 +96,17 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
   const plan = useMemo(() => buildCycle({ stage, language, warmUpPool, model: startModel, goal, attempt, day: localDateKey(now), now, focus }), [stage, language, warmUpPool, startModel, goal, attempt, now, focus]);
   const inputKind = stageInputKind(stage);
 
-  const [state, dispatch] = useReducer(cycleReducer, initialCycleState);
+  const [state, dispatch] = useReducer(cycleReducer, resumed?.state ?? initialCycleState);
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(resumed?.text ?? "");
   const [speech, setSpeech] = useState<{ share: number | null; said: number; total: number } | null>(null);
   const [listenedBack, setListenedBack] = useState(false);
   const [played, setPlayed] = useState(false);
   const [transcriptUsed, setTranscriptUsed] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(0);
-  const startedAt = useRef(0);
+  const [secondsLeft, setSecondsLeft] = useState(resumed?.secondsLeft ?? 0);
+  // Time already practised before a resume still counts towards the cycle's minutes.
+  const [resumeStart] = useState(() => (resumed ? Date.now() - resumed.elapsedSeconds * 1000 : 0));
+  const startedAt = useRef(resumeStart);
   const saved = useRef(false);
   const recording = useStageRecording(language, stage.id);
 
@@ -123,6 +132,35 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
   });
   const running = state.phase === "input" || state.phase === "items" || state.phase === "apply";
 
+  // Saved on the device after every step (and the text shortly after typing stops), and at once
+  // when the tab is hidden, the page is left or the screen closes: nothing done half-way is lost.
+  const latest = useRef<SavedCycle | null>(null);
+  useEffect(() => {
+    latest.current = running ? {
+      version: 1, language, stageId: stage.id, attempt, savedAt: new Date().toISOString(),
+      elapsedSeconds: Math.round((Date.now() - startedAt.current) / 1000), secondsLeft, goal, text, state,
+    } : null;
+  });
+  useEffect(() => { if (running && latest.current) writeSavedCycle(latest.current); }, [running, state, goal]);
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setTimeout(() => { if (latest.current) writeSavedCycle(latest.current); }, 500);
+    return () => window.clearTimeout(timer);
+  }, [running, text]);
+  useEffect(() => {
+    const flush = () => { if (latest.current) writeSavedCycle(latest.current); };
+    const onHidden = () => { if (document.visibilityState === "hidden") flush(); };
+    document.addEventListener("visibilitychange", onHidden);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      document.removeEventListener("visibilitychange", onHidden);
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, []);
+  // Starting again is the learner's choice: nothing is flushed back when this cycle unmounts.
+  const startOver = () => { latest.current = null; clearSavedCycle(); onRestart(); };
+
   // Exam mode: the clock runs from the start of the cycle; at zero what was done is graded.
   useEffect(() => {
     if (!state.timed || !running) return;
@@ -140,6 +178,7 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
   useEffect(() => {
     if (state.phase !== "result" || saved.current) return;
     saved.current = true;
+    clearSavedCycle();
     recordAttempt(language, stage.id, summary.score, summary.passed);
     saveCycle(state.records, Math.round((Date.now() - startedAt.current) / 1000));
     scrollTop();
@@ -175,7 +214,7 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
     const result = checkAnswer(record.item, draft);
     const option = draft.kind === "option" ? draft.index : undefined;
     dispatch({ type: "answer", check: result, response: draftText(record.item, draft), ...(option !== undefined ? { option } : {}) });
-    if (result.correct && shouldAskWhy(record.item, plan.seed, { conceptSeen: Math.min(...record.item.concepts.map((concept) => startModel.concepts[concept]?.n ?? 0)), unsure: record.confidence === "unsure" })) dispatch({ type: "ask-why" });
+    if (result.correct && shouldAskWhy(record.item, (state.plan ?? plan).seed, { conceptSeen: Math.min(...record.item.concepts.map((concept) => startModel.concepts[concept]?.n ?? 0)), unsure: record.confidence === "unsure" })) dispatch({ type: "ask-why" });
     // A miss on a choice clears the selection, so the next try is a new decision; typed text stays to edit.
     if (!result.correct && (draft.kind === "option" || draft.kind === "reply")) setDraft(null);
   };
@@ -198,6 +237,12 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
       data-help-phase={isAdvancedStage ? "advanced" : "foundation"} data-help-timed-running={state.timed && running}>
       <LanguageCulture language={language} variant="badge" />
       {isAdvancedStage && state.phase === "plan" && <aside className="advanced-path-notice"><strong>{language === "en" ? advanced.title : advanced.koreanTitle}</strong><p>{advanced.criteria}</p><details><summary>{advanced.scope}</summary><small>{advanced.notice}</small></details></aside>}
+      {resumed && running && (
+        <p className="cycle-resumed" role="status" data-cycle-resumed>
+          <span>{copy.resumed(step, total)}</span>
+          <button type="button" onClick={startOver}>{copy.startOver}</button>
+        </p>
+      )}
       <header className="session-topbar">
         <button ref={exitButton} className="session-exit-button" type="button" aria-label={app.tests.sessionExit} onClick={() => setExitOpen(true)}><AppIcon name="close" className="app-icon--glyph" /></button>
         <div className="session-progress" role="progressbar" aria-label={app.tests.progress} aria-valuemin={0} aria-valuemax={total} aria-valuenow={step} aria-valuetext={`${step} ${app.tests.of} ${total}`}><span style={{ width: `${(step / total) * 100}%` }} /></div>

@@ -102,6 +102,9 @@ export type CycleCopy = {
 
   exitTitle: string;
   exitText: string;
+  /** A cycle left half-way resumes where it stopped (saved on the device). */
+  resumed: (step: number, total: number) => string;
+  startOver: string;
   keepPractising: string;
   leave: string;
 };
@@ -206,7 +209,9 @@ const es: CycleCopy = {
   reviewTitle: "Repasa cada ítem",
 
   exitTitle: "¿Salir de la práctica?",
-  exitText: "Tus respuestas y tu grabación de este ciclo no se guardarán.",
+  exitText: "Tus respuestas quedan guardadas en este dispositivo: al volver a esta etapa sigues donde lo dejaste. La grabación de voz no se guarda.",
+  resumed: (step, total) => `Sigues donde lo dejaste: paso ${step} de ${total}. Tus respuestas estaban guardadas en este dispositivo.`,
+  startOver: "Empezar de nuevo",
   keepPractising: "Seguir practicando",
   leave: "Salir",
 };
@@ -311,7 +316,9 @@ const en: CycleCopy = {
   reviewTitle: "Review each item",
 
   exitTitle: "Leave this practice?",
-  exitText: "Your answers and recording from this cycle are not saved.",
+  exitText: "Your answers stay saved on this device: come back to this stage to pick up where you left off. The voice recording is not kept.",
+  resumed: (step, total) => `Picking up where you left off: step ${step} of ${total}. Your answers were saved on this device.`,
+  startOver: "Start again",
   keepPractising: "Keep practising",
   leave: "Leave",
 };
@@ -416,7 +423,9 @@ const ko: CycleCopy = {
   reviewTitle: "항목별 복습",
 
   exitTitle: "연습을 그만둘까요?",
-  exitText: "이번 사이클의 답과 녹음은 저장되지 않아요.",
+  exitText: "답은 이 기기에 저장돼요. 이 단계로 돌아오면 멈춘 곳부터 이어서 할 수 있어요. 음성 녹음은 저장되지 않아요.",
+  resumed: (step, total) => `멈춘 곳부터 이어서 해요: ${total}단계 중 ${step}단계. 답은 이 기기에 저장되어 있었어요.`,
+  startOver: "처음부터 다시",
   keepPractising: "계속 연습",
   leave: "나가기",
 };

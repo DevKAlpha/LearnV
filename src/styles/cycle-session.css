@@ -47,6 +47,11 @@
   cursor: pointer;
 }
 .cycle-confidence button[aria-pressed="true"] { background: var(--test-soft); box-shadow: 3px 3px 0 var(--ink); }
+/* A cycle resumed after a reload or a closed tab: where it stopped, and a way to start again. */
+.cycle-resumed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; padding: 10px 14px; border: 2px dashed var(--color-border-strong); border-radius: var(--radius-md); background: var(--test-soft); color: var(--fg); font-size: var(--text-sm); line-height: 1.4; }
+.cycle-resumed span { flex: 1 1 220px; font-weight: 700; }
+.cycle-resumed button { min-height: 44px; padding: 6px 14px; border: 2px solid var(--color-border-strong); border-radius: var(--radius-pill); background: var(--paper); color: var(--fg); font: inherit; font-weight: 800; cursor: pointer; }
+.cycle-resumed button:focus-visible { outline: 3px solid var(--test-accent); outline-offset: 3px; }
 
 /* Option states: tried and removed stay in place, struck through; the answer is marked once solved. */
 .answer-option--tried strong, .answer-option--removed strong { text-decoration: line-through; }
