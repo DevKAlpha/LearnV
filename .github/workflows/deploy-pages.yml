@@ -76,7 +76,7 @@ jobs:
       - name: Pin inline scripts and drop source maps in every published page
         run: node scripts/csp.mjs dist && node scripts/strip-sourcemaps.mjs dist
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
