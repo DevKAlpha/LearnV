@@ -5,6 +5,9 @@ const version = readFileSync(new URL("../VERSION", import.meta.url), "utf8").tri
 const base = process.env.BASE_SHA;
 const head = process.env.HEAD_SHA;
 const pullRequestTitle = process.env.PR_TITLE ?? "";
+// An interim production deploy (docs/RELEASES.md): the published version stays as it is.
+const INTERIM = "[sin-version]";
+const interim = pullRequestTitle.includes(INTERIM);
 
 if (!base || !head) {
   console.error("BASE_SHA and HEAD_SHA are required to validate release commits.");
@@ -17,7 +20,16 @@ const versionCommits = git("log", "--reverse", "--format=%H", `${base}..${head}`
   .filter(Boolean);
 
 if (versionCommits.length === 0) {
-  console.error("The release candidate must include a commit that creates or updates VERSION.");
+  if (interim) {
+    console.log(`Interim deploy without a new version: the published version stays ${version}.`);
+    process.exit(0);
+  }
+  console.error(`The release candidate must include a commit that creates or updates VERSION (or ${INTERIM} in the Pull Request title for an interim deploy).`);
+  process.exit(1);
+}
+
+if (interim) {
+  console.error(`A Pull Request marked ${INTERIM} cannot change VERSION: open a versioned release instead.`);
   process.exit(1);
 }
 
