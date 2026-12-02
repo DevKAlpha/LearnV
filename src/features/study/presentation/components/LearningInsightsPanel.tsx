@@ -30,7 +30,7 @@ export function LearningInsightsPanel({ dailySeconds }: { dailySeconds: Readonly
   const doubtful = insights.calibration.unsure.total >= ENOUGH && unsure! >= 70 ? copy.underconfident : null;
 
   return (
-    <section className="ui-panel my-4 gap-3 p-[clamp(16px,4vw,28px)] text-left" aria-labelledby="learning-insights-title" data-learning-insights>
+    <section className="ui-panel my-3 gap-3 p-[clamp(14px,3vw,22px)] text-left" aria-labelledby="learning-insights-title" data-learning-insights>
       <div className="grid gap-1">
         <span className="eyebrow">{copy.kicker}</span>
         <h2 id="learning-insights-title" className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{copy.title}</h2>

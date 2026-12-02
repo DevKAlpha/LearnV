@@ -47,7 +47,7 @@ export function RemindersPanel() {
   const toggle = (key: keyof CalendarParts) => setParts((current) => ({ ...current, [key]: !current[key] }));
 
   return (
-    <section className="ui-panel my-4 gap-3 p-[clamp(16px,4vw,28px)] text-left" aria-labelledby="reminders-title">
+    <section className="ui-panel my-3 gap-3 p-[clamp(14px,3vw,22px)] text-left" aria-labelledby="reminders-title">
       <div className="grid gap-1">
         <h2 id="reminders-title" className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{copy.title}</h2>
         <p className="m-0 text-[0.95rem] leading-relaxed">{copy.intro}</p>

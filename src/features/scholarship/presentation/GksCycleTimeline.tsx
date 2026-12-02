@@ -21,30 +21,33 @@ export function GksCycleTimeline() {
   const format = (date: string) => new Intl.DateTimeFormat(dateLocales[locale], { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
 
   return (
-    <section className="grid gap-3" aria-labelledby="gks-cycle-timeline-title">
-      <GksCycleCard />
-      <fieldset className="m-0 flex flex-wrap items-center gap-2 border-0 p-0">
-        <legend className="mb-1 font-extrabold">{copy.statusLabel}</legend>
-        {(["preparing", "applied"] as const).map((status) => (
-          <label key={status} className={`ui-chip gap-2 font-bold ${cycle.status === status ? "border-ink bg-accent text-ink" : "border-edge bg-paper text-fg"}`}>
-            <input className="sr-only" type="radio" name="gks-application-status" checked={cycle.status === status} onChange={() => update({ applicationStatus: status })} />
-            {status === "preparing" ? copy.preparing : copy.applied}
-          </label>
-        ))}
-      </fieldset>
-      <div className="ui-panel gap-2 p-[clamp(16px,3.5vw,24px)]">
+    // Wide screens: where you are and your status on the left, the whole timeline beside them.
+    <section className="grid gap-3 min-[1100px]:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] min-[1100px]:items-start" aria-labelledby="gks-cycle-timeline-title">
+      <div className="grid content-start gap-3">
+        <GksCycleCard />
+        <fieldset className="m-0 flex flex-wrap items-center gap-2 border-0 p-0">
+          <legend className="mb-1 font-extrabold">{copy.statusLabel}</legend>
+          {(["preparing", "applied"] as const).map((status) => (
+            <label key={status} className={`ui-chip gap-2 font-bold ${cycle.status === status ? "border-ink bg-accent text-ink" : "border-edge bg-paper text-fg"}`}>
+              <input className="sr-only" type="radio" name="gks-application-status" checked={cycle.status === status} onChange={() => update({ applicationStatus: status })} />
+              {status === "preparing" ? copy.preparing : copy.applied}
+            </label>
+          ))}
+        </fieldset>
+      </div>
+      <div className="ui-panel gap-2 p-[clamp(14px,3vw,20px)]">
         <h3 id="gks-cycle-timeline-title" className="m-0 text-lg">{copy.timelineTitle} · {copy.cycle(cycle.entryYear)}</h3>
-        <ol className="m-0 grid list-none gap-2 p-0">
+        <ol className="m-0 grid list-none gap-1.5 p-0">
           {cycle.timeline.map((milestone) => {
             const current = milestone.phase === cycle.phase;
             const past = milestone.end < cycle.today && !current;
             return (
-              <li key={milestone.phase} aria-current={current ? "step" : undefined} className={`grid gap-0.5 rounded-2xl border-2 px-3 py-2 ${current ? "border-ink bg-accent text-ink" : past ? "border-current/20 opacity-70" : "border-current/30"}`}>
+              <li key={milestone.phase} aria-current={current ? "step" : undefined} className={`grid gap-0.5 rounded-2xl border-2 px-3 py-1.5 ${current ? "border-ink bg-accent text-ink" : past ? "border-current/20 opacity-70" : "border-current/30"}`}>
                 <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <strong>{copy.phases[milestone.phase].title}{current ? ` · ${copy.here}` : ""}</strong>
                   <small>{format(milestone.start)} – {format(milestone.end)} · {milestone.estimated ? copy.estimated : copy.confirmed}</small>
                 </span>
-                <span className="text-[0.95rem]">{copy.phases[milestone.phase].text}</span>
+                <span className="text-sm leading-snug">{copy.phases[milestone.phase].text}</span>
               </li>
             );
           })}

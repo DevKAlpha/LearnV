@@ -60,7 +60,7 @@ export function MasteryMap({ language }: { language: TestLanguage }) {
   const buddy = companionState({ place: "mastery", mastered: totals.mastered, fading: totals.fading });
 
   return (
-    <section id="mastery-map" className="ui-panel my-4 gap-3 p-[clamp(16px,4vw,28px)] text-left" aria-labelledby={titleId} data-mastery-map={language}>
+    <section id="mastery-map" className="ui-panel my-3 gap-3 p-[clamp(14px,3vw,22px)] text-left" aria-labelledby={titleId} data-mastery-map={language}>
       <div className="grid gap-1">
         <span className="eyebrow">{copy.kicker}</span>
         <h2 id={titleId} className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{copy.title(copy.languages[language])}</h2>

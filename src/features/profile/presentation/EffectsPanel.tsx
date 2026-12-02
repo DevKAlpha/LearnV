@@ -24,7 +24,7 @@ export function EffectsPanel() {
   );
 
   return (
-    <section className="ui-panel my-4 gap-3 p-[clamp(16px,4vw,28px)] text-left" aria-labelledby="effects-title" data-effects-panel>
+    <section className="ui-panel my-3 gap-3 p-[clamp(14px,3vw,22px)] text-left" aria-labelledby="effects-title" data-effects-panel>
       <div className="grid gap-1">
         <span className="eyebrow">{copy.kicker}</span>
         <h2 id="effects-title" className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{copy.title}</h2>

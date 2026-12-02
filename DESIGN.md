@@ -202,13 +202,13 @@ axe comprueba `color-contrast` en las 15 rutas y en los dos temas. Donde axe no 
 
 **The Right Lang Rule.** El texto en inglés o coreano lleva su `lang`, para que voz, fuente y separación de palabras sean correctas.
 
-**The Desktop Root Rule.** Entre 900 y 1599 px la raíz mide `clamp(18px, 1.25vw, 19px)`: todo lo que se mide en `rem` (y los tokens `--text-*`) crece en escritorio para leer mejor. El chrome (navegación, marca, selector de idioma) usa `px` a propósito para no crecer. Nunca conviertas esos `px` en `rem` ni en tokens `--text-*`.
+**The Desktop Root Rule.** Entre 900 y 1599 px la raíz mide `clamp(16px, 1.1vw, 17px)` y desde 1600 px se queda en 17 px: el escritorio lee un poco más grande que el móvil, pero el ancho extra va al contenido (página hasta 1320 px), no a agrandarlo todo. Densidad compacta desde 2026-12: la pantalla muestra más sin perder legibilidad. El chrome (navegación, marca, selector de idioma) usa `px` a propósito para no crecer. Nunca conviertas esos `px` en `rem` ni en tokens `--text-*`.
 
 ## Layout
 
 - **Mobile-first, con app shell centrado** (máximo 1280 px hoy), navegación inferior flotante en móvil y chrome superior desde 900 px.
-- **Ritmo de espaciado** en múltiplos de 4 (4, 8, 12, 16, 24). Los paneles respiran con `clamp(16px, 4vw, 28px)`.
-- **Una columna en móvil.** Las rejillas de tarjetas (tomos, pegatinas, plan) pasan a 2–3 columnas cuando caben.
+- **Ritmo de espaciado** en múltiplos de 4 (4, 8, 12, 16, 24). Las secciones de una página se separan con `--section-gap: clamp(1rem, 2.2vw, 1.5rem)` y los paneles respiran con `clamp(14px, 3vw, 22px)`.
+- **Una columna en móvil, sin cajas vacías.** Las rejillas de tarjetas pasan a 2–3 columnas cuando caben; en escritorio, las páginas largas reparten sus paneles en dos columnas (Inicio, Perfil, ciclo de Beca). Lo bloqueado o pendiente se muestra en una línea (candado y texto) o en un desplegable, nunca como un hueco del tamaño de una ilustración. En móvil, las colecciones largas de tarjetas iguales (recursos) son una fila deslizable.
 - **Herramientas flotantes** (tablero, biblioteca, chat) en una pila a la derecha.
 - **Safe areas** con `max(14px, env(safe-area-inset-*))` en todo lo que es fijo.
 - **Fase 9:** los breakpoints se reducen a un conjunto canónico mobile-first, las piezas que viven en columnas variables usan container queries, y las pantallas grandes aprovechan el ancho sin estirar la medida de lectura.

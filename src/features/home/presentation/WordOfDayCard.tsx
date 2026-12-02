@@ -44,7 +44,7 @@ export function WordOfDayCard() {
   if (!ko || !en) return null;
 
   return (
-    <section className="ui-panel my-4 gap-3 p-[clamp(16px,4vw,28px)] text-left" aria-labelledby="word-of-day-title" data-word-of-day>
+    <section className="ui-panel my-3 gap-3 p-[clamp(14px,3vw,22px)] text-left" aria-labelledby="word-of-day-title" data-word-of-day>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="grid gap-1">
           <span className="eyebrow">{copy.kicker}</span>

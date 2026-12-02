@@ -32,7 +32,7 @@ const QUIZ_POOL = [..."가나다라마바사아자차카타파하고노도로모
 const QUIZ_LENGTH = 8;
 
 // One flexible column: a wide child (the keyboard) shrinks instead of pushing the panel past the screen.
-const section = "ui-panel grid-cols-[minmax(0,1fr)] gap-3 p-[clamp(16px,4vw,28px)]";
+const section = "ui-panel grid-cols-[minmax(0,1fr)] gap-3 p-[clamp(14px,3vw,22px)]";
 const heading = "m-0 text-[clamp(1.25rem,4vw,1.6rem)] leading-tight";
 const tile = "grid min-h-20 min-w-0 cursor-pointer place-items-center gap-0.5 rounded-2xl border-2 px-2 py-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current";
 const button = "ui-btn px-5 py-2 disabled:opacity-50";

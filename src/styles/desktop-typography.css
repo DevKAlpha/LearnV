@@ -6,7 +6,7 @@
   }
 
   .app-shell {
-    --desktop-copy-size: max(16px, 0.85rem);
+    --desktop-copy-size: max(15px, 0.85rem);
     --desktop-detail-size: max(14px, 0.74rem);
     --desktop-caption-size: max(12px, 0.65rem);
   }
@@ -26,7 +26,7 @@
   }
 
   .app-shell .page :is(.hero-copy, .page-header, .profile-hero) p {
-    font-size: max(17px, 0.95rem);
+    font-size: max(16px, 0.9rem);
   }
 
   .app-shell .page small {

@@ -43,7 +43,7 @@ export function AccountSyncPanel({ locale }: { locale: Locale }) {
   const when = meta.lastSyncAt ? new Intl.DateTimeFormat(dateLocales[locale], { dateStyle: "medium", timeStyle: "short" }).format(new Date(meta.lastSyncAt)) : null;
 
   return (
-    <section className="ui-panel my-4 gap-3 p-[clamp(16px,4vw,28px)] text-left" aria-labelledby={`${ids}-title`}>
+    <section className="ui-panel my-3 gap-3 p-[clamp(14px,3vw,22px)] text-left" aria-labelledby={`${ids}-title`}>
       <div className="grid gap-1">
         <h2 id={`${ids}-title`} className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{copy.title}</h2>
         <p className="m-0 text-[0.95rem] leading-relaxed">{copy.intro}</p>
