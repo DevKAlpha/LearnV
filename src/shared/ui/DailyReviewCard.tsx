@@ -18,7 +18,7 @@ export function DailyReviewCard({ tools = false }: { tools?: boolean }) {
   const { summary } = useReviewDeck(reviewDeck);
   const pending = summary.due + summary.fresh;
   return (
-    <section className="ui-panel my-4 gap-2.5 p-[clamp(16px,3.5vw,24px)] text-left" aria-labelledby="daily-review-title">
+    <section className="ui-panel my-3 gap-2.5 p-[clamp(14px,3vw,20px)] text-left" aria-labelledby="daily-review-title">
       <span className="eyebrow">{copy.todayKicker}</span>
       <h2 id="daily-review-title" className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">
         {pending > 0 ? copy.pending(summary.due, summary.fresh) : copy.upToDate}

@@ -164,7 +164,7 @@
 @media (hover: hover) {
   .gks-priority a:hover span { transform: translateX(3px); }
 }
-.gks-priority-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.gks-priority-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
 .gks-change-alert {
   display: grid;
   gap: 3px;
@@ -379,4 +379,9 @@
   .gks-progressive-stage__summary > span { justify-content: space-between; }
   .gks-progressive-stage__summary > span > b { white-space: normal; }
   .gks-progressive-stage > :is(.gks-certifications, .gks-video-slider) { padding: 12px; }
+}
+
+/* Wide screens: the scholarship page takes the same width as the other pages instead of an 860px column. */
+@media (min-width: 1100px) {
+  :root .app-shell .page.page--gks-radar { width: min(100%, var(--desktop-page-max-width)); max-width: var(--desktop-page-max-width); }
 }

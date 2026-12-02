@@ -48,10 +48,10 @@
    avoiding stacks of live filters while scrolling on mobile. */
 :root[data-theme="light"] :is(.app-chrome, .app-toolbar, .language-switcher, .bottom-nav) {
   border-color: var(--glass-border);
-  background: linear-gradient(145deg, rgba(255, 253, 248, 0.88), rgba(255, 245, 223, 0.8));
+  background: linear-gradient(145deg, #fffdf8, #fff5df);
   box-shadow: var(--glass-highlight), var(--light-glass-shadow);
-  -webkit-backdrop-filter: var(--theme-glass-filter);
-  backdrop-filter: var(--theme-glass-filter);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 :root[data-theme="light"] :is(.theme-toggle, .app-guide-trigger, .brand-mark) {

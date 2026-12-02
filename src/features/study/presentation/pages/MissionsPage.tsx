@@ -17,7 +17,7 @@ type Copy = MotivationCopy["missions"];
 // Story 63: the AI tutor, after a first check, in builds with an account API (the checks already ask the offline questions).
 const SocraticTutorPanel = lazy(() => import("@/shared/ui/SocraticTutorPanel").then((module) => ({ default: module.SocraticTutorPanel })));
 const NO_STEPS: never[] = [];
-const panel = "ui-panel gap-3 p-[clamp(16px,4vw,28px)] text-left";
+const panel = "ui-panel gap-3 p-[clamp(14px,3vw,22px)] text-left";
 const button = "ui-btn inline-flex items-center gap-2 px-4";
 const dateFormat = (locale: string, iso: string) => new Intl.DateTimeFormat({ es: "es-ES", en: "en-GB", ko: "ko-KR" }[locale], { dateStyle: "medium" }).format(new Date(iso));
 
@@ -62,7 +62,7 @@ function MissionList({ copy, locale }: { copy: Copy; locale: HelpLocale }) {
   return (
     <div className="grid gap-4">
       <p className="m-0 flex flex-wrap items-center gap-3">
-        {next && <Link className={`${button} border-ink bg-accent text-ink no-underline`} to={`/study/missions/${next.id}`}>{copy.nextShort}<span className="sr-only">: {helpText(next.title, locale)}</span><span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>}
+        {next && <Link className={`${button} border-ink bg-accent text-ink no-underline max-[359px]:max-w-[calc(100%-64px)]`} to={`/study/missions/${next.id}`}>{copy.nextShort}<span className="sr-only">: {helpText(next.title, locale)}</span><span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>}
         <span className="count-pill">{copy.count(stamped, missions.length)}</span>
       </p>
       {(["en", "ko"] as const).map((language) => (

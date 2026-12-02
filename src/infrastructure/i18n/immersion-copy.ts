@@ -7,7 +7,7 @@ type Sticker = { name: string; hint: string };
 
 export type ImmersionCopy = {
   volumes: { kicker: string; locked: string; open: string; items: Record<VolumeId, Volume> };
-  stickers: { kicker: string; title: string; intro: string; count: (held: number, total: number) => string; locked: string; earnedOn: (date: string) => string; items: Record<StickerId, Sticker> };
+  stickers: { kicker: string; title: string; intro: string; count: (held: number, total: number) => string; locked: string; toFind: (count: number) => string; earnedOn: (date: string) => string; items: Record<StickerId, Sticker> };
   word: { kicker: string; title: string; listen: (word: string) => string; korean: string; english: string; practice: string };
   calendar: { kicker: string; today: string; inDays: (days: number) => string; lesson: string; listen: (text: string) => string; note: string; earned: string };
   effects: { kicker: string; title: string; intro: string; celebrations: string; celebrationsHint: string; sound: string; vibration: string; vibrationHint: string; seasonal: string; cursor: string; cursorHint: string; reducedMotion: string; preview: string };
@@ -32,6 +32,7 @@ export const immersionCopy: Record<Locale, ImmersionCopy> = {
       intro: "Se ganan practicando, en fechas señaladas de Corea y buscando algún secreto.",
       count: (held, total) => `${held} de ${total}`,
       locked: "Por descubrir",
+      toFind: (count) => `${count} por descubrir: cómo conseguirlas`,
       earnedOn: (date) => `Conseguida el ${date}`,
       items: {
         "hangul-first": { name: "Primera frase", hint: "Supera una etapa de escritura en coreano." },
@@ -107,6 +108,7 @@ export const immersionCopy: Record<Locale, ImmersionCopy> = {
       intro: "Earn them by practising, on special Korean dates and by finding a secret or two.",
       count: (held, total) => `${held} of ${total}`,
       locked: "Still hidden",
+      toFind: (count) => `${count} still to find: how to earn them`,
       earnedOn: (date) => `Earned on ${date}`,
       items: {
         "hangul-first": { name: "First sentence", hint: "Pass a Korean writing stage." },
@@ -182,6 +184,7 @@ export const immersionCopy: Record<Locale, ImmersionCopy> = {
       intro: "연습하거나, 한국의 특별한 날에 들르거나, 숨은 비밀을 찾으면 받을 수 있어요.",
       count: (held, total) => `${total}개 중 ${held}개`,
       locked: "아직 숨어 있어요",
+      toFind: (count) => `아직 찾지 못한 ${count}개: 얻는 방법`,
       earnedOn: (date) => `${date}에 받음`,
       items: {
         "hangul-first": { name: "첫 문장", hint: "한국어 쓰기 단계를 통과하세요." },

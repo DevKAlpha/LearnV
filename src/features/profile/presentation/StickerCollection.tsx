@@ -20,7 +20,7 @@ export function StickerCollection({ longestStreak }: { longestStreak: number }) 
   const dateFormat = new Intl.DateTimeFormat({ es: "es-ES", en: "en-GB", ko: "ko-KR" }[locale], { dateStyle: "medium" });
 
   return (
-    <section className="ui-panel my-4 gap-3 p-[clamp(16px,4vw,28px)] text-left" aria-labelledby="stickers-title" data-sticker-collection>
+    <section className="ui-panel my-3 gap-3 p-[clamp(14px,3vw,22px)] text-left" aria-labelledby="stickers-title" data-sticker-collection>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="grid gap-1">
           <span className="eyebrow">{copy.kicker}</span>
@@ -29,20 +29,35 @@ export function StickerCollection({ longestStreak }: { longestStreak: number }) 
         <span className="count-pill">{copy.count(held.size, stickerIds.length)}</span>
       </div>
       <p className="m-0 text-[0.95rem] leading-relaxed">{copy.intro}</p>
-      <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3 p-0">
-        {stickerIds.map((id) => {
-          const sticker = copy.items[id];
-          const owned = held.has(id);
-          const date = held.get(id);
-          return (
-            <li key={id} className={`grid content-start justify-items-center gap-1 rounded-2xl border-2 p-3 text-center ${owned ? "border-edge bg-cream" : "border-dashed border-current/40"}`} data-sticker={id} data-held={owned}>
-              <span aria-hidden="true" className={`grid size-16 place-items-center rounded-full border-2 text-xl font-black ${owned ? "-rotate-6 border-ink bg-accent text-ink shadow-[3px_3px_0_var(--edge)]" : "border-dashed border-current/50 text-fg"}`} lang={owned ? "ko" : undefined}>{owned ? FACES[id] : "?"}</span>
-              <strong className="leading-tight">{owned ? sticker.name : copy.locked}</strong>
-              <small className="text-xs leading-snug">{owned ? (date ? copy.earnedOn(dateFormat.format(new Date(date))) : sticker.hint) : sticker.hint}</small>
-            </li>
-          );
-        })}
-      </ul>
+      {/* Held stickers show as stickers; the ones still to find fold into a short list of how to earn them. */}
+      {held.size > 0 && (
+        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2 p-0">
+          {stickerIds.filter((id) => held.has(id)).map((id) => {
+            const sticker = copy.items[id];
+            const date = held.get(id);
+            return (
+              <li key={id} className="grid content-start justify-items-center gap-1 rounded-2xl border-2 border-edge bg-cream p-2.5 text-center" data-sticker={id} data-held="true">
+                <span aria-hidden="true" className="grid size-12 -rotate-6 place-items-center rounded-full border-2 border-ink bg-accent text-lg font-black text-ink shadow-[3px_3px_0_var(--edge)]" lang="ko">{FACES[id]}</span>
+                <strong className="text-sm leading-tight">{sticker.name}</strong>
+                <small className="text-xs leading-snug">{date ? copy.earnedOn(dateFormat.format(new Date(date))) : sticker.hint}</small>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {held.size < stickerIds.length && (
+        <details className="rounded-2xl border-2 border-dashed border-current/40">
+          <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-extrabold">{copy.toFind(stickerIds.length - held.size)}</summary>
+          <ul className="m-0 grid list-none gap-x-4 gap-y-1.5 px-3 pb-3 sm:grid-cols-2">
+            {stickerIds.filter((id) => !held.has(id)).map((id) => (
+              <li key={id} className="flex items-start gap-2 text-xs leading-snug" data-sticker={id} data-held="false">
+                <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full border-2 border-dashed border-current/50 font-black">?</span>
+                <span className="pt-0.5">{copy.items[id].hint}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </section>
   );
 }

@@ -1,7 +1,7 @@
 /* TestPathPage.tsx only. Phase 9.5 moved these rules out of app.css: each selector needs a class that
    only this lazy screen renders, so the startup stylesheet no longer carries them. The sheet is
    imported first in TestPathPage.tsx, after app.css and before the screen's own sheets, as before. */
-.test-skill-sections { display: grid; gap: 54px; margin-top: 44px; }
+.test-skill-sections { display: grid; gap: 34px; margin-top: 28px; }
 .test-skill-header { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 13px; padding: 16px; border: 1.5px solid var(--ink); border-radius: 22px; background: rgba(255,255,255,0.5); box-shadow: var(--glass-highlight), 4px 5px 0 var(--ink); }
 .test-skill-header h2 { margin: 3px 0 4px; font-size: 1.15rem; }
 .test-path-expand { width: 100%; min-height: 46px; margin-top: 16px; border: 1.5px solid var(--ink); border-radius: 15px; background: rgba(255,255,255,0.66); color: inherit; font-size: var(--text-xs); font-weight: 900; cursor: pointer; }
@@ -52,8 +52,8 @@
 .test-map {
   position: relative;
   display: grid;
-  gap: 34px;
-  margin-top: 42px;
+  gap: 26px;
+  margin-top: 28px;
   padding: 6px 0 12px;
 }
 .test-map::before {

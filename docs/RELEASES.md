@@ -47,6 +47,16 @@ El commit que crea o modifica `VERSION`, todos los commits posteriores de esa ca
 
 Los commits anteriores a la apertura formal del ciclo no necesitan esa marca.
 
+## Despliegue sin versión nueva
+
+Cuando hay cambios listos para producción pero la siguiente versión aún no está cerrada, se despliegan sin tocar `VERSION`:
+
+1. El cambio sigue el flujo normal: Pull Request a `prerelease` y después de `prerelease` a `main`.
+2. El título del Pull Request a `main` lleva `[sin-version]`.
+3. La compuerta ejecuta arquitectura, pruebas, build y la validación de `VERSION`. Solo omite la exigencia de un commit de versión.
+4. Un Pull Request marcado `[sin-version]` no puede cambiar `VERSION`.
+5. No se crea etiqueta ni GitHub Release: la última versión publicada sigue siendo la que diga `VERSION`.
+
 ## Paso a producción
 
 1. Confirmar que el artefacto de `prerelease` pasó la revisión manual móvil.

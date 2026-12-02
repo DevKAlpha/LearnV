@@ -14,8 +14,8 @@ export function MissionsEntry() {
   const stamps = useMissionStamps();
   const stamped = missions.filter((mission) => stamps[mission.id]).length;
   return (
-    <section className="ui-panel my-4 gap-3 p-[clamp(16px,4vw,28px)] text-left sm:grid-cols-[minmax(0,220px)_1fr] sm:items-center" aria-labelledby="missions-entry-title" data-missions-entry>
-      <SceneArt scene="reader" className="h-auto w-full max-w-56 rounded-2xl" />
+    <section className="ui-panel my-3 gap-3 p-[clamp(14px,3vw,22px)] text-left sm:grid-cols-[minmax(0,220px)_1fr] sm:items-center" aria-labelledby="missions-entry-title" data-missions-entry>
+      <SceneArt scene="reader" className="h-28 w-auto rounded-2xl sm:h-auto sm:w-full sm:max-w-56" />
       <div className="grid gap-2">
         <span className="eyebrow">{copy.entry.kicker}</span>
         <h2 id="missions-entry-title" className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{copy.entry.title}</h2>
