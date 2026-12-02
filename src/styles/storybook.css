@@ -83,7 +83,7 @@
 .app-shell--storybook .task-card--priority { border-left: 5px solid var(--purple); }
 .app-shell--storybook .test-skill-header { border-radius: 5px 18px 18px 5px; border-left: 4px solid var(--test-accent); box-shadow: var(--story-shadow); }
 /* Paper surfaces replace the most expensive always-composited glass, not its identity. */
-:root .app-shell--storybook .bottom-nav { border-radius: 15px; background: color-mix(in srgb, var(--paper) 94%, transparent); box-shadow: 0 5px 16px rgba(40,22,32,.12); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); will-change: auto; }
+:root .app-shell--storybook .bottom-nav { border-radius: 15px; background: var(--paper); box-shadow: 0 5px 16px rgba(40,22,32,.12); -webkit-backdrop-filter: none; backdrop-filter: none; will-change: auto; }
 :root .app-shell--storybook .bottom-nav::before,
 :root .app-shell--storybook .bottom-nav::after { content: none; }
 :root .app-shell--storybook .nav-active-pill { border-radius: 9px; box-shadow: inset 0 -3px 0 var(--yellow); }
