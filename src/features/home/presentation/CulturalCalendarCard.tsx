@@ -40,7 +40,7 @@ export function CulturalCalendarCard() {
   };
 
   return (
-    <section className="ui-panel my-4 gap-3 p-[clamp(16px,4vw,28px)] text-left" aria-labelledby="culture-calendar-title" data-culture-calendar={festival.id}>
+    <section className="ui-panel my-3 gap-3 p-[clamp(14px,3vw,22px)] text-left" aria-labelledby="culture-calendar-title" data-culture-calendar={festival.id}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
           <span className="eyebrow">{copy.kicker} · {when}</span>

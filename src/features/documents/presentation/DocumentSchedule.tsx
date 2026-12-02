@@ -40,23 +40,23 @@ export function DocumentSchedule({ completed, labels }: Props) {
   };
 
   return (
-    <section className="ui-panel my-4 gap-3 p-[clamp(16px,4vw,28px)] text-left" aria-labelledby="document-schedule-title">
+    <section className="ui-panel my-3 gap-3 p-[clamp(14px,3vw,22px)] text-left" aria-labelledby="document-schedule-title">
       <div className="grid gap-1">
         <h2 id="document-schedule-title" className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{copy.deadlineTitle(cycle.entryYear)}</h2>
         <p className="m-0 text-[0.95rem] leading-relaxed">{copy.deadlineText(format(cycle.submissionDeadline))}</p>
       </div>
-      <ul className="m-0 grid list-none gap-2 p-0">
+      <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
         {pending.map(({ document, start }) => {
           const onBoard = board.board.tasks.some((task) => task.id === `gks-doc-${document.id}-${cycle.entryYear}`);
           return (
             <li key={document.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-current/25 px-3 py-2">
-              <span className="grid">
+              <span className="grid min-w-0 flex-[1_1_9rem] leading-snug">
                 <strong>{labels[document.id] ?? document.id}</strong>
                 <small>{copy.startBy(format(start))}</small>
               </span>
               <button
                 type="button"
-                className={`ui-btn px-4 ${onBoard ? "border-edge bg-paper text-fg opacity-80" : "border-ink bg-accent text-ink"}`}
+                className={`ui-btn shrink-0 px-3 text-sm ${onBoard ? "border-edge bg-paper text-fg opacity-80" : "border-ink bg-accent text-ink"}`}
                 disabled={onBoard || full}
                 onClick={() => add(document.id, start)}
               >

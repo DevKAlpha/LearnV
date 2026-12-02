@@ -35,7 +35,7 @@ export function WeeklySummaryCard({ journey }: { journey: LearningJourneyState }
     return parts ? [copy.week.nextStage(copy.languages[language], parts.order, copy.skills[parts.skill])] : [];
   });
   return (
-    <section className="ui-panel my-4 gap-3 p-[clamp(16px,4vw,28px)] text-left" aria-labelledby="weekly-summary-title">
+    <section className="ui-panel my-3 gap-3 p-[clamp(14px,3vw,22px)] text-left" aria-labelledby="weekly-summary-title">
       <div className="grid gap-1">
         <span className="eyebrow">{copy.week.kicker}</span>
         <h2 id="weekly-summary-title" className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{copy.week.title}</h2>

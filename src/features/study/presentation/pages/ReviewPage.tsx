@@ -21,7 +21,7 @@ type Outcome = { correct: boolean; transcriptUsed?: boolean };
 const button = "ui-btn px-5 py-2 disabled:opacity-50";
 const primary = `${button} border-ink bg-accent text-ink`;
 const secondary = `${button} border-edge bg-paper text-fg`;
-const panel = "ui-panel gap-3 p-[clamp(16px,4vw,28px)]";
+const panel = "ui-panel gap-3 p-[clamp(14px,3vw,22px)]";
 /** Speech synthesis is needed for dictation; without it those cards are left out. */
 const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
 

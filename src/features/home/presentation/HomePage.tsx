@@ -40,7 +40,7 @@ export function HomePage({ score, progress, toggleTask, learning }: Props) {
   // Below the fold: the companion's island waits until the cover art has painted (Phase 10.9).
   const [motivationReady, setMotivationReady] = useState(false);
   useEffect(() => afterHeroPaint(() => setMotivationReady(true)), []);
-  const motivationSlot = <div style={{ minHeight: 320 }} aria-hidden="true" data-visual-pending="true" />;
+  const motivationSlot = <div style={{ minHeight: 320 }} aria-hidden="true" data-visual-pending="true" data-home-slot />;
   const reminderStage = getReminderStage(score, plan.done, plan.total);
   const reminderText = copy.home.reminderStages[reminderStage];
   const dateLocale = { es: "es-ES", en: "en-GB", ko: "ko-KR" }[locale];

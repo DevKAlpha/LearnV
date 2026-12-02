@@ -18,7 +18,7 @@ export function GksCycleCard() {
   const target = ACTION_ROUTES[cycle.action];
   const external = target.startsWith("https://");
   return (
-    <section className="ui-panel my-4 gap-2 p-[clamp(16px,3.5vw,24px)] text-left" aria-labelledby="gks-cycle-card-title">
+    <section className="ui-panel my-3 gap-2 p-[clamp(14px,3vw,20px)] text-left" aria-labelledby="gks-cycle-card-title">
       <span className="eyebrow">{copy.kicker} · {copy.cycle(cycle.entryYear)}</span>
       <p className="m-0 text-sm font-extrabold uppercase tracking-wide">{copy.here}: {phase.title}</p>
       <h2 id="gks-cycle-card-title" className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{action.title}</h2>

@@ -20,17 +20,20 @@ export function MilestoneVolumes({ longestStreak }: { longestStreak: number }) {
   return (
     <div className="mt-4 grid gap-2" data-milestone-volumes>
       <span className="eyebrow">{copy.kicker}</span>
-      <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-3">
+      <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-3">
         {volumeIds.map((id, index) => {
           const text = copy.items[id];
           const label = `${storybookCopy[locale].volume} ${String(index + 3).padStart(2, "0")}`;
           if (!reached.has(id)) {
             return (
-              <li key={id} className={`${card} border-dashed border-edge bg-cream text-fg`} data-volume={id} data-locked="true">
-                <div className="grid aspect-[8/5] place-items-center rounded-2xl border-2 border-dashed border-current/40 text-3xl" aria-hidden="true"><AppIcon name="lock" /></div>
-                <small className="text-xs font-extrabold uppercase tracking-wider">{label} · {copy.locked}</small>
-                <strong className="text-lg leading-tight">{text.title}</strong>
-                <p className="m-0 text-sm leading-relaxed">{text.hint}</p>
+              // A locked volume is a promise, not a picture yet: a padlock beside what opens it.
+              <li key={id} className="flex items-start gap-3 rounded-2xl border-2 border-dashed border-edge bg-cream p-3 text-left text-fg" data-volume={id} data-locked="true">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl border-2 border-dashed border-current/40 text-xl" aria-hidden="true"><AppIcon name="lock" /></span>
+                <span className="grid min-w-0 gap-0.5">
+                  <small className="text-xs font-extrabold uppercase tracking-wider">{label} · {copy.locked}</small>
+                  <strong className="leading-tight">{text.title}</strong>
+                  <p className="m-0 text-sm leading-snug">{text.hint}</p>
+                </span>
               </li>
             );
           }

@@ -66,3 +66,14 @@
   background: rgba(172, 103, 207, 0.22);
   box-shadow: 0 0 22px rgba(196, 128, 230, 0.3);
 }
+
+/* Wide screens (from 1100px): the profile's independent panels flow in two columns, newspaper style,
+   instead of one long column. The masthead, the readiness bar and the credit keep the full width;
+   the DOM order, and so keyboard and screen-reader order, does not change. */
+@media (min-width: 1100px) {
+  :root .app-shell.app-shell--storybook .page.profile-page:not(.test-session-page) { display: block; columns: 2; column-gap: clamp(20px, 2vw, 32px); }
+  :root .app-shell.app-shell--storybook .page.profile-page:not(.test-session-page) > * { break-inside: avoid; margin-block: 0 var(--section-gap); }
+  /* A full-width block after the columns takes its gap above: margins at a column's end are dropped. */
+  :root .app-shell.app-shell--storybook .page.profile-page > .profile-credit { margin-top: var(--section-gap); }
+  :root .app-shell.app-shell--storybook .page.profile-page > :is(.profile-hero, .profile-score, .profile-credit) { column-span: all; }
+}

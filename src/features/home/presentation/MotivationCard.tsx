@@ -66,7 +66,7 @@ export function MotivationCard({ journey, planComplete }: { journey: LearningJou
   }, [weeklyKey, seasonalKey, locale]);
 
   return (
-    <section className="ui-panel my-4 gap-3 p-[clamp(16px,4vw,28px)] text-left" aria-labelledby="motivation-title" data-motivation-card data-weekly-challenge={weekly.id}>
+    <section className="ui-panel my-3 gap-3 p-[clamp(14px,3vw,22px)] text-left" aria-labelledby="motivation-title" data-motivation-card data-weekly-challenge={weekly.id}>
       <Companion pose={companion.pose} message={copy.companion.messages[companion.message](fading)} />
       <div className="grid gap-1.5">
         <span className="eyebrow" id="motivation-title">{copy.challenges.kicker}</span>

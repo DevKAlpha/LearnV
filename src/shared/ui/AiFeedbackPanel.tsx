@@ -63,7 +63,7 @@ export function AiFeedbackPanel({ request, text, textLanguage }: Props) {
   const result = ai.result;
 
   return (
-    <section className="ui-panel gap-3 p-[clamp(16px,4vw,24px)] text-left" aria-labelledby={`${id}-title`} aria-busy={ai.busy === "ask"} data-ai-feedback>
+    <section className="ui-panel gap-3 p-[clamp(14px,3vw,20px)] text-left" aria-labelledby={`${id}-title`} aria-busy={ai.busy === "ask"} data-ai-feedback>
       <div className="grid gap-1">
         <span className="eyebrow">{copy.kicker}</span>
         <h3 id={`${id}-title`} className="m-0 text-xl leading-tight">{copy.title}</h3>
