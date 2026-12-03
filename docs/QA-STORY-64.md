@@ -69,6 +69,36 @@ Implementación: **29 de noviembre de 2026**, rama `feature/phase10-learning-ref
 - **Chunks diferidos:** `IdleEnhancements` (2,0 KB) con `scrollbars.css` (0,7 KB), y `cursor` (4,9 KB) con `cursor.css` (2,1 KB).
 - **Un fallo de carga de `IdleEnhancements` ya no rompe la app:** el `lazy()` cae en un componente vacío, porque recordatorio, barras y cursor son prescindibles.
 
+## Revisión del 3 de diciembre de 2026: visible desde la entrada
+
+**Lo que vio el responsable en producción:** el puntero no cambiaba y las barras parecían las del navegador. La historia estaba desplegada, pero tenía tres fallos.
+
+- **Puntero apagado con movimiento reducido.**
+  - Windows activa `prefers-reduced-motion: reduce` cuando sus «efectos de animación» están apagados. Su Chrome lo reportaba así, y la puerta apagaba el cursor del todo.
+  - **Corrección** (`cursor-plan.ts`): el movimiento reducido y los efectos apagados solo quitan la capa animada (halo y destello). El cursor del diario sigue, quieto y cambiando según lo que señala.
+  - Siguen apagándolo el ajuste «Cursor del diario», un puntero táctil y los colores forzados.
+  - `watchCursor` cambia entre apagado, quieto y animado al instante.
+- **Puntero tarde.**
+  - Se cargaba con `IdleEnhancements`, que espera a que se pinte la portada y el navegador quede libre: unos 3 s.
+  - **Corrección:** `src/app/layout/journal-cursor.ts`, un vigilante de media queries de unos 200 B gzip en el arranque, lo inicia desde `App` al montar. El módulo del cursor sigue siendo diferido.
+  - Medido en la build de producción: cursor activo a los 0,2–0,4 s.
+- **Barras casi iguales a las del navegador, y tarde.**
+  - Antes: tinta al 55 % sobre una pista transparente, cargada en reposo.
+  - **Ahora**, con ratón o trackpad y sin colores forzados:
+    - pastilla del color de marca (naranja en el tema claro, violeta en el oscuro) con borde de tinta de 2 px sobre una pista de papel;
+    - 14 px en la página y 10 px en las áreas internas;
+    - pulgar más oscuro al pasar el ratón.
+  - Chromium y WebKit las dibujan con `::-webkit-scrollbar`. Firefox recibe los mismos colores con `scrollbar-color`, solo dentro de `@supports not selector(::-webkit-scrollbar)`, porque Chromium ignora los pseudo-elementos si `scrollbar-color` o `scrollbar-width` no están en `auto`.
+  - Las pantallas táctiles conservan las barras superpuestas del sistema.
+  - La hoja pasa al CSS de arranque.
+- **Presupuesto.** Se borraron los desenfoques base de las barras fijas, que las reglas de tema ya anulaban desde `c28f64f`. El CSS de arranque queda en 204.315 B (antes 204.450), con las barras incluidas.
+- **Pruebas:**
+  - `cursor-plan.test.ts`: puerta quieta y animada;
+  - `cursor.dom.test.ts`: arranque quieto y cambio entre modos;
+  - `journal-cursor.dom.test.ts` (nuevo): arranque al montar, cambio de media query y limpieza;
+  - `scrollbars.test.ts` reescrito: pastilla con borde desde tokens, sin `scrollbar-color` ni `scrollbar-width` fuera del bloque de Firefox, contraste de al menos 3:1 del borde y del pulgar de Firefox sobre la pista en los tres temas, y hoja en el arranque;
+  - e2e: con movimiento reducido el cursor del diario está y la capa no.
+
 ## Hallazgo: islas diferidas fuera del precache (corregido)
 
 La prueba de la PWA sin conexión falló de forma intermitente: 3 de 5 repeticiones.

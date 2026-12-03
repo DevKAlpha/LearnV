@@ -27,10 +27,11 @@ import { TaskBoardQuickAccess } from "@/app/layout/TaskBoardQuickAccess";
 import { FloatingTools } from "@/app/layout/FloatingTools";
 import { afterHeroPaint } from "@/shared/browser/after-hero-paint";
 import { appContextOf } from "@/app/layout/app-context";
+import { startJournalCursor } from "@/app/layout/journal-cursor";
 import "@/styles/learning-floating-tools.css";
 
 const SectionTour = lazy(() => import("@/app/layout/SectionTour").then((module) => ({ default: module.SectionTour })));
-// Reminder, scrollbars and cursor: never worth breaking the app for, so a failed load renders nothing.
+// Reminder, favicon, prefetching and the secret word: never worth breaking the app for, so a failed load renders nothing.
 const IdleEnhancements = lazy(() => import("@/app/layout/IdleEnhancements").then((module) => ({ default: module.IdleEnhancements })).catch(() => ({ default: () => null })));
 
 export function App() {
@@ -55,6 +56,9 @@ export function App() {
 
   // The mobile brand mark takes the route's language colour (app.css): set in the shell, not at idle.
   useEffect(() => { document.documentElement.dataset.appContext = appContextOf(location.pathname); }, [location.pathname]);
+
+  // Story 64: the journal cursor from the first screen, not at idle (journal-cursor.ts).
+  useEffect(() => startJournalCursor(), []);
 
   // Tours and idle extras wait for the first route's cover art to paint (Phase 10.9).
   const firstRouteReady = visuallyReadyRoute !== null;
