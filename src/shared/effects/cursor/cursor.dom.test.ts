@@ -4,7 +4,7 @@ import { TULIP } from "@/shared/ui/brand-tulip";
 import { createCursorLayer } from "./cursor-layer";
 import { CURSOR_HOTSPOTS, CURSOR_STATES, cursorSvg, cursorValue, cursorVariables, DEFAULT_CURSOR_PALETTE, safePalette } from "./cursor-svg";
 import { effectsStore } from "@/infrastructure/data/effects-store";
-import { startCursor, watchCursor } from "./cursor";
+import { startCursor, themePalette, watchCursor } from "./cursor";
 
 const pointer = (type: string, target: Element, pointerType = "mouse", x = 40, y = 50) => {
   const event = new MouseEvent(type, { bubbles: true, clientX: x, clientY: y });
@@ -24,18 +24,24 @@ describe("journal cursor drawings (story 64)", () => {
       expect(x >= 0 && x < 32 && y >= 0 && y < 32).toBe(true);
     }
     expect(cursorSvg("pointer")).toContain(TULIP.bloom);
+    // Over links: a pointing hand, its fingertip the hotspot, with the tulip badge at its side.
+    expect(cursorSvg("pointer")).toMatch(/<path d="M7 14\.5V5a2\.5 2\.5 0 0 1 5 0/);
+    expect(cursorSvg("pointer")).toContain("<circle");
+    expect(CURSOR_HOTSPOTS.pointer).toEqual([9, 2]);
     expect(cursorSvg("grab")).toContain(TULIP.bloom);
   });
 
   it("uses the palette's colours and refuses anything that is not a plain colour", () => {
-    const svg = cursorSvg("default", { fill: "rgb(255, 248, 242)", ink: "#241a24", accent: "#9c5fbd" });
+    const svg = cursorSvg("default", { fill: "rgb(255, 248, 242)", ink: "#241a24", accent: "#9c5fbd", halo: "#fffdf8" });
     expect(svg).toContain('fill="rgb(255, 248, 242)"');
     expect(svg).toContain('stroke="#9c5fbd"');
-    expect(safePalette({ fill: '"/><script>', ink: "red;}", accent: "url(x)" })).toEqual(DEFAULT_CURSOR_PALETTE);
+    // Every shape sits on a light halo outside its ink edge, so it reads on dark surfaces too.
+    expect(svg).toMatch(/stroke="#fffdf8" stroke-width="5"[^>]*\/><path d="[^"]+" fill="rgb\(255, 248, 242\)" stroke="#241a24"/);
+    expect(safePalette({ fill: '"/><script>', ink: "red;}", accent: "url(x)", halo: "expression(1)" })).toEqual(DEFAULT_CURSOR_PALETTE);
   });
 
   it("builds a cursor value with its hotspot and the system fallback", () => {
-    expect(cursorValue("pointer")).toMatch(/^url\("data:image\/svg\+xml,%3Csvg[^"]+"\) 4 3, pointer$/);
+    expect(cursorValue("pointer")).toMatch(/^url\("data:image\/svg\+xml,%3Csvg[^"]+"\) 9 2, pointer$/);
     expect(cursorValue("not-allowed")).toMatch(/\) 16 16, not-allowed$/);
     expect(Object.keys(cursorVariables())).toEqual(CURSOR_STATES.map((state) => `--cursor-${state}`));
   });
@@ -71,6 +77,20 @@ describe("journal cursor layer", () => {
     expect(document.querySelector(".cursor-layer, .cursor-spark")).toBeNull();
     pointer("pointermove", document.body);
     expect(frame).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the theme's cursor palette", () => {
+  const tokens = (values: Record<string, string>) => {
+    for (const [name, value] of Object.entries(values)) document.documentElement.style.setProperty(name, value);
+  };
+  afterEach(() => { document.documentElement.removeAttribute("style"); });
+
+  it("fills with honey in the light theme and lilac in the dark one, always with a dark edge and a light halo", () => {
+    tokens({ "--paper": "#fffdf8", "--fg": "#33241f", "--ink": "#33241f", "--yellow": "#ffd35e", "--pink": "#ffc4b0", "--color-brand": "#e98631" });
+    expect(themePalette()).toEqual({ fill: "rgb(255, 211, 94)", ink: "rgb(51, 36, 31)", accent: "rgb(233, 134, 49)", halo: "rgb(255, 253, 248)" });
+    tokens({ "--paper": "#27152f", "--fg": "#fff8f2", "--ink": "#241a24", "--yellow": "#f4cc62", "--pink": "#d995de", "--color-brand": "#bd75cf" });
+    expect(themePalette()).toEqual({ fill: "rgb(217, 149, 222)", ink: "rgb(36, 26, 36)", accent: "rgb(244, 204, 98)", halo: "rgb(255, 248, 242)" });
   });
 });
 

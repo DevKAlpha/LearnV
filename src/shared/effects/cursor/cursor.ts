@@ -20,14 +20,22 @@ const luminance = (rgb: string) => {
 };
 
 /**
- * The palette from the active theme's tokens: a light fill and a dark edge, whatever the theme (the
- * cursor must read on light and dark surfaces alike), and the brand colour as accent.
+ * The palette from the active theme's tokens, bright enough never to get lost while browsing: the
+ * light theme fills with its honey yellow and details in the brand colour; the dark theme fills
+ * with its lilac and puts the tulip in yellow. Whatever the theme, a dark ink edge and a light halo
+ * outside it, so the cursor reads on light and dark surfaces alike. Seasons follow through tokens.
  */
 export function themePalette(doc: Document = document): CursorPalette {
   const [paper, fg, ink] = ["--paper", "--fg", "--ink"].map((token) => readColour(doc, token)) as [string, string, string];
-  const light = luminance(paper) >= luminance(fg) ? paper : fg;
-  const dark = luminance(ink) <= luminance(fg) ? ink : fg;
-  return { fill: light, ink: dark, accent: readColour(doc, "--color-brand") };
+  const darkTheme = luminance(paper) < luminance(fg);
+  const halo = darkTheme ? fg : paper;
+  const edge = luminance(ink) <= luminance(fg) ? ink : fg;
+  return {
+    fill: readColour(doc, darkTheme ? "--pink" : "--yellow"),
+    ink: edge,
+    accent: readColour(doc, darkTheme ? "--yellow" : "--color-brand"),
+    halo,
+  };
 }
 
 /**
