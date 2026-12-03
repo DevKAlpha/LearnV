@@ -17,6 +17,8 @@ const contrast = (a: number[], b: number[]) => {
 /** A colour at `share` over a background, as color-mix(in srgb, colour share%, transparent) over it renders. */
 const over = (colour: number[], share: number, background: number[]) => colour.map((channel, index) => channel * share + background[index]! * (1 - share));
 const token = (css: string, name: string) => css.match(new RegExp(`${name}:\\s*(#[\\da-f]{6})`, "i"))?.[1];
+/** color-mix(in srgb, a share%, b) between two opaque colours. */
+const mix = (a: number[], share: number, b: number[]) => over(a, share, b);
 
 describe("journal scrollbars (story 64)", () => {
   it("never hide a scrollbar anywhere in the app", () => {
@@ -30,34 +32,46 @@ describe("journal scrollbars (story 64)", () => {
     for (const file of components) expect.soft(readFileSync(new URL(`../${file}`, dir), "utf8"), file).not.toMatch(/scrollbar-width:none|scrollbar-none/);
   });
 
-  it("colours the thumb from the theme's text colour, with no literal and no theme override", () => {
-    expect(sheet).toMatch(/:root\s*\{\s*scrollbar-color:\s*color-mix\(in srgb, var\(--fg\) 55%, transparent\) transparent;/);
+  it("draws a brand pill with an ink outline over a paper track, from tokens only, for mouse users", () => {
+    expect(sheet).toMatch(/@media \(hover: hover\) and \(pointer: fine\) and \(forced-colors: none\)/);
+    expect(sheet).toMatch(/::-webkit-scrollbar-thumb\s*\{\s*border: 2px solid var\(--fg\);\s*border-radius: 999px;\s*background: var\(--color-brand\);/);
+    expect(sheet).toMatch(/::-webkit-scrollbar-corner\s*\{\s*background: color-mix\(in srgb, var\(--fg\) 7%, var\(--paper\)\);/);
     expect(sheet).not.toMatch(/#[\da-f]{3,8}\b|rgba?\(/i);
     expect(sheet).not.toMatch(/data-theme/);
   });
 
-  it("keeps the thumb at 3:1 or more on the page and paper surfaces of every theme", () => {
+  it("never sets scrollbar-color or scrollbar-width where Chromium would then ignore the drawn bars", () => {
+    // Chromium drops ::-webkit-scrollbar styles on any element with a non-auto scrollbar-color
+    // (inherited) or scrollbar-width: both may appear only inside the Firefox-only block.
+    const firefox = sheet.indexOf("@supports not selector(::-webkit-scrollbar)");
+    expect(firefox).toBeGreaterThan(0);
+    for (const match of sheet.matchAll(/scrollbar-(?:color|width)\s*:/g)) expect(match.index).toBeGreaterThan(firefox);
+    const sheets = readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".css") && !file.endsWith("scrollbars.css"));
+    for (const file of sheets) expect.soft(read(file), file).not.toMatch(/scrollbar-(?:color|width)\s*:/);
+  });
+
+  it("keeps the thumb's edge at 3:1 or more on the track of every theme", () => {
     const app = read("app.css");
     const base = app.slice(0, app.indexOf(':root[data-theme="dark"]'));
     const dark = app.slice(app.indexOf(':root[data-theme="dark"]'));
     const light = read("light-theme.css");
     const themes = {
-      base: { fg: token(base, "--ink")!, surfaces: [token(base, "--cream")!, token(base, "--paper")!] },
-      light: { fg: token(light, "--ink")!, surfaces: [token(light, "--cream")!, token(light, "--paper")!] },
-      dark: { fg: token(dark, "--fg")!, surfaces: [token(dark, "--cream")!, token(dark, "--paper")!] },
+      base: { fg: token(base, "--ink")!, paper: token(base, "--paper")!, brand: token(base, "--purple")! },
+      light: { fg: token(light, "--ink")!, paper: token(light, "--paper")!, brand: token(light, "--purple")! },
+      dark: { fg: token(dark, "--fg")!, paper: token(dark, "--paper")!, brand: token(dark, "--purple")! },
     };
     for (const [name, theme] of Object.entries(themes)) {
-      for (const surface of theme.surfaces) {
-        const thumb = over(hex(theme.fg), 0.55, hex(surface));
-        expect.soft(contrast(thumb, hex(surface)), `${name} on ${surface}`).toBeGreaterThanOrEqual(3);
-      }
+      const track = mix(hex(theme.fg), 0.07, hex(theme.paper));
+      // Chromium and WebKit: the ink outline marks the pill's edge.
+      expect.soft(contrast(hex(theme.fg), track), `${name}: outline on track`).toBeGreaterThanOrEqual(3);
+      // Firefox: no outline, so the darker thumb itself must stand out.
+      const firefoxThumb = mix(hex(theme.brand), 0.7, hex(theme.fg));
+      expect.soft(contrast(firefoxThumb, track), `${name}: Firefox thumb on track`).toBeGreaterThanOrEqual(3);
     }
   });
 
-  it("falls back to the old WebKit pseudo-elements only without scrollbar-color, and to system bars in high contrast", () => {
-    const webkit = sheet.indexOf("::-webkit-scrollbar");
-    expect(sheet.lastIndexOf("@supports not (scrollbar-color: auto)", webkit)).toBeGreaterThanOrEqual(0);
-    expect(sheet).toMatch(/@media \(forced-colors: active\)\s*\{[^@]*scrollbar-color:\s*auto;[^@]*scrollbar-width:\s*auto;/);
-    expect(sheet).toMatch(/@media \(hover: hover\)\s*\{\s*:where\(body\) :where\(\*\):hover/);
+  it("is part of the startup sheet, not an idle load, so the browser's bars never show first", () => {
+    const main = readFileSync(new URL("../main.tsx", dir), "utf8");
+    expect(main).toContain('import "@/styles/scrollbars.css";');
   });
 });

@@ -631,12 +631,13 @@ test.describe("journal cursor and scrollbars (story 64)", () => {
       root: getComputedStyle(document.documentElement).cursor,
       button: getComputedStyle(document.querySelector("#main-content button")!).cursor,
       field: getComputedStyle(document.querySelector("textarea")!).cursor,
-      scrollbar: getComputedStyle(document.documentElement).scrollbarColor,
+      // The journal scrollbars are in the startup sheet (Chromium draws them through ::-webkit-scrollbar).
+      scrollbar: [...document.styleSheets].some((sheet) => { try { return [...sheet.cssRules].some((rule) => rule.cssText.includes("::-webkit-scrollbar-thumb")); } catch { return false; } }),
     }));
     expect(cursors.root).toMatch(/^url\("data:image\/svg\+xml/);
     expect(cursors.button).toMatch(/^url\("data:image\/svg\+xml.*pointer$/);
     expect(cursors.field).toMatch(/^(auto|text)$/);
-    expect(cursors.scrollbar).not.toBe("auto");
+    expect(cursors.scrollbar).toBe(true);
 
     const button = page.locator("#main-content button").first();
     const box = (await button.boundingBox())!;
@@ -652,12 +653,13 @@ test.describe("journal cursor and scrollbars (story 64)", () => {
     await expect(page.locator(".cursor-layer")).toHaveCSS("pointer-events", "none");
   });
 
-  test("reduced motion keeps the system cursor and no layer", async ({ page }) => {
+  test("reduced motion keeps the journal cursor, still: no animated layer", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await prepare(page);
     await openReady(page, "/study/writing-lab");
-    await page.waitForTimeout(1_500);
-    await expect(page.locator("html")).not.toHaveAttribute("data-cursor", "on");
+    await expect(page.locator("html")).toHaveAttribute("data-cursor", "on", { timeout: 10_000 });
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).cursor)).toMatch(/^url\("data:image\/svg\+xml/);
+    await page.waitForTimeout(1_000);
     await expect(page.locator(".cursor-layer")).toHaveCount(0);
   });
 

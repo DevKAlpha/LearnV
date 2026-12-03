@@ -29,7 +29,8 @@ export const CORE_CHUNKS = [
   "TaskBoardPanel", "LibraryPanel", "AppGuideDialog",
   // Lazy islands of precached screens (Phases 10.6–10.8): Home's motivation card, the missions entry on
   // Study, the mastery map on the language pages, the Socratic tutor in the cycle, and the idle shell
-  // enhancements (reminder, scrollbars, journal cursor). Without them those screens break offline.
+  // enhancements (reminder, favicon, prefetching) and the journal cursor, which starts on arrival
+  // (the scrollbars are in the startup sheet). Without them those screens break offline.
   "MotivationCard", "MissionsEntry", "MasteryMap", "SocraticTutorPanel", "IdleEnhancements", "cursor",
   // Phase 10.9: the study page's "how you learn" panel.
   "LearningInsightsPanel",

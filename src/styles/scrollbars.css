@@ -1,53 +1,46 @@
 /*
- * Scrollbars in the journal's colours (story 64). Loaded when the browser is idle, like the seasonal
- * sheet. One rule covers both themes: the thumb is the theme's text colour at 55 % over a clear
- * track, so no colour literal and no theme override is needed (scrollbars.test.ts checks the
- * contrast, at least 3:1, on the page and the paper surfaces of every theme). Bars are never hidden.
+ * Scrollbars in the journal's look (story 64), in the startup sheet so the browser's own bars never
+ * show first. With a mouse or trackpad: a pill in the theme's brand colour with an ink outline over
+ * a paper track, like the app's bordered stickers (DESIGN.md). Touch screens keep the system's
+ * overlay bars, and forced colours the system's bars. Only tokens: one rule serves both themes.
+ * Bars are never hidden (scrollbars.test.ts).
  */
-:root {
-  scrollbar-color: color-mix(in srgb, var(--fg) 55%, transparent) transparent;
-}
-
-/* Inner scroll areas and overlays (chat, library, board, dialogs, tables): a thinner bar. */
-:where(body) :where(*) {
-  scrollbar-width: thin;
-}
-
-/* Under a hovering pointer, the area being scrolled shows a stronger thumb. */
-@media (hover: hover) {
-  :where(body) :where(*):hover {
-    scrollbar-color: color-mix(in srgb, var(--fg) 75%, transparent) transparent;
-  }
-}
-
-/* Browsers without scrollbar-color (older WebKit) draw the same thumb through the old pseudo-elements. */
-@supports not (scrollbar-color: auto) {
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  /* Chromium and WebKit draw these while scrollbar-color and scrollbar-width stay auto (never set here). */
   ::-webkit-scrollbar {
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
   }
 
+  /* Inner scroll areas and overlays (chat, library, board, dialogs, tables): a thinner bar. */
   :where(body) :where(*)::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
   }
 
-  ::-webkit-scrollbar-track {
-    background: transparent;
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: color-mix(in srgb, var(--fg) 7%, var(--paper));
   }
 
   ::-webkit-scrollbar-thumb {
-    border: 2px solid transparent;
+    border: 2px solid var(--fg);
     border-radius: 999px;
-    background: color-mix(in srgb, var(--fg) 55%, transparent) padding-box;
+    background: var(--color-brand);
   }
-}
 
-/* High contrast: the system's own scrollbars. */
-@media (forced-colors: active) {
-  :root,
-  :where(body) :where(*) {
-    scrollbar-color: auto;
-    scrollbar-width: auto;
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--color-brand) 70%, var(--fg));
+  }
+
+  /* Firefox has no pseudo-elements: the same colours through scrollbar-color, darker for contrast. */
+  @supports not selector(::-webkit-scrollbar) {
+    :root {
+      scrollbar-color: color-mix(in srgb, var(--color-brand) 70%, var(--fg)) color-mix(in srgb, var(--fg) 7%, var(--paper));
+    }
+
+    :where(body) :where(*) {
+      scrollbar-width: thin;
+    }
   }
 }
