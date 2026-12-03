@@ -89,6 +89,14 @@ describe("starting and stopping the journal cursor", () => {
     expect(root.style.getPropertyValue("--cursor-default")).toBe("");
     expect(document.querySelector(".cursor-layer")).toBeNull();
   });
+
+  it("can start still: the journal cursor without its animated layer", () => {
+    const stop = startCursor(document, window, false);
+    expect(document.documentElement.dataset.cursor).toBe("on");
+    expect(document.querySelector(".cursor-layer")).toBeNull();
+    stop();
+    expect(document.documentElement.dataset.cursor).toBeUndefined();
+  });
 });
 
 describe("following the effects settings", () => {
@@ -103,6 +111,19 @@ describe("following the effects settings", () => {
     expect(document.documentElement.dataset.cursor).toBe("on");
     stop();
     expect(document.documentElement.dataset.cursor).toBeUndefined();
+    // Reduced motion keeps the cursor, still; effects off stop only the animation.
+    const still = watchCursor({ finePointer: true, reducedMotion: true, forcedColors: false });
+    expect(document.documentElement.dataset.cursor).toBe("on");
+    expect(document.querySelector(".cursor-layer")).toBeNull();
+    still();
+    const animated = watchCursor({ finePointer: true, reducedMotion: false, forcedColors: false });
+    expect(document.querySelector(".cursor-layer")).not.toBeNull();
+    effectsStore.set((current) => ({ ...current, celebrations: false }));
+    expect(document.documentElement.dataset.cursor).toBe("on");
+    expect(document.querySelector(".cursor-layer")).toBeNull();
+    effectsStore.set((current) => ({ ...current, celebrations: true }));
+    expect(document.querySelector(".cursor-layer")).not.toBeNull();
+    animated();
     // A touch device never starts it, whatever the setting says.
     const idle = watchCursor({ finePointer: false, reducedMotion: false, forcedColors: false });
     expect(document.documentElement.dataset.cursor).toBeUndefined();

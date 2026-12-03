@@ -83,7 +83,7 @@
 .app-shell--storybook .task-card--priority { border-left: 5px solid var(--purple); }
 .app-shell--storybook .test-skill-header { border-radius: 5px 18px 18px 5px; border-left: 4px solid var(--test-accent); box-shadow: var(--story-shadow); }
 /* Paper surfaces replace the most expensive always-composited glass, not its identity. */
-:root .app-shell--storybook .bottom-nav { border-radius: 15px; background: var(--paper); box-shadow: 0 5px 16px rgba(40,22,32,.12); -webkit-backdrop-filter: none; backdrop-filter: none; will-change: auto; }
+:root .app-shell--storybook .bottom-nav { border-radius: 15px; background: var(--paper); box-shadow: 0 5px 16px rgba(40,22,32,.12); will-change: auto; }
 :root .app-shell--storybook .bottom-nav::before,
 :root .app-shell--storybook .bottom-nav::after { content: none; }
 :root .app-shell--storybook .nav-active-pill { border-radius: 9px; box-shadow: inset 0 -3px 0 var(--yellow); }
@@ -93,10 +93,10 @@
 @media (min-width: 720px) { .app-shell--storybook .hero-grid { grid-template-columns: 1.1fr .9fr; align-items: center; } }
 @media (min-width: 900px) {
   .app-shell--storybook { border-color: var(--story-edge); border-radius: 10px 26px 26px 10px; box-shadow: 4px 0 0 var(--paper), 5px 0 0 var(--story-edge), 9px 0 0 var(--paper), 10px 0 0 var(--story-edge), 0 14px 36px rgba(40,22,32,.1); }
-  :root .app-shell--storybook .app-chrome { grid-template-columns: minmax(110px, auto) minmax(0, 1fr) auto; gap: 12px; padding-inline: 20px; border-radius: 8px 24px 0 0; background: var(--paper); box-shadow: 0 4px 12px rgba(40,22,32,.05); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root .app-shell--storybook .app-chrome { grid-template-columns: minmax(110px, auto) minmax(0, 1fr) auto; gap: 12px; padding-inline: 20px; border-radius: 8px 24px 0 0; background: var(--paper); box-shadow: 0 4px 12px rgba(40,22,32,.05); }
   .app-shell--storybook .desktop-brand span { max-width: 130px; font-size: 12px; }
   .app-shell--storybook .desktop-brand .brand-mark { width: 44px; height: 44px; flex-basis: 44px; }
-  :root .app-shell--storybook .bottom-nav { grid-template-columns: repeat(var(--nav-item-count,5), minmax(0,1fr)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root .app-shell--storybook .bottom-nav { grid-template-columns: repeat(var(--nav-item-count,5), minmax(0,1fr)); }
   .app-shell--storybook .nav-label { font-size: 12px; }
   .app-shell--storybook .nav-item { padding-inline: 3px; }
   .app-shell--storybook .nav-item__motion { gap: 6px; min-width: 0; }
@@ -125,7 +125,6 @@
 }
 @media (prefers-reduced-motion: reduce), (update: slow) {
   .app-shell--storybook .route-stage { animation: none; }
-  :root .app-shell--storybook .bottom-nav { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* Inked panels, not a second colour system. Illustration colours stay inside SVGs. */
