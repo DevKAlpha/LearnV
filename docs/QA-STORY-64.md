@@ -99,6 +99,36 @@ Implementación: **29 de noviembre de 2026**, rama `feature/phase10-learning-ref
   - `scrollbars.test.ts` reescrito: pastilla con borde desde tokens, sin `scrollbar-color` ni `scrollbar-width` fuera del bloque de Firefox, contraste de al menos 3:1 del borde y del pulgar de Firefox sobre la pista en los tres temas, y hoja en el arranque;
   - e2e: con movimiento reducido el cursor del diario está y la capa no.
 
+## Revisión del 3 de diciembre de 2026: mano señaladora y colores que resaltan
+
+**Petición del responsable:**
+- sobre los enlaces, una mano que señala, como el cursor de Windows o Linux, con el tulipán a un lado, para distinguir mejor el estado;
+- colores adaptados al tema, pero lo bastante llamativos como para no perder el cursor de vista.
+
+**Cambios en `cursor-svg.ts` y `cursor.ts`:**
+- **Enlace (`pointer`):**
+  - mano con el índice extendido, tres dedos doblados con sus pliegues y el pulgar a la izquierda;
+  - el punto activo pasa de 4,3 a la punta del dedo (9,2);
+  - el tulipán de la marca va en una insignia redonda abajo a la derecha.
+- **Halo en todos los estados:** cada forma lleva un halo claro de 5 px por fuera del borde de tinta, así que se lee sobre fondos claros, oscuros e ilustrados.
+- **Paleta por tema** (`themePalette`):
+
+  | Tema | Relleno | Detalles y tulipán |
+  | --- | --- | --- |
+  | Claro | Miel (`--yellow`) | Color de marca (naranja) |
+  | Oscuro | Lila (`--pink`) | Amarillo (`--yellow`) |
+
+  - En los dos temas: borde de tinta oscuro y halo claro (papel en el claro, texto claro en el oscuro).
+  - Las temporadas cambian los tokens, y el cursor los sigue.
+- **`CursorPalette`** gana `halo`. `safePalette` sigue dejando pasar solo colores simples.
+- **Revisión visual:** hoja con los seis estados de los dos temas, a 32 px y ampliados, sobre papel, tinta, verde de ilustración y blanco.
+
+**Pruebas (`cursor.dom.test.ts`):**
+- la mano y la insignia en el estado enlace, con el punto activo en 9,2;
+- el halo por fuera del borde;
+- la paleta de cada tema leída de los tokens;
+- valores inseguros, incluido el halo, que caen en la paleta por defecto.
+
 ## Hallazgo: islas diferidas fuera del precache (corregido)
 
 La prueba de la PWA sin conexión falló de forma intermitente: 3 de 5 repeticiones.
