@@ -36,7 +36,7 @@ const IdleEnhancements = lazy(() => import("@/app/layout/IdleEnhancements").then
 
 export function App() {
   const progress = useGksProgress();
-  const { copy, locale, setLearningLocale } = useI18n();
+  const { copy, setLearningLocale } = useI18n();
   const location = useLocation();
   useLearningErrorDiagnostics(location.pathname);
   const learning = useLearningJourney(location.pathname);
@@ -122,7 +122,7 @@ export function App() {
       </FloatingTools>
 
       {tourReady && visuallyReadyRoute === location.pathname && <Suspense fallback={null}><SectionTour /></Suspense>}
-      {tourReady && <Suspense fallback={null}><IdleEnhancements activeDates={learning.journey.activeDates} locale={locale} readiness={progress.score} /></Suspense>}
+      {tourReady && <Suspense fallback={null}><IdleEnhancements readiness={progress.score} /></Suspense>}
     </div>
   );
 }

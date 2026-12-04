@@ -1,4 +1,3 @@
-import fs from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { openReady, prepare, ROUTES, isKnownConsoleNoise } from "./helpers";
@@ -60,15 +59,6 @@ for (const locale of ["es", "en", "ko"] as const) {
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
   });
 }
-
-test("daily plan, backup export and theme choice survive a reload", async ({ page }) => {
-  await prepare(page);
-  await openReady(page, "/profile");
-  const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Descargar copia" }).click();
-  const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^learnv-copia-\d{4}-\d{2}-\d{2}\.json$/);
-});
 
 test("the section tour waits for an invitation instead of covering the page", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("learnv-locale-v1", "es"));
@@ -394,16 +384,15 @@ test.describe("GKS cycle and applicant profile", () => {
     await expect(page.getByRole("heading", { name: "Prepara la entrevista" })).toBeVisible();
   });
 
-  test("the profile keeps the major and checks the age limit", async ({ page }) => {
+  test("the profile shows the fixed target careers and no settings panels", async ({ page }) => {
     await openReady(page, "/profile");
-    const major = page.getByLabel("Carrera que quieres estudiar");
-    await major.fill("Ingeniería de materiales");
-    await major.blur();
-    await page.getByLabel("Fecha de nacimiento").fill("2003-02-10");
-    await expect(page.getByRole("status").filter({ hasText: "Superas el límite de edad para GKS-U 2028" })).toBeVisible();
-    await expect(page.getByText("Último ciclo dentro del límite: GKS-U 2027.")).toBeVisible();
-    await page.reload();
-    await expect(page.locator(".profile-fields")).toContainText("Ingeniería de materiales");
+    await expect(page.locator(".profile-fields")).toContainText("Negocios Internacionales / Medicina");
+    // Removed from this web app for now (2026-12-04): applicant editor, reminders, effects, device backup.
+    for (const name of ["Recordatorios y calendario", "Copia de seguridad del dispositivo", "Efectos"]) {
+      await expect(page.getByRole("heading", { name, exact: true })).toHaveCount(0);
+    }
+    await expect(page.getByLabel("Carrera que quieres estudiar")).toHaveCount(0);
+    await expect(page.getByLabel("Fecha de nacimiento")).toHaveCount(0);
   });
 
   test("a pending document becomes a dated task on the board", async ({ page }) => {
@@ -472,30 +461,6 @@ test.describe("Daily plan, board Today view and weekly summary", () => {
   });
 });
 
-test.describe("Reminders and calendar export", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.clock.setFixedTime(new Date("2026-11-14T10:00:00"));
-    await prepare(page);
-  });
-
-  test("reminders need explicit permission and the calendar file carries GKS dates and the study session", async ({ page, context }) => {
-    await context.grantPermissions(["notifications"]);
-    await openReady(page, "/profile");
-    const panel = page.getByRole("region", { name: "Recordatorios y calendario" });
-    await panel.getByLabel("Hora de estudio").fill("07:30");
-    await panel.getByRole("button", { name: "Activar avisos" }).click();
-    await expect(panel.getByRole("status")).toHaveText("Avisos activados a las 07:30.");
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("learnv-reminders-v1") ?? "{}"))).toMatchObject({ enabled: true, time: "07:30" });
-    const [download] = await Promise.all([page.waitForEvent("download"), panel.getByRole("button", { name: "Descargar calendario" }).click()]);
-    expect(download.suggestedFilename()).toBe("learnv-calendario-2026-11-14.ics");
-    const ics = fs.readFileSync(await download.path(), "utf8");
-    expect(ics).toContain("BEGIN:VCALENDAR");
-    expect(ics).toContain("SUMMARY:GKS-U 2028 · Convocatoria");
-    expect(ics).toContain("DTSTART:20261114T073000");
-    expect(ics).toContain("RRULE:FREQ=DAILY");
-  });
-});
-
 test.describe("Installable app", () => {
   test.use({ serviceWorkers: "allow" });
 
@@ -527,7 +492,7 @@ test.describe("Account sync is opt-in per build", () => {
     page.on("request", (request) => { if (request.url().includes("/api/")) apiCalls.push(request.url()); });
     await prepare(page);
     await openReady(page, "/profile");
-    await expect(page.getByRole("region", { name: "Copia de seguridad del dispositivo" }).or(page.getByRole("heading", { name: /Copia de seguridad/ })).first()).toBeVisible();
+    await expect(page.locator(".profile-fields")).toBeVisible();
     await expect(page.getByRole("region", { name: "Cuenta y sincronización" })).toHaveCount(0);
     await openReady(page, "/account/verify");
     await expect(page).toHaveURL(/\/$/);
@@ -567,9 +532,6 @@ test.describe("Immersion, celebrations and easter eggs", () => {
     await expect(page.locator("#learnv-celebration-status")).toContainText("Pegatina nueva: Tulipán");
     await expect(page.locator('[data-sticker="tulip"]')).toHaveAttribute("data-held", "true");
     await expect(page.locator('[data-sticker="credit"]')).toHaveAttribute("data-held", "false");
-    const effects = page.locator("[data-effects-panel]");
-    await effects.getByRole("checkbox", { name: "Tema de temporada en fechas coreanas" }).uncheck();
-    await expect(page.getByTestId("season-ribbon")).toHaveCount(0);
   });
 
   test("a 화이팅 task cheers the learner on, without confetti under reduced motion", async ({ page }) => {
@@ -661,16 +623,6 @@ test.describe("journal cursor and scrollbars (story 64)", () => {
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).cursor)).toMatch(/^url\("data:image\/svg\+xml/);
     await page.waitForTimeout(1_000);
     await expect(page.locator(".cursor-layer")).toHaveCount(0);
-  });
-
-  test("the effects setting turns the journal cursor off at once", async ({ page }) => {
-    await prepare(page);
-    await openReady(page, "/profile");
-    await expect(page.locator("html")).toHaveAttribute("data-cursor", "on", { timeout: 10_000 });
-    await page.getByRole("checkbox", { name: /Cursor del diario/ }).uncheck();
-    await expect(page.locator("html")).not.toHaveAttribute("data-cursor", "on");
-    await expect(page.locator(".cursor-layer")).toHaveCount(0);
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("learnv-effects-v1") ?? "{}").cursor)).toBe(false);
   });
 });
 
