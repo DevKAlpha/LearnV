@@ -10,15 +10,11 @@ import { LearningJourneyPanel } from "@/shared/ui/LearningJourneyPanel";
 import { getLanguagePathSummary as getLanguagePath } from "@/infrastructure/data/language-path-summary";
 import { advancedPathCopy } from "@/infrastructure/i18n/advanced-path-copy";
 import { SceneArt } from "@/shared/ui/SceneArt";
-import { DeviceBackupPanel } from "./DeviceBackupPanel";
-import { ApplicantProfileEditor } from "./ApplicantProfileEditor";
 import { WeeklySummaryCard } from "./WeeklySummaryCard";
-import { RemindersPanel } from "./RemindersPanel";
 import { StickerCollection } from "./StickerCollection";
-import { EffectsPanel } from "./EffectsPanel";
 import { immersionCopy } from "@/infrastructure/i18n/immersion-copy";
 import { earnStoredSticker } from "@/shared/effects/celebrate";
-import { useApplicantProfile, useGksCycle } from "@/application/controllers/useApplicantProfile";
+import { useGksCycle } from "@/application/controllers/useApplicantProfile";
 import { useMeasuredLevels } from "@/application/controllers/useMeasuredLevels";
 import { gksProfileCopy } from "@/infrastructure/i18n/gks-profile-copy";
 import { syncApiBase } from "@/infrastructure/sync/sync-config";
@@ -50,7 +46,6 @@ export function ProfilePage({ score, learning }: { score: number; learning: Lear
   };
 
   // Levels come from the furthest stage passed or unlocked per skill (not average best scores).
-  const { profile } = useApplicantProfile();
   const cycle = useGksCycle();
   const levels = useMeasuredLevels();
   const profileCopy = gksProfileCopy[locale];
@@ -75,19 +70,17 @@ export function ProfilePage({ score, learning }: { score: number; learning: Lear
 
       <section className="profile-fields">
         <div className="profile-field"><small>{copy.profile.nationality}</small><strong>{copy.profile.nationalityValue}</strong></div>
-        <div className="profile-field"><small>{copy.profile.major}</small><strong>{profile.targetMajor || profileCopy.profile.majorEmpty}</strong></div>
+        <div className="profile-field"><small>{copy.profile.major}</small><strong>{copy.profile.majorValue}</strong></div>
         <div className="profile-field"><small>{copy.profile.korean}</small><strong>{koreanPath.advancedUnlocked ? advancedCopy.koreanTitle : koreanLevel}{(levels.ko.band !== "none" || koreanPath.advancedUnlocked) && <em> · {koreanPath.advancedUnlocked ? koreanPath.completed : totals.ko}/{koreanPath.track.stages.length} {copy.profile.testsCompleted}</em>}</strong></div>
         <div className="profile-field"><small>{copy.profile.english}</small><strong>{englishPath.advancedUnlocked ? advancedCopy.title : englishLevel}{(levels.en.band !== "none" || englishPath.advancedUnlocked) && <em> · {englishPath.advancedUnlocked ? englishPath.completed : totals.en}/{englishPath.track.stages.length} {copy.profile.testsCompleted}</em>}</strong></div>
       </section>
       {(englishPath.advancedUnlocked || koreanPath.advancedUnlocked) && <p className="advanced-path-notice">{advancedCopy.notice}</p>}
 
-      <ApplicantProfileEditor />
-
+      {/* The profile is fixed for the careers LearnV prepares for today: no applicant editor,
+          reminders, effects settings or device backup in this web app for now (owner, 2026-12-04). */}
       <LearningJourneyPanel learning={learning} illustrated />
       <WeeklySummaryCard journey={learning.journey} />
       <StickerCollection longestStreak={learning.journey.longestStreak} />
-      <RemindersPanel />
-      <EffectsPanel />
 
       <section className="profile-cycle">
         <span className="eyebrow">{copy.profile.targetCycle}</span><h2>{profileCopy.cycle.cycle(cycle.entryYear)} · {profileCopy.cycle.phases[cycle.phase].title}</h2><p>{copy.home.cycleNote}</p>
@@ -95,8 +88,6 @@ export function ProfilePage({ score, learning }: { score: number; learning: Lear
       </section>
 
       {syncApiBase && <Suspense fallback={null}><AccountSyncPanel locale={locale} /></Suspense>}
-
-      <DeviceBackupPanel locale={locale} />
 
       <footer className={easterEggVisible ? "profile-credit is-revealed" : "profile-credit"}>
         {/* Easter egg: five taps (or Enter/Space presses) reveal a message. */}

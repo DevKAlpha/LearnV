@@ -1,14 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/application/i18n/I18nContext";
 import { effectsStore } from "@/infrastructure/data/effects-store";
 import { stickerStore } from "@/infrastructure/data/sticker-store";
 import { celebrate, earnStoredSticker } from "@/shared/effects/celebrate";
-import { EffectsPanel } from "./EffectsPanel";
 import { StickerCollection } from "./StickerCollection";
-import { scopedStorageKey } from "@/infrastructure/config/app-scope";
 
 const wrap = (node: React.ReactNode) => render(<I18nProvider><MemoryRouter>{node}</MemoryRouter></I18nProvider>);
 const status = () => document.getElementById("learnv-celebration-status");
@@ -65,15 +63,6 @@ describe("celebrations", () => {
 });
 
 describe("profile panels", () => {
-  it("saves effects preferences on this device", () => {
-    matchMedia(false);
-    wrap(<EffectsPanel />);
-    const sound = screen.getByRole("checkbox", { name: "Sonido" }) as HTMLInputElement;
-    expect(sound.checked).toBe(false);
-    fireEvent.click(sound);
-    expect(JSON.parse(localStorage.getItem(scopedStorageKey("learnv-effects-v1"))!)).toMatchObject({ sound: true, celebrations: true });
-  });
-
   it("shows held stickers and hints for the hidden ones", () => {
     stickerStore.set({ version: 1, earned: { tulip: "2026-11-16T10:00:00.000Z" } });
     const { container } = wrap(<StickerCollection longestStreak={7} />);
