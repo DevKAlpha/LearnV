@@ -10,7 +10,6 @@ import { LearningJourneyPanel } from "@/shared/ui/LearningJourneyPanel";
 import { getLanguagePathSummary as getLanguagePath } from "@/infrastructure/data/language-path-summary";
 import { advancedPathCopy } from "@/infrastructure/i18n/advanced-path-copy";
 import { SceneArt } from "@/shared/ui/SceneArt";
-import { WeeklySummaryCard } from "./WeeklySummaryCard";
 import { StickerCollection } from "./StickerCollection";
 import { immersionCopy } from "@/infrastructure/i18n/immersion-copy";
 import { earnStoredSticker } from "@/shared/effects/celebrate";
@@ -79,7 +78,6 @@ export function ProfilePage({ score, learning }: { score: number; learning: Lear
       {/* The profile is fixed for the careers LearnV prepares for today: no applicant editor,
           reminders, effects settings or device backup in this web app for now (owner, 2026-12-04). */}
       <LearningJourneyPanel learning={learning} illustrated />
-      <WeeklySummaryCard journey={learning.journey} />
       <StickerCollection longestStreak={learning.journey.longestStreak} />
 
       <section className="profile-cycle">

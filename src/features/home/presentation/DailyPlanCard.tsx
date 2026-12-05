@@ -14,7 +14,6 @@ import { gksProfileCopy } from "@/infrastructure/i18n/gks-profile-copy";
 import { ACTION_ROUTES } from "@/shared/ui/gks-action-routes";
 import { celebrate } from "@/shared/effects/celebrate";
 import { AppIcon } from "@/shared/ui/AppIcon";
-import { StudyIntention } from "./StudyIntention";
 
 /** Session-only: the plan is celebrated once per day and tab session, not on every visit to Home. */
 const CELEBRATED_KEY = "learnv-plan-celebrated";
@@ -111,7 +110,7 @@ export function DailyPlanCard({ ticked, toggle, streak, shieldUsed, onStatus }: 
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="section-intro m-0">{copy.plan.intro}</p>
         <span className="count-pill" aria-label={`${plan.done}/${plan.total}`}>{plan.done}/{plan.total}</span>
       </div>
@@ -124,7 +123,6 @@ export function DailyPlanCard({ ticked, toggle, streak, shieldUsed, onStatus }: 
       )}
       <div className="task-list">{plan.items.map(renderItem)}</div>
       <p className="m-0 text-sm" data-plan-minimum={plan.minimum}>{plan.minimum && !complete ? copy.plan.minimumDone : copy.plan.minimumHint}</p>
-      <StudyIntention />
       {dueOnBoard > 0 && (
         <p className="m-0 flex flex-wrap items-center gap-2 text-[0.95rem]">
           <span>{copy.plan.board(dueOnBoard)}</span>
