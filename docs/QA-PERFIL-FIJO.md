@@ -40,3 +40,29 @@ Quitar de Perfil las opciones que de momento no tienen sentido en una aplicació
 ## Riesgo conocido
 
 Sin el panel de efectos, quien use un puntero del sistema grande o de color ya no puede desactivar el cursor del diario, que tiene un tamaño fijo de 32 px.
+
+## Revisión 2026-12-05: Home y Perfil más ligeros
+
+### Petición del responsable
+
+Quitar dos contenedores que no aportan y separar el contador del plan de hoy de su primera tarjeta.
+
+### Cambios
+
+- **Perfil:** se quita «Tu semana», el resumen semanal (`WeeklySummaryCard`, componente borrado).
+- **Plan de hoy:**
+  - se quita «Tu intención · Elegir cuándo y dónde» (`StudyIntention` y su prueba, borrados);
+  - el contador «0/3» bajaba a su propia línea y quedaba pegado a la primera tarjeta, a 0 px. Ahora queda a 12 px (`mb-3`) en móvil y en escritorio.
+- **Lógica que se conserva:** el modelo `study-plan` (meta e intención) y `useStudyPlan` siguen en el código.
+
+### Pruebas
+
+| Comprobación | Resultado |
+| --- | --- |
+| e2e del plan | El contador queda al menos a 8 px de la primera tarjeta, y no aparece «Tu intención» |
+| e2e de Perfil | No aparece la región «Tu semana»; se retira la prueba del resumen semanal |
+| Vitest | 1.634 |
+| Lint, arquitectura y build con presupuestos | En verde |
+| Smoke | 119/119 |
+| Dispositivos | 170/170 |
+| Red visual | Cambian solo `/` y `/profile` (40 capturas), revisadas y aceptadas; 320/320 |
