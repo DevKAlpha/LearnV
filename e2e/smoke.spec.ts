@@ -393,6 +393,8 @@ test.describe("GKS cycle and applicant profile", () => {
     }
     await expect(page.getByLabel("Carrera que quieres estudiar")).toHaveCount(0);
     await expect(page.getByLabel("Fecha de nacimiento")).toHaveCount(0);
+    // The weekly summary left the profile too (2026-12-05).
+    await expect(page.getByRole("region", { name: "Tu semana" })).toHaveCount(0);
   });
 
   test("a pending document becomes a dated task on the board", async ({ page }) => {
@@ -407,7 +409,7 @@ test.describe("GKS cycle and applicant profile", () => {
   });
 });
 
-test.describe("Daily plan, board Today view and weekly summary", () => {
+test.describe("Daily plan and board Today view", () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.setFixedTime(new Date("2026-11-14T10:00:00"));
     await prepare(page);
@@ -418,6 +420,10 @@ test.describe("Daily plan, board Today view and weekly summary", () => {
     const section = page.locator(".home-today");
     await expect(section.locator("[data-plan-item]")).toHaveCount(3);
     await expect(section.locator(".count-pill")).toHaveText("0/3");
+    // The count pill keeps clear of the first task card, and the plan has no "when and where" box.
+    const gap = await section.evaluate((root) => root.querySelector(".task-list > *")!.getBoundingClientRect().top - root.querySelector(".count-pill")!.getBoundingClientRect().bottom);
+    expect(gap).toBeGreaterThanOrEqual(8);
+    await expect(section.getByText("Tu intención")).toHaveCount(0);
     await expect(section.locator('[data-plan-item="review"] .task-card__body')).toHaveAttribute("href", /\/study\/review$/);
     await expect(section.locator('[data-plan-item="review"] button')).toHaveCount(0);
     // Phase 10.4: the practice item is a cycle of the learner's goal (10 minutes by default).
@@ -450,14 +456,6 @@ test.describe("Daily plan, board Today view and weekly summary", () => {
     }));
     expect(stored.board.tasks[0]).toMatchObject({ id: "srs-review-2026-11-14", dueDate: "2026-11-14", status: "todo" });
     expect(stored.dismissed).toEqual(["gks-step-language-exam-2028"]);
-  });
-
-  test("profile shows the weekly summary built from evidence", async ({ page }) => {
-    await openReady(page, "/profile");
-    const week = page.getByRole("region", { name: "Tu semana" });
-    await expect(week).toBeVisible();
-    await expect(week).toContainText("Del 8 de noviembre al 14 de noviembre");
-    await expect(week).toContainText("Aún no hay prácticas puntuadas esta semana.");
   });
 });
 
