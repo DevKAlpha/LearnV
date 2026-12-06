@@ -1,0 +1,61 @@
+# QA · Pase de calidad de los SVG (2026-12-06)
+
+## Petición del responsable
+
+Mejorar de forma considerable la calidad de todos los SVG de la aplicación sin perder su identidad: diario ilustrado, paleta de tulipanes, ilustración plana con contorno de tinta.
+
+## Método
+
+Las escenas existentes no se redibujan: se les añaden capas de calidad sobre su propia geometría.
+
+- **Sombra plana** con la tinta de cada escena, a baja opacidad (10–20 %): lados en sombra, aleros, interiores, pliegues.
+- **Brillos** en blanco o en el color más claro de la escena: cristales, pelo, tazas, pétalos, bordes de luz.
+- **Sombras de contacto** bajo objetos y personajes, para que apoyen en el suelo.
+- **Detalle secundario** con trazos más finos: ventanas iluminadas, nubes, pájaros, vetas de madera, nervios de hojas, puntadas, pinzas, sellos.
+- **Atmósfera:** halo del sol, facetas de montaña, reflejos en el agua.
+
+No se añaden colores nuevos donde la paleta estaba al límite. Siguen sin usarse filtros, bitmaps ni texto. Este método queda como regla en `DESIGN.md`.
+
+## Alcance
+
+| Conjunto | Archivos | Qué cambia |
+| --- | --- | --- |
+| Escenas del diario (`public/illustrations/storybook`) | 11 | Sombras, brillos, contacto y detalle en todas. `reader` gana barra de cortina, alzapaños, reflejos en el cristal, ventanas encendidas, luz de contorno en el pelo, sombra del flequillo y canal del libro. |
+| Ruta de idiomas (`public/illustrations/learning-path`) | 12 | Sombra lateral, brillos, halos del sol, facetas de montaña y pequeños detalles legibles a tamaño de icono. |
+| Compañero (`scripts/companion-art.mjs`, 6 poses) | 6 | Sombra lateral del marcapáginas, puntadas, brillo en el tulipán, brillo en los ojos, nervios de las hojas y sombra en el suelo. Sigue en 7–8 colores. |
+| Componentes con SVG en línea | 4 | `LanguageCulture` (EN y KO), `InterviewScene`, `JourneyCoverArt` y `LibraryBookArt`: sombras y brillos con sus propios tokens de tema. |
+
+**Sin cambios, a propósito:**
+- el tulipán de marca (`brand-tulip.ts`: `BrandMark`, favicon, loader, PWA), porque es la identidad;
+- los iconos de `AppIcon`, que son de línea (trazo 1,9) y ya comparten geometría;
+- los emblemas de 36–40 px, donde más detalle restaría legibilidad.
+
+## Peso
+
+| Conjunto | Antes (gzip) | Después (gzip) |
+| --- | --- | --- |
+| Escenas del diario | 25.106 B (11.367 B) | 44.534 B (16.573 B) |
+| Ruta de idiomas | 16.079 B (7.798 B) | 20.252 B (8.915 B) |
+| Compañero | 8.112 B (3.059 B) | 11.911 B (3.991 B) |
+
+- Todas son imágenes diferidas: no entran en el arranque ni en la precarga del service worker.
+- Los presupuestos de `src/app/storybook.test.tsx` suben con margen:
+  - escenas de ruta, de 20.000 a 36.000 B (medido: 31.081 B);
+  - escenas de hito, de 8.000 a 10.500 B (medido: 8.994 B).
+- El límite de 12 KB por archivo no cambia.
+- `svgo` (`pnpm art:optimize`) minifica las dos carpetas; la comparación por píxeles antes y después de svgo da diferencias despreciables (56 píxeles como máximo).
+
+## Plan de hoy
+
+Se quita el bloque de texto bajo las tareas: «Día mínimo…», «Racha actual…» y la explicación de la racha. Detalle en `docs/QA-PERFIL-FIJO.md` (revisión 2026-12-06).
+
+## Pruebas
+
+| Comprobación | Resultado |
+| --- | --- |
+| Paleta, `viewBox`, contorno de tinta y presupuestos de arte | En verde |
+| Vitest | 1.634 |
+| Lint, arquitectura y build con presupuestos | En verde; JS de arranque 387.408 B (127.386 B gzip) |
+| Smoke | 119/119 |
+| Dispositivos | 170/170 |
+| Red visual | 34 capturas cambian (Inicio, Estudiar y 3 de Documentos con solo el suavizado del texto), revisadas y aceptadas; 320/320 |

@@ -66,3 +66,14 @@ Quitar dos contenedores que no aportan y separar el contador del plan de hoy de 
 | Smoke | 119/119 |
 | Dispositivos | 170/170 |
 | Red visual | Cambian solo `/` y `/profile` (40 capturas), revisadas y aceptadas; 320/320 |
+
+## Revisión 2026-12-06: plan de hoy sin texto de racha
+
+- **Petición del responsable:** quitar el texto bajo las tareas del plan.
+- **Qué se quita:**
+  - «Día mínimo: un ciclo de 5 minutos o 10 tarjetas»;
+  - «Racha actual · Protector semanal»;
+  - la explicación de qué cuenta para la racha.
+- **Qué se conserva:** la racha sigue a la vista en «Tu aprendizaje» y en Perfil. El modelo del día mínimo sigue en el código.
+- **Componente:** `DailyPlanCard` deja de recibir `streak` y `shieldUsed`.
+- **Prueba e2e:** el plan ya no muestra «Día mínimo:» ni «Racha actual:».

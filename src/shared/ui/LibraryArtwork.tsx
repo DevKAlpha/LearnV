@@ -11,6 +11,8 @@ export function LibraryBookArt({ category }: { category: ReadingCategory }) {
     <path d="m18 214 145-5v12l-145 7Z" fill="#fff5df" stroke="var(--book-ink)" strokeWidth="1.4"/>
     <path d="m22 218 136-5m-136 9 136-5" stroke="var(--book-ink)" strokeOpacity=".4"/>
     <path d="M16 7h145v204L16 218C8 218 5 213 5 206V20C5 12 9 7 16 7Z" fill="var(--book-cover)" stroke="var(--book-ink)" strokeWidth="1.5"/>
+    <path d="M150 8h10v203l-10 .5Z" fill="var(--book-ink)" opacity=".1"/>
+    <path d="M11 22v180" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".25"/>
     <path d="M18 8v207M27 20h122M27 194h122" stroke="var(--book-ink)" strokeWidth="1.2"/>
     <path d="M28 28h17m93 0h11M28 184h17m93 0h11" stroke="var(--book-ink)" strokeWidth="2"/>
     <g transform="translate(70 128)" stroke="var(--book-ink)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">

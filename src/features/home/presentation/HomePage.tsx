@@ -90,7 +90,7 @@ export function HomePage({ score, progress, toggleTask, learning }: Props) {
           </div>
         </div>
         <Suspense fallback={<LoadingSkeleton label={copy.common.loadingContent} lines={5} />}>
-          <DailyPlanCard ticked={progress.completedTasks} toggle={toggleTask} streak={learning.journey.currentStreak} shieldUsed={learning.shieldUsedThisWeek} onStatus={setPlan} />
+          <DailyPlanCard ticked={progress.completedTasks} toggle={toggleTask} onStatus={setPlan} />
         </Suspense>
       </section>
 
