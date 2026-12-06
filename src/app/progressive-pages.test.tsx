@@ -62,7 +62,7 @@ describe.each(["es", "en", "ko"] as const)("progressive first visit in %s", (loc
     hasOrder(html, ["hero-grid", "home-today", "learning-journey", "alert-card", "objectives-drawer", "quote-card"]);
     // The generated plan loads lazily inside its section, after the hero.
     expect(html).toContain('id="today-title"');
-    const plan = render(<DailyPlanCard ticked={[]} toggle={() => {}} streak={0} shieldUsed={false} onStatus={() => {}} />);
+    const plan = render(<DailyPlanCard ticked={[]} toggle={() => {}} onStatus={() => {}} />);
     expect(plan).toContain('class="task-card__body"');
     expect(plan).toContain('aria-pressed="false"');
     expect(plan).not.toContain("home-plan-drawer");
@@ -70,7 +70,7 @@ describe.each(["es", "en", "ko"] as const)("progressive first visit in %s", (loc
   it("preserves all-complete and resumed home plans", () => {
     scenario.locale = locale; scenario.qa = false;
     // Only the GKS step is ticked by hand; review and stage wait for real practice.
-    const ticked = render(<DailyPlanCard ticked={["gks-language-exam"]} toggle={() => {}} streak={2} shieldUsed={false} onStatus={() => {}} />);
+    const ticked = render(<DailyPlanCard ticked={["gks-language-exam"]} toggle={() => {}} onStatus={() => {}} />);
     expect(ticked).toContain('aria-pressed="true"');
     expect(ticked).not.toContain("home-plan-complete");
     expect(ticked).toMatch(/task-card--priority" data-plan-item="review"/);

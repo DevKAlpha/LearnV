@@ -23,8 +23,6 @@ export type PlanStatus = { done: number; total: number; route: string | null };
 type Props = {
   ticked: readonly string[];
   toggle: (id: string) => void;
-  streak: number;
-  shieldUsed: boolean;
   onStatus: (status: PlanStatus) => void;
 };
 
@@ -34,7 +32,7 @@ const CATEGORY: Record<DailyPlanItem["kind"], string> = { review: "topik", cycle
  * Today's generated plan on Home. Review and stage items complete themselves from saved
  * practice; only the GKS step has a tick. Loaded lazily: it carries the review deck.
  */
-export function DailyPlanCard({ ticked, toggle, streak, shieldUsed, onStatus }: Props) {
+export function DailyPlanCard({ ticked, toggle, onStatus }: Props) {
   const { locale, copy: app } = useI18n();
   const copy = dailyHabitCopy[locale];
   const actions = gksProfileCopy[locale].cycle.actions;
@@ -122,18 +120,12 @@ export function DailyPlanCard({ ticked, toggle, streak, shieldUsed, onStatus }: 
         </div>
       )}
       <div className="task-list">{plan.items.map(renderItem)}</div>
-      <p className="m-0 text-sm" data-plan-minimum={plan.minimum}>{plan.minimum && !complete ? copy.plan.minimumDone : copy.plan.minimumHint}</p>
       {dueOnBoard > 0 && (
         <p className="m-0 flex flex-wrap items-center gap-2 text-[0.95rem]">
           <span>{copy.plan.board(dueOnBoard)}</span>
           <button type="button" className="ui-btn border-edge bg-paper px-4 text-fg" onClick={() => emitLearnvEvent("learnv:open-task-board", { view: "today" })}>{copy.plan.openBoard}</button>
         </p>
       )}
-      <p className="m-0 text-sm leading-relaxed">
-        <strong>{streak > 0 ? <><AppIcon name="flame" className="app-icon--glyph" />{" "}</> : null}{app.journey.currentStreak}: {streak} {streak === 1 ? app.journey.day : app.journey.days}</strong>
-        {" · "}<span title={copy.streak.shieldHelp}>{shieldUsed ? copy.streak.shieldUsed : copy.streak.shieldReady}</span>
-        <br /><small>{copy.plan.honest} {copy.streak.shieldHelp}</small>
-      </p>
     </>
   );
 }

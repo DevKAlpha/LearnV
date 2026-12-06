@@ -54,13 +54,15 @@ describe.each(["/", "/LearnV/", "/LearnV/qa/"])("illustrations deployed under %s
 });
 const milestoneScenes = ["hangul-first", "topik-bridge", "c1-summit"];
 const sceneBytes = (scenes: readonly string[]) => scenes.reduce((total, scene) => total + readFileSync(new URL(`../../public/illustrations/storybook/${scene}.svg`, import.meta.url)).byteLength, 0);
+// Budgets raised on 2026-12-06 for the art quality pass (shading, highlights, detail): 20,000 to 36,000 B
+// for the route scenes (31,081 B measured) and 8,000 to 10,500 B for the milestones (8,994 B). Lazy images.
 it("keeps all six scene transfers inside their combined size budget", () => {
   const routeScenes = sceneNames.filter((scene) => !milestoneScenes.includes(scene));
   expect(routeScenes).toHaveLength(6);
-  expect(sceneBytes(routeScenes)).toBeLessThan(20_000);
+  expect(sceneBytes(routeScenes)).toBeLessThan(36_000);
 });
 it("keeps the milestone volume scenes (loaded only once unlocked) inside their own budget", () => {
-  expect(sceneBytes(milestoneScenes)).toBeLessThan(8_000);
+  expect(sceneBytes(milestoneScenes)).toBeLessThan(10_500);
 });
 it("prioritises only explicitly eager illustrations and restores the original display family", () => {
   const html = renderToStaticMarkup(<SceneArt scene="reader" eager />);

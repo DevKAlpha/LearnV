@@ -281,7 +281,8 @@ Tarjeta de tomo con una escena ilustrada arriba (8:5), el número de tomo y el t
 ### Do:
 - **Do** usar los alias semánticos (`--color-*`, `--fg`, `--edge`) y las utilidades `text-fg` y `border-edge` para que ambos temas funcionen sin overrides.
 - **Do** dibujar la profundidad con bordes de tinta y sombras desplazadas (Ink pop, Story edge, Hover lift).
-- **Do** mantener las ilustraciones como SVG planos, originales y con contorno de tinta, con `viewBox`, sin texto, imágenes ni filtros, y por debajo de 3 KB por escena de ruta.
+- **Do** mantener las ilustraciones como SVG planos, originales y con contorno de tinta, con `viewBox`, sin texto, imágenes ni filtros, con un máximo de 12 KB por archivo. Las seis escenas de ruta suman menos de 36 KB y las tres de hito, menos de 10,5 KB (presupuestos subidos el 2026-12-06 para el pase de calidad).
+- **Do** dar profundidad a las ilustraciones sin colores nuevos: sombra plana con la tinta de la propia escena a baja opacidad (10–20 %), brillos en blanco o en el color más claro de la escena, sombras de contacto bajo los objetos y detalle secundario con trazos más finos (2026-12-06).
 - **Do** usar un único sistema de iconos (`AppIcon`: rejilla de 24, trazo 1,9, sin overrides de trazo por componente) para la interfaz. Las flechas, checks y cruces dentro de texto usan `AppIcon` con `app-icon--glyph` (caja de 1,15 em y trazo 2,4, el peso de Manrope en negrita). Un ornamento tipográfico (✦, ◆, ⌁) solo va dentro de un elemento con `aria-hidden` (`icon-glyphs.test.ts`).
 - **Do** sacar todo tulipán de `src/shared/ui/brand-tulip.ts`: `BrandMark`, el loader, `favicon.svg`, `DynamicFavicon` y los PNG de la PWA (`node scripts/brand-icons.mjs`).
 - **Do** respetar el movimiento reducido con alternativas que conserven el cambio de estado: cada transición que mueve algo lleva justo detrás su gemela en `@media (prefers-reduced-motion: reduce)`, solo con color, opacidad y sombra (`reduced-motion.test.ts`).
