@@ -7,12 +7,16 @@ import { SceneArt } from "./SceneArt";
 function CultureIllustration({ language }: { language: TestLanguage }) {
   return <svg key={language} className="language-culture__art" viewBox="0 0 280 164" aria-hidden="true" focusable="false" fill="none">
     <circle cx="216" cy="42" r="27" className="culture-art__sun" />
+    <circle cx="216" cy="42" r="34" fill="none" stroke="var(--culture-sun)" strokeWidth="3" opacity=".45" />
     <path d="M14 142H266" className="culture-art__line" />
     {language === "en" ? <>
       <path d="M25 136V75H66V136M30 75V56H61V75M43 56V43H50V56M192 136V66H231V136M197 66V53H225V66" className="culture-art__skyline" />
+      <path d="M31 112h6v8h-6zm23-24h6v8h-6zm145 32h6v8h-6zm22-40h6v8h-6zm0 16h6v8h-6z" fill="var(--culture-sun)" opacity=".9" />
       <path d="M38 87H52M38 101H52M204 80H218M204 96H218M204 112H218" className="culture-art__line" />
       <path d="M82 126V66C82 37 155 37 155 66V126Z" className="culture-art__building" />
       <path d="M92 101V68C92 46 145 46 145 68V101M118 53V101M92 77H145" className="culture-art__line" />
+      <path d="M146 126V52c6 4 9 9 9 14v60Z" fill="var(--culture-ink)" opacity=".12" />
+      <path d="M98 70c2-10 8-16 16-19" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity=".45" />
       <rect x="70" y="110" width="101" height="31" rx="5" className="culture-art__accent" />
       <g className="culture-art__book">
         <path d="M84 128C104 119 119 121 132 127C146 121 160 122 176 129L172 149C155 141 144 141 132 147C117 140 103 140 85 149Z" className="culture-art__paper" />
@@ -21,12 +25,15 @@ function CultureIllustration({ language }: { language: TestLanguage }) {
       <g className="culture-art__conversation">
       <path d="M173 31H211C216 31 219 35 219 40V57C219 62 216 66 211 66H194L184 75V66H173C168 66 165 62 165 57V40C165 35 168 31 173 31Z" className="culture-art__paper" />
       <path d="M179 45H206M179 54H197" className="culture-art__line" />
+      <path d="M172 37h10" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity=".6" />
       </g>
     </> : <>
       <path d="M16 115L51 72L91 114L125 86L169 122L205 85L257 136" className="culture-art__skyline" />
       <path d="M54 91C78 86 100 72 137 55C168 71 192 86 224 91L214 101H65Z" className="culture-art__roof" />
       <path d="M47 88C65 96 97 82 137 61C171 82 206 98 233 87M73 94H207" className="culture-art__line" />
+      <path d="M70 89c24-6 46-16 66-28" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity=".45" />
       <path d="M73 101H206V139H73Z" className="culture-art__building" />
+      <path d="M74 102h131v6H74z" fill="var(--culture-ink)" opacity=".15" />
       <path d="M88 101V139M191 101V139M114 103V139M165 103V139" className="culture-art__line" />
       <path d="M120 106H159V139H120Z" className="culture-art__paper" />
       <path d="M139 106V139M120 118H159M120 128H159" className="culture-art__line" />

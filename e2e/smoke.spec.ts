@@ -428,7 +428,9 @@ test.describe("Daily plan and board Today view", () => {
     await expect(section.locator('[data-plan-item="review"] button')).toHaveCount(0);
     // Phase 10.4: the practice item is a cycle of the learner's goal (10 minutes by default).
     await expect(section.locator('[data-plan-item="cycle"]')).toContainText("Ciclo de 10 min");
-    await expect(section.locator('[data-plan-minimum="false"]')).toHaveText("Día mínimo: un ciclo de 5 minutos o 10 tarjetas.");
+    // The minimum-day line and the streak note left the plan (2026-12-06).
+    await expect(section.getByText("Día mínimo:")).toHaveCount(0);
+    await expect(section.getByText("Racha actual:")).toHaveCount(0);
     const tick = section.getByRole("button", { name: /Marcar como hecho: Prioridad: tu certificado de idioma/ });
     await tick.click();
     await expect(section.getByRole("button", { name: /Desmarcar: / })).toHaveAttribute("aria-pressed", "true");
