@@ -15,12 +15,14 @@
   :root .app-shell.app-shell--storybook .page :is(section, article, header, aside, div, li, details, fieldset) > p { max-width: 75ch; }
 }
 
-/* Home (from 1100px): today's plan and the daily cards (companion, GKS cycle, word of the day, cultural
-   calendar) flow in two balanced columns, newspaper style, so no row leaves a gap beside a taller card;
-   the masthead, the shelf and the rest keep the full width. */
+/* Home (from 1100px): the daily cards sit in two columns whose rows line up (owner request, 2026-12-08:
+   cards side by side start and end at the same height). Rows: today's plan and the companion, then the
+   GKS cycle across the full width, then the word of the day and the cultural calendar. A shorter card
+   stretches to its neighbour and keeps its content at the top. The masthead, the shelf and the rest keep
+   the full width. */
 @media (min-width: 1100px) {
-  :root .app-shell.app-shell--storybook .page.page--home { display: block; columns: 2; column-gap: clamp(20px, 2vw, 36px); }
-  :root .app-shell.app-shell--storybook .page.page--home > * { column-span: all; margin-block: var(--section-gap); }
-  :root .app-shell.app-shell--storybook .page.page--home > :first-child { margin-top: 0; }
-  :root .app-shell.app-shell--storybook .page.page--home > :is(.home-today, .ui-panel, [data-home-slot]) { column-span: none; break-inside: avoid; margin-block: 0 var(--section-gap); }
+  :root .app-shell.app-shell--storybook .page.page--home { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--section-gap) clamp(20px, 2vw, 36px); }
+  :root .app-shell.app-shell--storybook .page.page--home > * { grid-column: 1 / -1; margin-block: 0; }
+  :root .app-shell.app-shell--storybook .page.page--home > :is(.home-today, .ui-panel, [data-home-slot]) { grid-column: auto; align-content: start; }
+  :root .app-shell.app-shell--storybook .page.page--home > [data-gks-cycle-card] { grid-column: 1 / -1; }
 }

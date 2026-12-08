@@ -45,6 +45,29 @@ No se añaden colores nuevos donde la paleta estaba al límite. Siguen sin usars
 - El límite de 12 KB por archivo no cambia.
 - `svgo` (`pnpm art:optimize`) minifica las dos carpetas; la comparación por píxeles antes y después de svgo da diferencias despreciables (56 píxeles como máximo).
 
+## Revisiones del responsable
+
+**2026-12-07:**
+- `reader`: se quitan los trazos añadidos junto a los ojos y dentro de las orejas, que se cruzaban.
+- `desk`: la goma y la virola del lápiz se redibujan sobre su eje; el lápiz del bote ya no se monta sobre la punta del grande.
+
+**2026-12-08:**
+- **`journey`:** la viajera parecía desarmada (brazos sueltos, mochila delante del cuerpo, pantalón en bloque). Se redibuja el cuerpo; la cara, el pelo, la paleta y el resto de la escena no cambian.
+  - Hombros redondeados, cuello más estrecho, cuello de camisa y corbata con nudo.
+  - La mano izquierda lleva la mochila por el asa.
+  - La mano derecha agarra el asa de la maleta, que se acerca 17 px.
+  - Dos piernas con zapatos.
+- **`desk`:** el lápiz grande parecía dos piezas superpuestas y tocaba el borde de los papeles. Se redibuja como un solo lápiz recto: goma, virola, cuerpo con cara en sombra y brillo, madera y mina, más su sombra. Queda a unos 28 px de los papeles.
+- **`seoul`:** el pico verde no encajaba: era un triángulo plano y la torre parecía colgar del cable. Ahora es la colina de Namsan:
+  - cúpula con copas de árboles en la silueta y sombra en el flanco derecho, con el mismo verde y sin colores nuevos;
+  - la torre de Namsan se apoya en la cima, con la tinta de la escena;
+  - el cable solo cruza la antena.
+- **Inicio en escritorio:** las tarjetas del día pasan a filas alineadas (detalle en `docs/QA-DENSIDAD.md`). Un smoke nuevo comprueba a 1440 px que el plan y el compañero, y la palabra del día y el calendario, empiezan y acaban a la misma altura.
+- **Pruebas:**
+  - tsc, Vitest (1.634), lint, arquitectura y build con presupuestos: en verde;
+  - smoke 120/120 y dispositivos 170/170;
+  - red visual: cambian 32 capturas (Inicio ancho, Beca, Estudiar y una de Documentos). Se revisaron y aceptaron; ahora pasa 320/320.
+
 ## Plan de hoy
 
 Se quita el bloque de texto bajo las tareas: «Día mínimo…», «Racha actual…» y la explicación de la racha. Detalle en `docs/QA-PERFIL-FIJO.md` (revisión 2026-12-06).

@@ -32,9 +32,12 @@
 ### Escritorio
 - **Letra base:** 16–17 px; antes 18–19 px, y hasta 22 px desde 1600 px.
 - **Ancho:** el espacio extra va al contenido (página de hasta 1320 px).
-- **Dos columnas equilibradas, estilo periódico:**
-  - **Inicio:** las tarjetas del día.
-  - **Perfil:** los paneles.
+- **Dos columnas:**
+  - **Inicio:** las tarjetas del día van en filas alineadas (revisión 2026-12-08, a petición del responsable; antes eran columnas estilo periódico). Las tarjetas de una misma fila empiezan y acaban a la misma altura, con el contenido arriba:
+    1. el plan de hoy y el compañero;
+    2. el ciclo GKS, a todo el ancho;
+    3. la palabra del día y el calendario cultural.
+  - **Perfil:** los paneles, en dos columnas equilibradas estilo periódico.
   - El orden del DOM, y con él el del teclado y el lector de pantalla, no cambia.
 - **Beca:** usa el ancho completo y pone la línea temporal junto a la tarjeta del ciclo; el radar ya no deja media fila vacía.
 - **Vídeo de entrevistas:** hasta 760 px de ancho.
