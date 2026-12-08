@@ -523,6 +523,21 @@ test.describe("Immersion, celebrations and easter eggs", () => {
     expect(Object.keys(stickers.earned)).toEqual(["suneung"]);
   });
 
+  test("on wide screens the home cards side by side start and end at the same height", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openReady(page, "/");
+    await expect(page.locator("[data-motivation-card]")).toBeVisible();
+    await expect(page.locator("[data-word-of-day]")).toBeVisible();
+    const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
+    const pairs = [[".home-today", "[data-motivation-card]"], ["[data-word-of-day]", "[data-culture-calendar]"]];
+    for (const [left, right] of pairs) {
+      const [a, b] = [await box(left), await box(right)];
+      expect(b.x).toBeGreaterThan(a.x + a.width);
+      expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(a.y + a.height - (b.y + b.height))).toBeLessThanOrEqual(1);
+    }
+  });
+
   test("typing the secret word blooms the logo and the profile shows the sticker", async ({ page }) => {
     await openReady(page, "/profile");
     // The secret word listens from the idle island, which loads once the first screen has painted.
