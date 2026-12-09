@@ -310,6 +310,30 @@ test.describe("on a phone with a notch and a home indicator", () => {
   });
 });
 
+test("the library stamp keeps each line on one line and inside its circle", async ({ page }) => {
+  await prepare(page);
+  await openReady(page, "/");
+  await page.locator(".library-quick-trigger").click();
+  await expect(page.locator(".library-stamp")).toBeVisible();
+  const lines = await page.locator(".library-stamp").evaluate((stamp: HTMLElement) => {
+    stamp.style.transform = "none";
+    const box = stamp.getBoundingClientRect();
+    const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
+    const radius = stamp.offsetWidth / 2 - parseFloat(getComputedStyle(stamp).borderTopWidth);
+    return [...stamp.children].map((child) => {
+      const range = document.createRange();
+      range.selectNodeContents(child);
+      const rects = [...range.getClientRects()].filter((rect) => rect.width > 0);
+      const rows = new Set(rects.map((rect) => Math.round(rect.top))).size;
+      const corner = Math.max(...rects.flatMap((rect) => [[rect.left, rect.top], [rect.right, rect.top], [rect.left, rect.bottom], [rect.right, rect.bottom]]).map(([x, y]) => Math.hypot(x - cx, y - cy)));
+      return { text: child.textContent, rows, inside: corner <= radius };
+    });
+  });
+  expect(lines.filter((line) => !line.inside)).toEqual([]);
+  // "READ & GROW" has its own line break; the small lines never wrap.
+  expect(lines.map((line) => line.rows)).toEqual([1, 2, 1]);
+});
+
 test.describe("on a touch phone", () => {
   test.use({ viewport: { width: 412, height: 839 }, hasTouch: true, isMobile: true });
 

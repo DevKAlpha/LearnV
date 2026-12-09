@@ -68,6 +68,23 @@ No se añaden colores nuevos donde la paleta estaba al límite. Siguen sin usars
   - smoke 120/120 y dispositivos 170/170;
   - red visual: cambian 32 capturas (Inicio ancho, Beca, Estudiar y una de Documentos). Se revisaron y aceptaron; ahora pasa 320/320.
 
+**2026-12-08, segunda revisión:**
+- **`reader`, manos:** los dedos eran ondas sobre la página y el pulgar asomaba por la esquina. Ahora cada mano sujeta el libro como quien lo enseña: asoma el canto de la mano junto a la tapa y un pulgar corto descansa sobre la página. Se cambian las dos manos para que sean iguales. Sin colores nuevos (la escena sigue en 42).
+- **`garden`, escena recortada:**
+  - **Causa:** la cabecera de Perfil mide 220 px de alto (140 en móvil) desde el pase de densidad, con proporciones entre 1,27:1 (tablet) y 2,57:1 (desde 1920 px). Con `object-fit: cover`, la escena de 16:10 perdía la cúpula y la mesa.
+  - **Arreglo:** el bodegón (cúpula, trofeo, maceta y estrellas) baja al 70 % y queda en una franja central segura (x 147–493, y 80–320). Los trazos se compensan para seguir en 3 px.
+  - Una loma a todo el ancho mantiene el suelo, con más hierba y flores abajo.
+  - Ahora se ve entera en todas las cabeceras y en el recuadro casi cuadrado de Estudiar.
+  - Se mantiene la composición que describe la misión «Describe la ilustración en coreano».
+- **Biblioteca, sello «Ex libris»:**
+  - **Causa:** «✦ EX LIBRIS ✦» se partía en dos líneas y la segunda salía del círculo; «& GROW» también se partía.
+  - **Arreglo:** el sello pasa de 114 a 132 px, ninguna línea se parte y el espaciado entre letras baja de .12em a .06em.
+  - Un smoke nuevo comprueba que cada línea queda dentro del círculo.
+- **Pruebas:**
+  - tsc, Vitest (1.634), lint, arquitectura y build con presupuestos: en verde;
+  - smoke 121/121 y dispositivos 170/170;
+  - red visual: cambian 29 capturas (Perfil y Estudiar). Se revisaron y aceptaron; ahora pasa 320/320.
+
 ## Plan de hoy
 
 Se quita el bloque de texto bajo las tareas: «Día mínimo…», «Racha actual…» y la explicación de la racha. Detalle en `docs/QA-PERFIL-FIJO.md` (revisión 2026-12-06).
