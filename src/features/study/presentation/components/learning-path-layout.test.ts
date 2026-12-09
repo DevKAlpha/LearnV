@@ -2,20 +2,23 @@ import { describe, expect, it } from "vitest";
 import { practiceTestTracks } from "@/infrastructure/data/practice-tests";
 import { advancedPracticeTracks } from "@/infrastructure/data/advanced-practice-tests";
 import type { StageProgress } from "@/domain/models/language-test";
-import { getLanguagePathHref, getPathPlacement, getPathSkill, getPathWindow, pathSkillOrder } from "./learning-path-layout";
+import { getLanguagePathHref, getPathPlacement, getPathSkill, getPathWindow, pathSkillOrder, TRIMMED_STEPS } from "./learning-path-layout";
 
 const passed: StageProgress = { attempts: 1, bestScore: 100, lastScore: 100, passed: true, lastCompletedAt: "2026-10-15T12:00:00Z" };
 
 describe.each(["en", "ko"] as const)("story 55 route windows for %s", (language) => {
   for (const skill of pathSkillOrder) {
-    it(`keeps the next ${skill} step visible, numbered in order, from first attempt to completion`, () => {
+    it(`shows the whole ${skill} route by default and keeps the next step in the trimmed view`, () => {
       const stages = practiceTestTracks[language].stages.filter((stage) => stage.skill === skill);
       for (let completed = 0; completed <= stages.length; completed++) {
         const progress = Object.fromEntries(stages.slice(0, completed).map((stage) => [stage.id, passed]));
         const before = JSON.stringify(progress);
-        const compact = getPathWindow(stages, progress, false);
-        const full = getPathWindow(stages, progress, true);
-        expect(compact.visibleStages).toHaveLength(3);
+        const compact = getPathWindow(stages, progress, "trimmed");
+        const full = getPathWindow(stages, progress);
+        expect(full.trimmed).toBe(false);
+        expect(full.start).toBe(0);
+        expect(compact.trimmed).toBe(true);
+        expect(compact.visibleStages).toHaveLength(TRIMMED_STEPS);
         expect(compact.visibleStages).toContain(stages[Math.min(completed, stages.length - 1)]);
         expect(compact.visibleStages).toEqual(stages.slice(compact.start, compact.start + 3));
         expect(full.visibleStages.map((stage) => stage.id)).toEqual(stages.map((stage) => stage.id));
@@ -28,7 +31,9 @@ describe.each(["en", "ko"] as const)("story 55 route windows for %s", (language)
       expect(stages).toHaveLength(3);
       for (let completed = 0; completed <= stages.length; completed++) {
         const progress = Object.fromEntries(stages.slice(0, completed).map((stage) => [stage.id, passed]));
-        expect(getPathWindow(stages, progress, false).visibleStages).toEqual(stages);
+        const trimmed = getPathWindow(stages, progress, "trimmed");
+        expect(trimmed.visibleStages).toEqual(stages);
+        expect(trimmed.trimmed).toBe(false);
       }
     });
   }

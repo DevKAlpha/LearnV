@@ -95,6 +95,7 @@
   line-height: 1.5;
 }
 .test-path-page .test-path-legend { margin-top: 8px; max-width: 70ch; }
+.test-path-page .test-path-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .test-path-page .test-path-expand {
   width: auto;
   min-height: 44px;

@@ -30,6 +30,8 @@ const DEVICE_ONLY = [
   "learnv-study-voice-v1",
   "learnv-reminders-v1",
   "learnv-effects-v1",
+  // Full or trimmed learning route (Story 65): a display preference of this device.
+  "learnv-path-view-v1",
   "learnv-sync-v1",
   "learnv-learning-error-log-v1",
   "learnv-asset-recovery-v1",

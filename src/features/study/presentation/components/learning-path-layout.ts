@@ -1,5 +1,6 @@
 import type { StageProgress, TestLanguage, TestSkill, TestStage } from "@/domain/models/language-test";
 import type { LanguagePathPhase } from "@/domain/models/language-path";
+import type { PathView } from "@/domain/models/path-journey";
 
 export const pathSkillOrder: TestSkill[] = ["reading", "grammar", "vocabulary", "writing", "listening", "pronunciation"];
 
@@ -24,12 +25,17 @@ export function getPathPlacement(skill: TestSkill, index: number) {
   };
 }
 
-export function getPathWindow(stages: TestStage[], progress: Record<string, StageProgress>, expanded: boolean) {
+/** Steps a trimmed route keeps: the one before the next activity, the next activity and the one after. */
+export const TRIMMED_STEPS = 3;
+
+/** Story 65: the route is complete by default; trimmed, it keeps the steps around the next activity. */
+export function getPathWindow(stages: TestStage[], progress: Record<string, StageProgress>, view: PathView = "full") {
   const firstIncomplete = stages.findIndex((stage) => !progress[stage.id]?.passed);
   const currentIndex = firstIncomplete < 0 ? Math.max(0, stages.length - 1) : firstIncomplete;
-  const start = expanded || stages.length <= 3 ? 0 : Math.min(Math.max(0, currentIndex - 1), stages.length - 3);
-  const visibleStages = expanded || stages.length <= 3 ? stages : stages.slice(start, start + 3);
-  return { currentIndex, start, visibleStages, completed: stages.filter((stage) => progress[stage.id]?.passed).length };
+  const trimmed = view === "trimmed" && stages.length > TRIMMED_STEPS;
+  const start = trimmed ? Math.min(Math.max(0, currentIndex - 1), stages.length - TRIMMED_STEPS) : 0;
+  const visibleStages = trimmed ? stages.slice(start, start + TRIMMED_STEPS) : stages;
+  return { currentIndex, start, visibleStages, trimmed, completed: stages.filter((stage) => progress[stage.id]?.passed).length };
 }
 
 export function getPathSkill(value: string | null): TestSkill {
