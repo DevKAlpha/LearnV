@@ -4,9 +4,14 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StageProgress } from "@/domain/models/language-test";
 import { practiceTestTracks } from "@/infrastructure/data/practice-tests";
+import { effectsStore } from "@/infrastructure/data/effects-store";
+import { readPathSnapshot, writePathSnapshot } from "@/infrastructure/data/path-journey-session";
 import { pathViewStore } from "@/infrastructure/data/path-view-store";
 import { translations } from "@/infrastructure/i18n/translations";
+import { RICH_MOTION_QUERY } from "@/shared/ui/motion-preferences";
+import { encodeSkillPath } from "./learning-path-journey";
 import { LearningPathMap } from "./LearningPathMap";
+import { PATH_ARRIVAL_MS } from "./usePathArrival";
 
 vi.mock("@/application/i18n/I18nContext", () => ({ useI18n: () => ({ locale: "es", copy: translations.es }) }));
 
@@ -21,7 +26,9 @@ const current = () => document.querySelector<HTMLElement>('[aria-current="step"]
 
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
   pathViewStore.refresh();
+  effectsStore.refresh();
   scrollIntoView.mockClear();
   Element.prototype.scrollIntoView = scrollIntoView;
 });
@@ -76,5 +83,72 @@ describe("learning route view (story 65)", () => {
     expect(document.activeElement).toBe(current());
     expect(current()?.getAttribute("href")).toBe(`/tests/en/${stages[8].id}`);
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("arrival after a pass (story 65)", () => {
+  const before = Object.fromEntries(stages.slice(0, 7).map((stage) => [stage.id, passed]));
+  const journey = "en:foundation:grammar";
+  const animate = vi.fn(() => ({ cancel: vi.fn() }));
+  const companion = () => document.querySelector<HTMLElement>(".test-path-companion");
+  const step = (index: number) => document.getElementById(`path-${stages[index].id}`)!;
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    animate.mockClear();
+    Element.prototype.animate = animate as unknown as Element["animate"];
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { callback(0); return 1; });
+    vi.stubGlobal("cancelAnimationFrame", () => undefined);
+    vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
+    window.matchMedia = ((query: string) => ({ matches: query === RICH_MOTION_QUERY, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    delete (window as { matchMedia?: unknown }).matchMedia;
+  });
+
+  it("walks the companion from the passed step to the new activity, then lets it rest", () => {
+    writePathSnapshot(journey, encodeSkillPath("en", stages, before));
+    renderMap();
+    expect(step(7).dataset.arrival).toBe("walked");
+    expect(step(8).dataset.arrival).toBe("unlocked");
+    expect(document.querySelectorAll("[data-arrival]")).toHaveLength(2);
+    expect(step(8).contains(companion())).toBe(true);
+    expect(companion()?.dataset.pose).toBe("proud");
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "center", behavior: "auto" });
+    expect(animate).toHaveBeenCalledTimes(1);
+    expect(animate.mock.calls[0]).toContainEqual(expect.objectContaining({ fill: "backwards", delay: 250, duration: 950 }));
+    expect(readPathSnapshot(journey)).toBe(encodeSkillPath("en", stages, progress));
+    act(() => { vi.advanceTimersByTime(PATH_ARRIVAL_MS); });
+    expect(companion()?.dataset.pose).toBe("curious");
+  });
+
+  it("walks at most three roads and sparks only the activity that opened", () => {
+    writePathSnapshot(journey, encodeSkillPath("en", stages, Object.fromEntries(stages.slice(0, 3).map((stage) => [stage.id, passed]))));
+    renderMap();
+    expect([...document.querySelectorAll<HTMLElement>("[data-arrival]")].map((item) => [item.id.slice(-2), item.dataset.arrival])).toEqual([["06", "walked"], ["07", "walked"], ["08", "walked"], ["09", "unlocked"]]);
+    expect(animate.mock.calls[0]).toContainEqual(expect.objectContaining({ duration: 1450 }));
+  });
+
+  it("still brings the new activity into view, without the hop, when celebrations are off", () => {
+    effectsStore.set({ ...effectsStore.get(), celebrations: false });
+    writePathSnapshot(journey, encodeSkillPath("en", stages, before));
+    renderMap();
+    expect(document.querySelectorAll("[data-arrival]")).toHaveLength(0);
+    expect(animate).not.toHaveBeenCalled();
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "center", behavior: "auto" });
+    expect(companion()?.dataset.pose).toBe("proud");
+  });
+
+  it("does nothing on a first visit or a repeat visit, and only remembers the route", () => {
+    renderMap();
+    expect(readPathSnapshot(journey)).toBe(encodeSkillPath("en", stages, progress));
+    cleanup();
+    renderMap();
+    expect(document.querySelectorAll("[data-arrival]")).toHaveLength(0);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(animate).not.toHaveBeenCalled();
+    expect(companion()?.dataset.pose).toBe("curious");
   });
 });

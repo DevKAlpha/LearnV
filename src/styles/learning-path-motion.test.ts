@@ -76,7 +76,7 @@ describe("learning route motion (story 65)", () => {
     for (const rule of rules) {
       for (const line of declarations(rule.body)) {
         if (/^(?:visibility|display)\s*:/.test(line)) throw new Error(`${rule.head} sets ${line}`);
-        if (/^opacity\s*:/.test(line)) expect(rule.head, line).toMatch(/\.test-path-decoration$|::before$/);
+        if (/^opacity\s*:/.test(line)) expect(rule.head, line).toMatch(/\.test-path-decoration$|::before$|::after$/);
       }
     }
   });

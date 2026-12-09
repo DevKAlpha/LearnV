@@ -1,21 +1,23 @@
-import { useCallback, useEffect, useRef, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useLocalStore } from "@/application/controllers/useLocalStore";
 import { useI18n } from "@/application/i18n/I18nContext";
 import type { StageProgress, TestLanguage, TestSkill, TestStage } from "@/domain/models/language-test";
 import type { LanguagePathPhase } from "@/domain/models/language-path";
-import { isLanguageStageUnlocked } from "@/infrastructure/data/language-paths";
+import { pathCelebrationsAllowed, planPathArrival } from "@/domain/models/path-journey";
+import { effectsStore } from "@/infrastructure/data/effects-store";
+import { readPathSnapshot, writePathSnapshot } from "@/infrastructure/data/path-journey-session";
 import { pathViewStore } from "@/infrastructure/data/path-view-store";
 import { learningPathCopy } from "@/infrastructure/i18n/learning-path-copy";
 import { AppIcon, type AppIconName } from "@/shared/ui/AppIcon";
-import { getMotionScrollBehavior } from "@/shared/ui/motion-preferences";
+import { allowsRichMotion, getMotionScrollBehavior } from "@/shared/ui/motion-preferences";
 import { getPathChapter, getPathCompanionPose, getPathPlacement, getPathWindow, isPathChapterStart, isPathMotifStop, TRIMMED_STEPS } from "./learning-path-layout";
+import { encodeSkillPath, pathJourneyId, pathStepState } from "./learning-path-journey";
 import { PathCompanion } from "./PathCompanion";
 import { PathCultureAccent } from "./PathCultureAccent";
 import { PathSkillMotif } from "./PathSkillMotif";
+import { usePathArrival } from "./usePathArrival";
 import { usePathReveal } from "./usePathReveal";
-
-type StepState = "passed" | "open" | "locked";
 
 /** Story 65: each connector is a small road: ink edge, bed and centre line share one curve. */
 function Road({ d }: { d: string }) {
@@ -44,7 +46,21 @@ export function LearningPathMap({ language, phase, skill, stages, progress, icon
   const { currentIndex, start, visibleStages, completed, trimmed } = getPathWindow(stages, progress, view.trimmed ? "trimmed" : "full");
   const canTrim = stages.length > TRIMMED_STEPS;
   const complete = completed === stages.length;
-  const stateOf = (stage: TestStage): StepState => progress[stage.id]?.passed ? "passed" : isLanguageStageUnlocked(language, stage.id, progress) ? "open" : "locked";
+  const stateOf = (stage: TestStage) => pathStepState(language, stage, progress);
+  // Story 65: compare with the route seen last in this tab; after a pass the companion walks to the new activity.
+  const journey = pathJourneyId(language, phase, skill);
+  const steps = encodeSkillPath(language, stages, progress);
+  const [arrival] = useState(() => planPathArrival(readPathSnapshot(journey), steps));
+  const [celebrating] = useState(() => arrival !== null && pathCelebrationsAllowed(effectsStore.get(), allowsRichMotion()) && document.visibilityState === "visible");
+  const [arrived, setArrived] = useState(arrival !== null);
+  useEffect(() => { writePathSnapshot(journey, steps); }, [journey, steps]);
+  usePathArrival(mapRef, arrival, stages.map((stage) => stage.id), celebrating, () => setArrived(false));
+  // Roads walked on the way, and sparks only on activities that are newly open (not on the steps just passed).
+  const arrivalOf = (index: number, state: ReturnType<typeof stateOf>) => {
+    if (!celebrating || !arrival) return undefined;
+    const tokens = [arrival.walked.includes(index) && "walked", arrival.unlocked.includes(index) && state === "open" && "unlocked"].filter(Boolean);
+    return tokens.length ? tokens.join(" ") : undefined;
+  };
   // The companion waits at the next activity, or rests on the last one once the route is complete.
   const companionIndex = complete ? stages.length - 1 : currentIndex;
   usePathReveal(mapRef, visibleStages.map((stage) => stage.id).join(" "));
@@ -114,7 +130,7 @@ export function LearningPathMap({ language, phase, skill, stages, progress, icon
           </span>
         </>;
 
-        return <li className={`test-path-step test-path-step--${placement.shape} test-path-step--${state}`} id={`path-${stage.id}`} value={index + 1} style={style} data-chapter={chapter} data-chapter-start={isPathChapterStart(index) ? "" : undefined} key={stage.id}>
+        return <li className={`test-path-step test-path-step--${placement.shape} test-path-step--${state}`} id={`path-${stage.id}`} value={index + 1} style={style} data-chapter={chapter} data-chapter-start={isPathChapterStart(index) ? "" : undefined} data-arrival={arrivalOf(index, state)} key={stage.id}>
           {visibleIndex < visibleStages.length - 1 && <>
             <svg className={`test-path-connector test-path-connector--${state}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><Road d={`M ${placement.x} 0 C ${placement.x} 48, ${next.x} 52, ${next.x} 100`} /></svg>
             <svg className={`test-path-connector test-path-connector--mobile test-path-connector--${state}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><Road d={`M ${placement.mobileX} 0 C ${placement.mobileX} 48, ${next.mobileX} 52, ${next.mobileX} 100`} /></svg>
@@ -126,7 +142,7 @@ export function LearningPathMap({ language, phase, skill, stages, progress, icon
             <span className="test-path-scenery"><PathSkillMotif skill={skill} /></span>
           </span>}
           <div className="test-path-stop">
-            {index === companionIndex && <PathCompanion pose={getPathCompanionPose({ complete, arrived: false })} side={placement.companionSide} />}
+            {index === companionIndex && <PathCompanion pose={getPathCompanionPose({ complete, arrived })} side={placement.companionSide} />}
             {unlocked ? <Link className={`test-map-node test-map-node--${state}`} aria-current={index === currentIndex && !passed ? "step" : undefined} to={`/tests/${language}/${stage.id}`}>{content}</Link>
               : <div className="test-map-node test-map-node--locked" aria-disabled="true" aria-label={`${stage.title} · ${stateLabel}. ${copy.tests.unlockHint}`}>{content}</div>}
             {index === currentIndex && !passed && unlocked && <details className="test-path-preparation">

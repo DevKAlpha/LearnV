@@ -36,6 +36,31 @@
     animation: path-next-pulse 1600ms ease-out 700ms 3;
   }
 
+  /* Arrival after a pass (usePathArrival): the walked road redraws while the companion hops along it,
+     and each step that just opened bursts into sparks around its top half (clear of its label) as the companion
+     lands. Set only when celebrations are on. */
+  .test-path-page .test-map[data-motion] .test-path-step[data-seen][data-arrival~="walked"] .test-path-connector {
+    animation: path-road-draw 900ms cubic-bezier(.45, 0, .55, 1) 250ms backwards;
+  }
+  .test-path-page .test-map[data-motion] .test-path-step[data-seen][data-arrival~="unlocked"] .test-node-ring::after {
+    position: absolute;
+    inset: -26px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 10% 73%, var(--hot-pink) 0 4px, transparent 5px),
+      radial-gradient(circle at 4% 47%, var(--yellow) 0 5px, transparent 6px),
+      radial-gradient(circle at 14% 21%, var(--path-skill-tint) 0 4px, transparent 5px),
+      radial-gradient(circle at 37% 6%, var(--green) 0 5px, transparent 6px),
+      radial-gradient(circle at 63% 6%, var(--orange) 0 4px, transparent 5px),
+      radial-gradient(circle at 86% 21%, var(--yellow) 0 5px, transparent 6px),
+      radial-gradient(circle at 96% 47%, var(--cobalt) 0 4px, transparent 5px),
+      radial-gradient(circle at 90% 73%, var(--path-open-ring) 0 5px, transparent 6px);
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    animation: path-unlock-burst 900ms cubic-bezier(.22, 1, .36, 1) 1050ms;
+  }
+
   /* The scenery drifts a little against the scroll. Without scroll-driven animations it stays still. */
   @supports (animation-timeline: view()) {
     .test-path-page .test-path-scenery {
@@ -64,6 +89,11 @@
   @keyframes path-next-pulse {
     from { opacity: .7; transform: scale(.96); }
     to { opacity: 0; transform: scale(1.22); }
+  }
+  @keyframes path-unlock-burst {
+    from { opacity: 1; transform: scale(.55); }
+    70% { opacity: 1; }
+    to { opacity: 0; transform: scale(1.2); }
   }
   @keyframes path-scenery-drift {
     from { transform: translateY(14px); }
