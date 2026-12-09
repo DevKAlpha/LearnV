@@ -116,6 +116,15 @@ it.each(["en", "ko"] as const)("shows the whole requested skill route by default
   expect(html).toContain("Ir a la actividad 09");
   expect(html).not.toContain(`href="/tests/${language}/${language}-grammar-10"`);
   expect(html).toContain(`href="/tests/${language}/${language}-grammar-09"`);
+  // Story 65: six parts with a landmark and signpost, five skill motifs, a 22-step ribbon and one companion.
+  expect(html.match(/class="test-path-signpost"/g)).toHaveLength(6);
+  expect(html).toContain("Tramo 6");
+  expect(html.match(/illustrations\/path-motifs\/grammar\.svg/g)).toHaveLength(5);
+  expect(html.match(/<span data-state="/g)).toHaveLength(22);
+  expect(html.match(/class="test-path-companion"/g)).toHaveLength(1);
+  const companionStep = html.slice(html.lastIndexOf("<li", html.indexOf("test-path-companion")), html.indexOf("test-path-companion"));
+  expect(companionStep).toContain(`id="path-${language}-grammar-09"`);
+  expect(html.match(/class="test-path-road__line"/g)).toHaveLength(42);
 });
 
 it.each(["en", "ko"] as const)("restores the trimmed route the learner chose, with correct list numbers, for %s", (language) => {
