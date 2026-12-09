@@ -65,3 +65,7 @@ Resultado final: `pnpm run validate` correcto (arquitectura, 414 pruebas en 47 a
 - Navegador local aislado (`127.0.0.1:5187`): comprobados temas claro y oscuro, inglés y coreano, apertura/cierre de consejos sin navegar, expansión de 22 pasos, seis escenas distintas y bloqueos sin enlace. Acceso al primer ejercicio coreano y salida por su diálogo.
 - Comprobados escritorio de 1280 px, tableta de 768 px, móvil de 390 px y C1 coreano a 320 px: sin desbordamiento horizontal ni títulos recortados en las vistas revisadas; C1 conserva el dorado y sus tres pasos. Los datos ficticios C1 se retiraron después de la prueba. La consola de la pestaña de comprobación no registró errores.
 - Validación completa: arquitectura, 431 pruebas en 48 archivos y compilaciones de producción y QA correctas. Se mantiene el aviso previo del paquete inicial de aproximadamente 620 kB.
+
+## Nota · 9 de diciembre de 2026 (historia 65)
+
+El criterio 2 queda sustituido: la ruta muestra ahora las 22 actividades por defecto y el recorte a tres pasos es una elección del estudiante, guardada en el dispositivo. La sustituyen también el camino ilustrado, los tramos con cartel y el tulipán junto a la actividad siguiente, y el criterio 9 admite ahora movimiento finito ligado a la ruta. Véase `docs/QA-STORY-65.md`.

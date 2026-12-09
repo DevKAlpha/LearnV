@@ -47,3 +47,20 @@ export const routeSlug = (route: string) => route === "/" ? "home" : route.slice
  * (interactive-widget, used by Chromium and Firefox for the on-screen keyboard) as an error.
  */
 export const isKnownConsoleNoise = (text: string) => /Viewport argument key "interactive-widget" not recognized/.test(text);
+
+/**
+ * Horizontal overflow of the page, and elements cut off by an ancestor (which do not scroll the page):
+ * nothing in main may pass the screen edge unless it sits in a horizontal scroller (Phase 9.5).
+ */
+export async function horizontalOverflow(page: Page) {
+  return page.evaluate(() => {
+    const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+    const outside = [...document.querySelectorAll("main *")].filter((element) => {
+      const box = element.getBoundingClientRect();
+      if (box.width === 0 || getComputedStyle(element).position === "fixed" || (box.right <= innerWidth + 1 && box.left >= -1)) return false;
+      for (let parent = element.parentElement; parent; parent = parent.parentElement) if (/auto|scroll/.test(getComputedStyle(parent).overflowX)) return false;
+      return true;
+    }).map((element) => `${element.tagName.toLowerCase()}.${[...element.classList].join(".")}`).slice(0, 5);
+    return { overflow, outside };
+  });
+}

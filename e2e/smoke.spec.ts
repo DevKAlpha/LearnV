@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
-import { openReady, prepare, ROUTES, isKnownConsoleNoise } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+import { horizontalOverflow, openReady, prepare, ROUTES, isKnownConsoleNoise } from "./helpers";
 
 const WIDTHS = [320, 390, 1280] as const;
 
@@ -16,16 +16,8 @@ for (const width of WIDTHS) {
         await prepare(page);
         await openReady(page, route);
         await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        const { overflow, outside } = await horizontalOverflow(page);
         expect(overflow, "horizontal overflow in px").toBeLessThanOrEqual(1);
-        // Content cut off by an ancestor does not scroll the page, so check boxes too (Phase 9.5):
-        // nothing in main may pass the screen edge unless it sits in a horizontal scroller.
-        const outside = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((element) => {
-          const box = element.getBoundingClientRect();
-          if (box.width === 0 || getComputedStyle(element).position === "fixed" || (box.right <= innerWidth + 1 && box.left >= -1)) return false;
-          for (let parent = element.parentElement; parent; parent = parent.parentElement) if (/auto|scroll/.test(getComputedStyle(parent).overflowX)) return false;
-          return true;
-        }).map((element) => `${element.tagName.toLowerCase()}.${[...element.classList].join(".")}`).slice(0, 5));
         expect(outside, "elements past the screen edge").toEqual([]);
         expect(errors).toEqual([]);
       });
@@ -686,6 +678,103 @@ test.describe("How you learn panel (Phase 10.9)", () => {
         })).toBe(true);
         const results = await new AxeBuilder({ page }).include("[data-learning-insights]").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
         expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical").map((violation) => violation.id)).toEqual([]);
+      });
+    }
+  }
+});
+
+test.describe("learning route (story 65)", () => {
+  const passedEntry = { attempts: 1, bestScore: 90, lastScore: 90, passed: true, lastCompletedAt: "2026-12-01T10:00:00.000Z" };
+  /** Progress on the reading route and, once per test, the route as it looked before the last pass. */
+  async function seedRoute(page: Page, language: "en" | "ko", passed: number, before?: number) {
+    const progress = { en: {}, ko: {} } as Record<"en" | "ko", Record<string, typeof passedEntry>>;
+    for (let step = 1; step <= passed; step++) progress[language][`${language}-reading-${String(step).padStart(2, "0")}`] = passedEntry;
+    const snapshot = before === undefined ? null : `${"p".repeat(before)}o${"l".repeat(22 - before - 1)}`;
+    await page.addInitScript(({ progress, snapshot, language }) => {
+      localStorage.setItem("learnv-language-tests-v1", JSON.stringify(progress));
+      if (snapshot && !sessionStorage.getItem("e2e-route-seeded")) {
+        sessionStorage.setItem("e2e-route-seeded", "1");
+        sessionStorage.setItem("learnv-path-seen-v1", JSON.stringify({ [`${language}:foundation:reading`]: snapshot }));
+      }
+    }, { progress, snapshot, language });
+  }
+  const steps = (page: Page) => page.locator(".test-map > li");
+
+  test("shows the whole route, trims it around the next activity, remembers it and opens it again", async ({ page }) => {
+    // The English route switches the interface to English (full immersion by default).
+    await prepare(page);
+    await seedRoute(page, "en", 9);
+    await openReady(page, "/tests/en");
+    await expect(steps(page)).toHaveCount(22);
+    await page.getByRole("button", { name: "Trim path" }).first().click();
+    await expect(steps(page)).toHaveCount(3);
+    await expect(page.locator('[aria-current="step"]')).toBeFocused();
+    await expect(page.getByText("Activities 9–11 of 22")).toBeVisible();
+    await page.reload();
+    await openReady(page, "/tests/en");
+    await expect(steps(page)).toHaveCount(3);
+    const open = page.getByRole("button", { name: "Show full path (22)" });
+    await expect(open).toHaveAttribute("aria-expanded", "false");
+    await open.click();
+    await expect(steps(page)).toHaveCount(22);
+    // The same button, now offering to trim again, keeps the focus.
+    await expect(page.getByRole("button", { name: "Trim path" }).first()).toBeFocused();
+  });
+
+  for (const [language, theme] of [["en", "light"], ["ko", "dark"]] as const) {
+    for (const width of [280, 320, 390, 1280, 2560]) {
+      test(`fits ${width} px through an arrival on /tests/${language} · ${theme}`, async ({ page }) => {
+        const errors: string[] = [];
+        page.on("pageerror", (error) => errors.push(error.message));
+        page.on("console", (message) => { if (message.type() === "error" && !isKnownConsoleNoise(message.text())) errors.push(message.text()); });
+        await page.setViewportSize({ width, height: 900 });
+        await prepare(page, { theme });
+        await seedRoute(page, language, 10, 9);
+        await openReady(page, `/tests/${language}`);
+        for (const wait of [0, 500, 2_100]) {
+          await page.waitForTimeout(wait);
+          const { overflow, outside } = await horizontalOverflow(page);
+          expect(overflow, `horizontal overflow after ${wait} ms`).toBeLessThanOrEqual(1);
+          expect(outside, `elements past the screen edge after ${wait} ms`).toEqual([]);
+        }
+        // The new activity was brought into view and the tulip waits beside it.
+        await expect(page.locator('[aria-current="step"]')).toBeInViewport();
+        await expect(page.locator('[aria-current="step"]').locator("xpath=ancestor::li[1]").locator(".test-path-companion")).toHaveCount(1);
+        expect(errors).toEqual([]);
+      });
+    }
+  }
+
+  test("stays still with reduced motion: no reveal, no hop, everything in its final place", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await prepare(page);
+    await seedRoute(page, "en", 10, 9);
+    await openReady(page, "/tests/en");
+    await expect(page.locator('[aria-current="step"]')).toBeInViewport();
+    await page.waitForTimeout(400);
+    const still = await page.evaluate(() => ({
+      motion: document.querySelector(".test-map")!.hasAttribute("data-motion"),
+      arrival: document.querySelectorAll("[data-arrival]").length,
+      animations: document.getAnimations().filter((animation) => {
+        const target = (animation.effect as KeyframeEffect | null)?.target;
+        return target instanceof Element && target.closest(".test-map") && animation.playState === "running";
+      }).length,
+    }));
+    expect(still).toEqual({ motion: false, arrival: 0, animations: 0 });
+    await expect(page.locator(".test-path-companion")).toHaveCount(1);
+  });
+
+  for (const theme of ["light", "dark"] as const) {
+    for (const trimmed of [false, true]) {
+      test(`passes axe on the ${trimmed ? "trimmed" : "full"} route · ${theme}`, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await prepare(page, { theme });
+        await seedRoute(page, "en", 9);
+        if (trimmed) await page.addInitScript(() => localStorage.setItem("learnv-path-view-v1", JSON.stringify({ trimmed: true })));
+        await openReady(page, "/tests/en");
+        await expect(steps(page)).toHaveCount(trimmed ? 3 : 22);
+        const results = await new AxeBuilder({ page }).include(".test-skill-section").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+        expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical").map((violation) => `${violation.id}: ${violation.nodes.length}`)).toEqual([]);
       });
     }
   }
