@@ -13,6 +13,7 @@ import { getPathChapter, getPathCompanionPose, getPathPlacement, getPathWindow, 
 import { PathCompanion } from "./PathCompanion";
 import { PathCultureAccent } from "./PathCultureAccent";
 import { PathSkillMotif } from "./PathSkillMotif";
+import { usePathReveal } from "./usePathReveal";
 
 type StepState = "passed" | "open" | "locked";
 
@@ -46,6 +47,7 @@ export function LearningPathMap({ language, phase, skill, stages, progress, icon
   const stateOf = (stage: TestStage): StepState => progress[stage.id]?.passed ? "passed" : isLanguageStageUnlocked(language, stage.id, progress) ? "open" : "locked";
   // The companion waits at the next activity, or rests on the last one once the route is complete.
   const companionIndex = complete ? stages.length - 1 : currentIndex;
+  usePathReveal(mapRef, visibleStages.map((stage) => stage.id).join(" "));
   const mapId = `learning-path-${language}-${phase}-${skill}`;
   const headingId = `${mapId}-heading`;
   const captionId = `${mapId}-caption`;
