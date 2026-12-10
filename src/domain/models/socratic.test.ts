@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ExerciseItem } from "./exercise";
-import { answerItem, currentRung, isExplained, itemOutcome, ladderFor, outcomeEvidence, outcomeScore, removedOptions, shouldAskWhy, startItem } from "./socratic";
+import { answerItem, currentRung, isExplained, isRevealed, itemOutcome, ladderFor, outcomeEvidence, outcomeScore, removedOptions, shouldAskWhy, startItem } from "./socratic";
 
 const item: ExerciseItem = {
   id: "en-grammar-pp-1",
@@ -30,6 +30,29 @@ const item: ExerciseItem = {
 };
 
 describe("Socratic ladder", () => {
+  it("reveals the worked solution only after a miss with the explanation on screen (story 67)", () => {
+    let progress = startItem();
+    for (let miss = 0; miss < 4; miss++) {
+      progress = answerItem(item, progress, false, { wrongOption: 1 });
+      expect(isRevealed(progress), `miss ${miss + 1}`).toBe(false);
+    }
+    expect(isExplained(item, progress)).toBe(true);
+    progress = answerItem(item, progress, false, { wrongOption: 1 });
+    expect(isRevealed(progress)).toBe(true);
+    // It stays on screen, and the item still ends in the learner's own answer, scored as before.
+    progress = answerItem(item, progress, false);
+    expect(isRevealed(progress)).toBe(true);
+    const done = answerItem(item, progress, true);
+    expect(itemOutcome(item, done)).toBe("after-explanation");
+    expect(outcomeScore(itemOutcome(item, done))).toBe(0);
+  });
+
+  it("treats progress saved before story 67 as not revealed", () => {
+    const { revealed: _revealed, ...saved } = startItem();
+    expect(isRevealed(saved)).toBe(false);
+    expect(isRevealed(answerItem(item, saved, false))).toBe(false);
+  });
+
   it("scores a first-try answer fully and shows no rung", () => {
     const done = answerItem(item, startItem(), true);
     expect(itemOutcome(item, done)).toBe("first-try");
