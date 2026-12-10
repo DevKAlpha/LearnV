@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getMotionScrollBehavior, scrollToLearningTop } from "./motion-preferences";
+import { allowsRichMotion, getMotionScrollBehavior, RICH_MOTION_QUERY, scrollToLearningTop } from "./motion-preferences";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -37,5 +37,23 @@ describe("language navigation motion preference", () => {
     vi.stubGlobal("window", { scrollTo, matchMedia: () => ({ matches: reduced }) });
     scrollToLearningTop();
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: reduced ? "auto" : "smooth" });
+  });
+});
+
+describe("rich decorative motion (story 65)", () => {
+  it("asks for no motion preference, a fast-updating screen and unforced colours in one query", () => {
+    expect(RICH_MOTION_QUERY).toBe("(prefers-reduced-motion: no-preference) and (update: fast) and (forced-colors: none)");
+    const matchMedia = vi.fn(() => ({ matches: true }));
+    vi.stubGlobal("window", { matchMedia });
+    expect(allowsRichMotion()).toBe(true);
+    expect(matchMedia).toHaveBeenCalledWith(RICH_MOTION_QUERY);
+  });
+  it("stays still when the query fails or there is no browser", () => {
+    vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
+    expect(allowsRichMotion()).toBe(false);
+    vi.stubGlobal("window", {});
+    expect(allowsRichMotion()).toBe(false);
+    vi.stubGlobal("window", undefined);
+    expect(allowsRichMotion()).toBe(false);
   });
 });

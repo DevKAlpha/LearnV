@@ -38,6 +38,7 @@ import { CycleApplyView } from "../components/cycle/CycleApplyView";
 import { CycleInputView } from "../components/cycle/CycleInputView";
 import { CyclePlanView } from "../components/cycle/CyclePlanView";
 import { CycleResultView } from "../components/cycle/CycleResultView";
+import { rememberPathBeforeAttempt } from "../components/learning-path-journey";
 import { useStageRecording } from "../components/cycle/useStageRecording";
 import { ExerciseView } from "../components/exercises/ExerciseView";
 import { ItemCoach } from "../components/exercises/ItemCoach";
@@ -179,10 +180,12 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
     if (state.phase !== "result" || saved.current) return;
     saved.current = true;
     clearSavedCycle();
+    // Story 65: keep the route as it was before this pass, so returning to it walks the companion forward.
+    if (summary.passed) rememberPathBeforeAttempt(language, stage.id, progress[language]);
     recordAttempt(language, stage.id, summary.score, summary.passed);
     saveCycle(state.records, Math.round((Date.now() - startedAt.current) / 1000));
     scrollTop();
-  }, [state.phase, state.records, language, stage.id, summary, recordAttempt]);
+  }, [state.phase, state.records, language, stage.id, summary, recordAttempt, progress]);
 
   useEffect(() => {
     if (!invalidLanguage && requestedStage && unlocked) return;

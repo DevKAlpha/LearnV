@@ -56,6 +56,8 @@ it("provides lightweight mobile and accessibility fallbacks for the halo", () =>
   const css = readFileSync(new URL("../styles/learning-path.css", import.meta.url), "utf8");
   const mobile = css.slice(css.indexOf("@media (max-width: 640px)"), css.indexOf("@media (max-width: 900px)"));
   expect(mobile).toContain("--path-art-bloom: 6px");
-  expect(mobile).toContain(':root[data-theme="dark"] .test-path-page .test-path-decoration');
+  // Story 65: one variable block per theme, so the mobile bloom applies to both themes without a dark copy.
+  expect(css.match(/data-theme="dark"/g)).toHaveLength(2);
+  expect(css).toContain("--path-art-bloom: var(--path-art-bloom-wide)");
   expect(css).toMatch(/@media \(forced-colors: active\), \(update: slow\)\s*\{\s*\.test-path-page \.test-path-culture-accent \{ filter: none; \}/);
 });

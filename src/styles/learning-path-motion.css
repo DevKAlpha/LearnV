@@ -1,0 +1,102 @@
+/* Story 65: ambient motion on the learning route. Imported only by TestPathPage, right after learning-path.css.
+   Everything sits inside RICH_MOTION_QUERY (src/shared/ui/motion-preferences.ts): nothing moves with reduced
+   motion, on slow-update screens or with forced colours. Text never fades: steps only move, and opacity is kept
+   for decorative layers. The pre-reveal state needs data-motion, set by usePathReveal, so without JavaScript the
+   route is complete and still. Animations are finite and use only transform, opacity and clip-path. */
+@media (prefers-reduced-motion: no-preference) and (update: fast) and (forced-colors: none) {
+  /* Before a step enters the view: its road is undrawn, the stop sits a little lower, the scenery waits. */
+  .test-path-page .test-map[data-motion] .test-path-step:not([data-seen]) .test-path-connector { clip-path: inset(0 0 100% 0); }
+  .test-path-page .test-map[data-motion] .test-path-step:not([data-seen]) .test-path-stop { transform: translateY(18px); }
+  .test-path-page .test-map[data-motion] .test-path-step:not([data-seen]) .test-node-ring { transform: scale(.84); }
+  .test-path-page .test-map[data-motion] .test-path-step:not([data-seen]) .test-path-decoration { opacity: 0; }
+
+  /* As it enters: the stop settles, its ring opens, the road draws itself to the next step and the scenery appears. */
+  .test-path-page .test-map[data-motion] .test-path-step[data-seen] .test-path-stop {
+    animation: path-stop-settle 460ms cubic-bezier(.22, 1, .36, 1) var(--seen-delay, 0ms) backwards;
+  }
+  .test-path-page .test-map[data-motion] .test-path-step[data-seen] .test-node-ring {
+    animation: path-ring-open 420ms cubic-bezier(.34, 1.56, .64, 1) calc(var(--seen-delay, 0ms) + 60ms) backwards;
+  }
+  .test-path-page .test-map[data-motion] .test-path-step[data-seen] .test-path-connector {
+    animation: path-road-draw 560ms cubic-bezier(.33, 1, .68, 1) calc(var(--seen-delay, 0ms) + 180ms) backwards;
+  }
+  .test-path-page .test-map[data-motion] .test-path-step[data-seen] .test-path-decoration {
+    animation: path-scenery-fade 600ms ease-out calc(var(--seen-delay, 0ms) + 220ms) backwards;
+  }
+
+  /* The next activity calls three times once it is in view, then rests. */
+  .test-path-page .test-map[data-motion] .test-path-step[data-seen] .test-map-node[aria-current="step"] .test-node-ring::before {
+    position: absolute;
+    inset: -9px;
+    border: 3px solid var(--path-open-ring);
+    border-radius: inherit;
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    animation: path-next-pulse 1600ms ease-out 700ms 3;
+  }
+
+  /* Arrival after a pass (usePathArrival): the walked road redraws while the companion hops along it,
+     and each step that just opened bursts into sparks around its top half (clear of its label) as the companion
+     lands. Set only when celebrations are on. */
+  .test-path-page .test-map[data-motion] .test-path-step[data-seen][data-arrival~="walked"] .test-path-connector {
+    animation: path-road-draw 900ms cubic-bezier(.45, 0, .55, 1) 250ms backwards;
+  }
+  .test-path-page .test-map[data-motion] .test-path-step[data-seen][data-arrival~="unlocked"] .test-node-ring::after {
+    position: absolute;
+    inset: -26px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 10% 73%, var(--hot-pink) 0 4px, transparent 5px),
+      radial-gradient(circle at 4% 47%, var(--yellow) 0 5px, transparent 6px),
+      radial-gradient(circle at 14% 21%, var(--path-skill-tint) 0 4px, transparent 5px),
+      radial-gradient(circle at 37% 6%, var(--green) 0 5px, transparent 6px),
+      radial-gradient(circle at 63% 6%, var(--orange) 0 4px, transparent 5px),
+      radial-gradient(circle at 86% 21%, var(--yellow) 0 5px, transparent 6px),
+      radial-gradient(circle at 96% 47%, var(--cobalt) 0 4px, transparent 5px),
+      radial-gradient(circle at 90% 73%, var(--path-open-ring) 0 5px, transparent 6px);
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    animation: path-unlock-burst 900ms cubic-bezier(.22, 1, .36, 1) 1050ms;
+  }
+
+  /* The scenery drifts a little against the scroll. Without scroll-driven animations it stays still. */
+  @supports (animation-timeline: view()) {
+    .test-path-page .test-path-scenery {
+      animation: path-scenery-drift linear;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+
+  @keyframes path-stop-settle {
+    from { transform: translateY(18px); }
+    to { transform: none; }
+  }
+  @keyframes path-ring-open {
+    from { transform: scale(.84); }
+    to { transform: none; }
+  }
+  @keyframes path-road-draw {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+  @keyframes path-scenery-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes path-next-pulse {
+    from { opacity: .7; transform: scale(.96); }
+    to { opacity: 0; transform: scale(1.22); }
+  }
+  @keyframes path-unlock-burst {
+    from { opacity: 1; transform: scale(.55); }
+    70% { opacity: 1; }
+    to { opacity: 0; transform: scale(1.2); }
+  }
+  @keyframes path-scenery-drift {
+    from { transform: translateY(14px); }
+    to { transform: translateY(-14px); }
+  }
+}
