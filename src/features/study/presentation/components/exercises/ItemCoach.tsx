@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, useEffect } from "react";
 import { useQuickSpeech } from "@/application/controllers/useQuickSpeech";
 import type { ItemRecord } from "@/domain/models/cycle-session";
 import { helpText, type ExerciseItem, type HelpLocale } from "@/domain/models/exercise";
@@ -54,7 +54,7 @@ function Steps({ method, kind }: { method: ExerciseMethodCopy; kind: ExerciseIte
 export function ItemCoach({ record, locale, copy, onWhy, missed = null }: Props) {
   const { item, progress, last } = record;
   const method = exerciseMethodCopy[locale];
-  const speech = useQuickSpeech(item.language);
+  const speech = useQuickSpeech(item.language, true);
   const rung = currentRung(item, progress);
   const outcome = itemOutcome(item, progress);
   const revealed = isRevealed(progress);
@@ -65,6 +65,10 @@ export function ItemCoach({ record, locale, copy, onWhy, missed = null }: Props)
   const reason = helpText(why.reason ?? undefined, locale);
   const choice = CHOICES.has(item.kind);
   const diff = solution && response && !choice && !MARKED.has(item.kind) ? answerDiff(response, solution.text) : null;
+  // The recorded clip of the solution is fetched as soon as it can be shown, so «Listen» starts at once.
+  const shown = solution?.speakable && (progress.solved || revealed) ? solution.text : null;
+  const { prepare } = speech;
+  useEffect(() => { if (shown) prepare(shown); }, [shown, prepare]);
   const listen = solution?.speakable && speech.available
     ? <button type="button" className="cycle-listen" onClick={() => speech.speak(solution.text)}><AppIcon name="play" className="app-icon--glyph" /> {method.listenIt}</button>
     : null;

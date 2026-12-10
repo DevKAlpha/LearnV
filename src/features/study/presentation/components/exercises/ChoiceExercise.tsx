@@ -11,7 +11,7 @@ import type { ExerciseProps } from "./exercise-props";
  */
 export function ChoiceExercise({ record, draft, onDraft, locked, removed, copy, stageId, labelId, onTranscript }: ExerciseProps) {
   const { item } = record;
-  const speech = useQuickSpeech(item.language);
+  const speech = useQuickSpeech(item.language, true);
   if (item.kind !== "choice" && item.kind !== "listen-choice" && item.kind !== "minimal-pair") return null;
   const pair = item.kind === "minimal-pair";
   const options = pair ? item.pair.map((text) => ({ text })) : item.options;

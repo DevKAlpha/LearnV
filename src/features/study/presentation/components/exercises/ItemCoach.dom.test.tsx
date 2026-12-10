@@ -9,7 +9,8 @@ import { cycleCopy } from "@/infrastructure/i18n/cycle-copy";
 import { ItemCoach } from "./ItemCoach";
 
 const speak = vi.fn();
-vi.mock("@/application/controllers/useQuickSpeech", () => ({ useQuickSpeech: () => ({ speak, available: true }) }));
+const prepare = vi.fn();
+vi.mock("@/application/controllers/useQuickSpeech", () => ({ useQuickSpeech: () => ({ speak, prepare, available: true }) }));
 afterEach(() => { cleanup(); speak.mockReset(); });
 
 const ladder = { rungs: [{ kind: "question" as const, text: { es: "¿La frase obliga o permite?" } }, { kind: "explain" as const, text: { es: "Un modal nunca lleva -s." } }] };

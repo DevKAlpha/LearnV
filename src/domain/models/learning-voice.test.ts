@@ -11,6 +11,12 @@ describe("native language and accent selection", () => {
     expect(selectLearningVoice([voice("en-GB", "Legacy"), voice("en-US", "Premium")], "en", defaultVoicePreference).voice?.name).toBe("Premium");
     expect(selectLearningVoice([voice("en-US", "Default"), voice("en-GB", "British")], "en", defaultVoicePreference).voice?.name).toBe("British");
   });
+  it("ranks the old robotic desktop voices after any other voice of the language (story 67)", () => {
+    const voices = [voice("en-GB", "Microsoft George - English (United Kingdom)"), voice("en-US", "Microsoft David - English (United States)"), voice("en-US", "Samantha")];
+    expect(selectLearningVoice(voices, "en", defaultVoicePreference).voice?.name).toBe("Samantha");
+    expect(selectLearningVoice([voice("en-US", "Microsoft David - English (United States)")], "en", defaultVoicePreference).voice?.name).toContain("David");
+    expect(selectLearningVoice([voice("en-GB", "Microsoft Sonia Online (Natural) - English (United Kingdom)"), voice("en-US", "Samantha")], "en", defaultVoicePreference).voice?.name).toContain("Sonia");
+  });
   it.each(voiceAccents.en)("selects real %s accent ahead of a different neural locale", (accent) => {
     const expected = voice(accent, "Selected accent");
     const result = selectLearningVoice([voice("en-ZA", "Neural"), expected], "en", { ...defaultVoicePreference, accent });

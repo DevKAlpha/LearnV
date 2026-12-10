@@ -12,3 +12,18 @@
 .learning-audio-settings :is(summary,select):focus-visible { outline:3px solid currentColor; outline-offset:3px; }
 [data-theme="dark"] .learning-audio-player { color:#fff5ee; background:#30213a; border-color:#967a9e; }
 [data-theme="dark"] .learning-audio-settings select { color:#fff5ee; background:#251b30; border-color:#a68baa; color-scheme:dark; }
+/* Story 67: one large play control, and bars that move while the voice is speaking. */
+.learning-audio-player .model-audio-button { display:inline-flex; align-items:center; gap:.5rem; min-height:52px; padding-inline:1rem 1.25rem; border-radius:var(--radius-pill,999px); background:var(--test-soft,transparent); font-size:var(--text-sm); }
+.learning-audio-player .model-audio-button > span { display:inline-grid; width:32px; height:32px; place-items:center; border:1.5px solid var(--ink); border-radius:50%; background:var(--yellow); color:var(--ink); }
+.learning-audio-player__bars { display:inline-flex; align-items:center; gap:3px; height:24px; color:var(--test-accent,currentColor); }
+.learning-audio-player__bars i { display:block; width:4px; height:30%; border-radius:2px; background:currentColor; opacity:.55; }
+.learning-audio-player[data-status="playing"] .learning-audio-player__bars i { height:70%; opacity:1; }
+.learning-audio-player[data-source="recorded"] .learning-audio-player__voice::before { content:""; display:inline-block; width:.6em; height:.6em; margin-inline-end:.45em; border-radius:50%; background:var(--green); vertical-align:.05em; }
+@media (prefers-reduced-motion: no-preference) {
+  .learning-audio-player[data-status="playing"] .learning-audio-player__bars i { animation:learning-audio-bar 900ms ease-in-out infinite alternate; }
+  .learning-audio-player__bars i:nth-child(2) { animation-delay:-300ms; }
+  .learning-audio-player__bars i:nth-child(3) { animation-delay:-600ms; }
+  .learning-audio-player__bars i:nth-child(4) { animation-delay:-150ms; }
+  .learning-audio-player__bars i:nth-child(5) { animation-delay:-450ms; }
+}
+@keyframes learning-audio-bar { from { height:25%; } to { height:95%; } }
