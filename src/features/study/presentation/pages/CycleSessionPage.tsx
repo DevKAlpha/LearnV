@@ -1,5 +1,6 @@
 import "@/styles/routes/test-session-page.css";
 import "@/styles/cycle-session.css";
+import "@/styles/exercise-kinds.css";
 import "@/styles/advanced-path.css";
 import "@/styles/spiral-learning.css";
 import "@/styles/tailwind-study.css";
@@ -99,6 +100,8 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
 
   const [state, dispatch] = useReducer(cycleReducer, resumed?.state ?? initialCycleState);
   const [draft, setDraft] = useState<Draft | null>(null);
+  // Story 67: the last wrong answer of the item on screen, for "How to fix it".
+  const [missed, setMissed] = useState<Draft | null>(null);
   const [text, setText] = useState(resumed?.text ?? "");
   const [speech, setSpeech] = useState<{ share: number | null; said: number; total: number } | null>(null);
   const [listenedBack, setListenedBack] = useState(false);
@@ -217,11 +220,12 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
     const result = checkAnswer(record.item, draft);
     const option = draft.kind === "option" ? draft.index : undefined;
     dispatch({ type: "answer", check: result, response: draftText(record.item, draft), ...(option !== undefined ? { option } : {}) });
+    if (!result.correct && !result.next) setMissed(draft);
     if (result.correct && shouldAskWhy(record.item, (state.plan ?? plan).seed, { conceptSeen: Math.min(...record.item.concepts.map((concept) => startModel.concepts[concept]?.n ?? 0)), unsure: record.confidence === "unsure" })) dispatch({ type: "ask-why" });
     // A miss on a choice clears the selection, so the next try is a new decision; typed text stays to edit.
     if (!result.correct && (draft.kind === "option" || draft.kind === "reply")) setDraft(null);
   };
-  const next = () => { setDraft(null); dispatch({ type: "next" }); scrollTop(); };
+  const next = () => { setDraft(null); setMissed(null); dispatch({ type: "next" }); scrollTop(); };
   const finish = () => { if (production.canFinish) dispatch({ type: "produce", evidence: production.evidence }); };
 
   const { step, total } = cycleProgress(state);
@@ -280,7 +284,7 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
           <ExerciseView key={`${state.index}-${record.item.id}`} record={record} draft={draft} onDraft={setDraft} onSubmit={check} locked={solved}
             removed={removedOptions(record.item, record.progress)} locale={locale} copy={copy} stageId={stage.id} labelId="cycle-item-title"
             onTranscript={() => dispatch({ type: "transcript" })} />
-          <ItemCoach record={record} locale={locale} copy={copy} onWhy={(choice) => dispatch({ type: "why", choice })} />
+          <ItemCoach record={record} locale={locale} copy={copy} missed={missed} onWhy={(choice) => dispatch({ type: "why", choice })} />
           <Companion size="sm" pose={buddy.pose} message={motivationCopy[locale].companion.messages[buddy.message](0)} />
         </section>
       )}

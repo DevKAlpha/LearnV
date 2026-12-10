@@ -779,3 +779,51 @@ test.describe("learning route (story 65)", () => {
     }
   }
 });
+
+test.describe("activity feedback (story 67)", () => {
+  for (const theme of ["light", "dark"] as const) {
+    test(`a miss past the explanation shows how to fix it, and a correct answer shows why · ${theme}`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date("2026-11-26T10:00:00"));
+      await prepare(page, { theme });
+      await openReady(page, "/tests/en/en-reading-01");
+      await page.getByRole("radio", { name: /^5 min/ }).check({ force: true });
+      const action = page.locator(".session-action-bar button");
+      await action.click();
+      if (await page.locator(".cycle-input").isVisible()) await action.click();
+      const item = page.locator(".cycle-item");
+      const solution = page.locator('[data-coach="solution"]');
+      for (let step = 0; step < 6 && !(await solution.isVisible()); step += 1) {
+        await expect(item).toBeVisible();
+        if (await item.locator(".answer-option input").count()) {
+          // Choices end in the answer by narrowing: walk them through, then look at "Why".
+          while (!(await action.textContent())?.match(/Continue|Go to apply/)) {
+            await item.locator(".answer-option:not(.answer-option--locked) input").first().check({ force: true });
+            await action.click();
+          }
+          await expect(page.locator('[data-coach="why"] .cycle-why-line')).toContainText(/^Why:/);
+          await action.click();
+          continue;
+        }
+        // A written item: the same wrong answer until the worked solution appears.
+        for (let miss = 0; miss < 6 && !(await solution.isVisible()); miss += 1) {
+          const blocks = item.locator('[role="group"]:not(.cycle-confidence) button[aria-pressed="false"]');
+          const ordering = (await item.locator('section[aria-label="Your sentence"]').count()) > 0;
+          if (ordering) while (await blocks.count()) await blocks.first().click();
+          else if (await blocks.count() && !(await item.locator("input[type=text]").count())) await blocks.first().click();
+          const field = item.locator("input[type=text], textarea").first();
+          if (await field.count()) await field.fill("zzz");
+          if (await action.isDisabled()) break;
+          await action.click();
+        }
+      }
+      await expect(solution).toBeVisible();
+      await expect(solution).toContainText("How to fix it");
+      await expect(solution).toContainText("Correct form");
+      await expect(solution.locator(".cycle-form")).not.toBeEmpty();
+      await expect(solution.locator(".cycle-steps li").first()).toBeVisible();
+      await expect(action).toContainText("Check");
+      const results = await new AxeBuilder({ page }).include("#main-content").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+      expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical").map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)).toEqual([]);
+    });
+  }
+});

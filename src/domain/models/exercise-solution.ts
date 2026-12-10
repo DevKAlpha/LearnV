@@ -171,3 +171,21 @@ export function whyOf(item: ExerciseItem, check: Pick<ItemCheck, "reason"> | nul
   const rule = item.ladder.rungs.filter((rung) => rung.kind === "explain").at(-1)?.text ?? null;
   return { reason: check?.reason ?? null, rule };
 }
+
+/**
+ * The rules of the concepts some items train, in order and without repeats: "why it sounds like
+ * this" after a good spoken production (story 67).
+ */
+export function conceptRules(items: readonly ExerciseItem[], limit = 2): Help[] {
+  const seen = new Set<string>();
+  const rules: Help[] = [];
+  for (const item of items) {
+    const rule = whyOf(item, null).rule;
+    const key = rule ? JSON.stringify(rule) : "";
+    if (!rule || seen.has(key)) continue;
+    seen.add(key);
+    rules.push(rule);
+    if (rules.length === limit) break;
+  }
+  return rules;
+}
