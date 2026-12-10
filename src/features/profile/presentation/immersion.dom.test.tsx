@@ -69,6 +69,11 @@ describe("profile panels", () => {
     expect(container.querySelector('[data-sticker="tulip"]')?.getAttribute("data-held")).toBe("true");
     expect(container.querySelector('[data-sticker="streak-7"]')?.getAttribute("data-held")).toBe("true");
     expect(container.querySelector('[data-sticker="credit"]')?.textContent).toContain("Mira bien quién hizo LearnV.");
+    // Story 67 follow-up: held stickers show their drawing, never a system emoji.
+    const art = container.querySelector<HTMLImageElement>('[data-sticker="tulip"] img');
+    expect(art?.getAttribute("src")).toMatch(/illustrations\/stickers\/tulip\.svg$/);
+    expect(art?.getAttribute("alt")).toBe("");
+    expect(container.querySelector('[data-sticker="tulip"]')?.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
     expect(screen.getByText("2 de 19")).toBeTruthy();
   });
 });

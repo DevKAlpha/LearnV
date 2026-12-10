@@ -126,3 +126,7 @@ html[data-theme="dark"] .document-tags span {
 @media (max-width: 719px) {
   .document-stage__list { padding: 10px; }
 }
+
+/* Each container of the document path carries its own shadow; the route that groups them has none. */
+.app-shell--storybook .page--dossier .document-route { background: transparent; box-shadow: none; }
+:root .app-shell--storybook .page--dossier :is(.document-route__heading, .document-stage) { box-shadow: var(--glass-highlight), var(--story-shadow); }

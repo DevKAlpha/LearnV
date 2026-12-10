@@ -4,13 +4,11 @@ import { useStickers } from "@/application/controllers/useMilestones";
 import { stickerIds, type StickerId } from "@/domain/models/milestones";
 import { immersionCopy } from "@/infrastructure/i18n/immersion-copy";
 
-/** The face of each sticker: a syllable, a date or a symbol tied to what it celebrates. */
-const FACES: Record<StickerId, string> = {
-  "hangul-first": "가", "topik-bridge": "3", "c1-summit": "C1", "streak-7": "7", "streak-30": "30",
-  seollal: "설", samiljeol: "3·1", "childrens-day": "🎈", chuseok: "🌕", "hangeul-day": "ㄱ",
-  suneung: "✏️", "pepero-day": "11·11", dongji: "❄️", hwaiting: "💪", tulip: "🌷", credit: "💜",
-  "weekly-challenge": "주", "four-weeks": "4주", "season-challenge": "명절",
-};
+/**
+ * The face of each sticker: a die-cut drawing in the style of the app's illustrations, tied to what
+ * it celebrates (public/illustrations/stickers/<id>.svg), never a system emoji.
+ */
+const stickerArt = (id: StickerId) => `${import.meta.env.BASE_URL}illustrations/stickers/${id}.svg`;
 
 /** Every sticker, held or still hidden. Hidden ones show how to earn them: nothing is a dead end. */
 export function StickerCollection({ longestStreak }: { longestStreak: number }) {
@@ -37,7 +35,7 @@ export function StickerCollection({ longestStreak }: { longestStreak: number }) 
             const date = held.get(id);
             return (
               <li key={id} className="grid content-start justify-items-center gap-1 rounded-2xl border-2 border-edge bg-cream p-2.5 text-center" data-sticker={id} data-held="true">
-                <span aria-hidden="true" className="grid size-12 -rotate-6 place-items-center rounded-full border-2 border-ink bg-accent text-lg font-black text-ink shadow-[3px_3px_0_var(--edge)]" lang="ko">{FACES[id]}</span>
+                <img src={stickerArt(id)} alt="" aria-hidden="true" width={64} height={64} decoding="async" loading="lazy" className="size-16 -rotate-6 drop-shadow-[2px_3px_0_var(--edge)]" />
                 <strong className="text-sm leading-tight">{sticker.name}</strong>
                 <small className="text-xs leading-snug">{date ? copy.earnedOn(dateFormat.format(new Date(date))) : sticker.hint}</small>
               </li>

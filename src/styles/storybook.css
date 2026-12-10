@@ -206,7 +206,7 @@
   .story-volume { grid-template-columns: 43% minmax(0,1fr); }
   .story-volume__art { height: 100%; border-right: 2px solid var(--story-edge); border-bottom: 0; }
   .app-shell--storybook .page--dossier .document-route { display: grid; grid-template-columns: minmax(0,.65fr) minmax(0,1fr); gap: 24px; }
-  .app-shell--storybook .page--dossier .document-route__heading { border-right: 1px solid var(--story-edge); padding-right: 22px; }
+  .app-shell--storybook .page--dossier .document-route__heading { padding-right: 22px; }
 }
 /* Below desktop the starter steps use the full width; reserve no floating art. */
 @media (max-width: 899px) {

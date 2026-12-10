@@ -64,6 +64,10 @@ export function BottomNav() {
           to={item.to}
           end={item.end}
           className={`nav-item${active ? " nav-item--active" : ""}`}
+          // A press that moves a few pixels (a touchpad click, a hand on the mouse) would start a
+          // native link drag, which cancels the click: the page never changed and a second click
+          // was needed. Nav links are never dragged.
+          draggable={false}
           data-nav={item.icon}
           data-pending={pendingPath === item.to ? "true" : undefined}
           aria-current={active ? "page" : undefined}
