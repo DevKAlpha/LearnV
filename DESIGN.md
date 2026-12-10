@@ -276,6 +276,8 @@ Pegatina de etiqueta en mayúsculas sobre miel, melocotón, lila o verde, con bo
 ### Story Volume (signature)
 Tarjeta de tomo con una escena ilustrada arriba (8:5), el número de tomo y el título. Los tomos bloqueados aparecen con borde discontinuo, candado y la pista para abrirlos.
 
+### Activity Kinds (practice items)
+Cada ítem de práctica lleva su tipo (icono y nombre) como primer chip, teñido con el color de su destreza: lectura miel, gramática rosa, vocabulario verde, escritura naranja, escucha azul y pronunciación lila (`--kind-tint`, solo con variables del tema). Se trabaja sobre una superficie propia con borde discontinuo, separada del panel de ayuda; al resolverlo, el borde pasa a verde continuo y aparece un sello ✓. Cada tipo tiene su forma: la frase de «encuentra el error» como una línea de palabras, el hueco dentro de su frase, un hueco por bloque al ordenar, tarjetas numeradas para emparejar, ✓ y ✗ en las opciones (nunca solo color), dos fichas grandes en el par mínimo y burbujas en el diálogo. El temblor tras un fallo, el sello y el asentado de bloques solo se animan sin movimiento reducido (`src/styles/exercise-kinds.css`).
 ## Do's and Don'ts
 
 ### Do:

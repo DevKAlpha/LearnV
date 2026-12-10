@@ -792,6 +792,7 @@ test.describe("activity feedback (story 67)", () => {
       if (await page.locator(".cycle-input").isVisible()) await action.click();
       const item = page.locator(".cycle-item");
       const solution = page.locator('[data-coach="solution"]');
+      let whyChecked = false;
       for (let step = 0; step < 6 && !(await solution.isVisible()); step += 1) {
         await expect(item).toBeVisible();
         if (await item.locator(".answer-option input").count()) {
@@ -801,6 +802,11 @@ test.describe("activity feedback (story 67)", () => {
             await action.click();
           }
           await expect(page.locator('[data-coach="why"] .cycle-why-line')).toContainText(/^Why:/);
+          if (!whyChecked) {
+            whyChecked = true;
+            const why = await new AxeBuilder({ page }).include("#main-content").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+            expect(why.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical").map((violation) => violation.id)).toEqual([]);
+          }
           await action.click();
           continue;
         }
@@ -824,6 +830,121 @@ test.describe("activity feedback (story 67)", () => {
       await expect(action).toContainText("Check");
       const results = await new AxeBuilder({ page }).include("#main-content").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
       expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical").map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)).toEqual([]);
+      // The learner still produces the answer: the correct form solves it, and "Why" follows.
+      const form = ((await solution.locator(".cycle-form").textContent()) ?? "").trim();
+      const kind = await item.getAttribute("data-kind");
+      expect(["order", "transform", "translate", "dictation"], "the fixed day starts with a written item this test can solve").toContain(kind);
+      if (kind === "order") {
+        let rest = form;
+        for (let block = 0; block < 20 && rest; block += 1) {
+          // A placed block toggles back to the bank: start from an empty sentence.
+          const placed = item.locator('[role="group"]:not(.cycle-confidence) button[aria-pressed="true"]');
+          if (block === 0) while (await placed.count()) await placed.first().click();
+          const bank = item.locator('[role="group"]:not(.cycle-confidence) button[aria-pressed="false"]');
+          const labels = await bank.allTextContents();
+          const next = labels.map((label) => label.trim()).filter((label) => rest.startsWith(label)).sort((x, y) => y.length - x.length)[0];
+          if (!next) break;
+          await bank.filter({ hasText: next }).first().click();
+          rest = rest.slice(next.length).trimStart();
+        }
+      } else if (kind === "transform" || kind === "translate" || kind === "dictation") {
+        await item.locator("input[type=text], textarea").first().fill(form);
+      }
+      await action.click();
+      await expect(page.locator('[data-coach="why"] .cycle-why-line')).toContainText(/^Why:/);
+      await expect(page.locator(".cycle-workspace")).toHaveAttribute("data-state", "solved");
+      const why = await new AxeBuilder({ page }).include("#main-content").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+      expect(why.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical").map((violation) => violation.id)).toEqual([]);
     });
   }
+});
+
+/**
+ * The clip key of a text, as src/domain/models/voice-clip.ts computes it (e2e cannot import the
+ * app). If the two ever differ, the recorded voice test below fails.
+ */
+function voiceClipKey(text: string): string {
+  const value = text.normalize("NFC").replace(/\s+/gu, " ").trim();
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let index = 0; index < value.length; index++) {
+    const code = value.charCodeAt(index);
+    h1 = Math.imul(h1 ^ code, 2654435761);
+    h2 = Math.imul(h2 ^ code, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
+/** A short silent WAV: what the recorded clip route serves in these tests. */
+function silentWav(seconds = 0.3, rate = 8000): Buffer {
+  const samples = Math.round(seconds * rate);
+  const buffer = Buffer.alloc(44 + samples * 2);
+  buffer.write("RIFF", 0); buffer.writeUInt32LE(36 + samples * 2, 4); buffer.write("WAVE", 8);
+  buffer.write("fmt ", 12); buffer.writeUInt32LE(16, 16); buffer.writeUInt16LE(1, 20); buffer.writeUInt16LE(1, 22);
+  buffer.writeUInt32LE(rate, 24); buffer.writeUInt32LE(rate * 2, 28); buffer.writeUInt16LE(2, 32); buffer.writeUInt16LE(16, 34);
+  buffer.write("data", 36); buffer.writeUInt32LE(samples * 2, 40);
+  return buffer;
+}
+
+test.describe("recorded neural voices (story 67)", () => {
+  const countDeviceSpeech = async (page: Page) => page.addInitScript(() => {
+    const engine = window.speechSynthesis;
+    const counter = window as unknown as { __speaks: number };
+    counter.__speaks = 0;
+    if (!engine) return;
+    const speak = engine.speak.bind(engine);
+    engine.speak = (utterance) => { counter.__speaks += 1; speak(utterance); };
+  });
+  const openInput = async (page: Page) => {
+    await openReady(page, "/tests/en/en-listening-01");
+    await page.getByRole("radio", { name: /^5 min/ }).check({ force: true });
+    await page.locator(".session-action-bar button").click();
+    const player = page.locator(".cycle-input .learning-audio-player");
+    await expect(player).toBeVisible();
+    return player;
+  };
+
+  test("a text with a clip plays the recorded voice, not the device voice", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (message) => { if (message.type() === "error" && !isKnownConsoleNoise(message.text())) errors.push(message.text()); });
+    let release!: (body: string) => void;
+    const manifest = new Promise<string>((resolve) => { release = resolve; });
+    const clips: string[] = [];
+    await page.route("**/audio/voices/en/manifest.json", async (route) => route.fulfill({ contentType: "application/json", body: await manifest }));
+    await page.route("**/audio/voices/en-gb/*.mp3", (route) => { clips.push(route.request().url()); return route.fulfill({ contentType: "audio/wav", body: silentWav() }); });
+    await countDeviceSpeech(page);
+    await prepare(page);
+    const player = await openInput(page);
+    // The transcript gives the text; its key names the clip the manifest lists.
+    await player.getByRole("button", { name: "Show transcript" }).click();
+    const text = (await player.locator("blockquote").textContent()) ?? "";
+    expect(text.length).toBeGreaterThan(10);
+    const key = voiceClipKey(text);
+    release(JSON.stringify({ version: 1, voices: { "en-GB-SoniaNeural": { name: "Sonia", accent: "en-gb", gender: "female" } }, clips: { "en-gb": { [key]: { v: "en-GB-SoniaNeural", ms: 300 } } } }));
+    await expect(player).toHaveAttribute("data-source", "recorded");
+    await expect(player.locator(".learning-audio-player__voice")).toHaveText("Sonia · United Kingdom · Recorded neural voice");
+    await player.getByRole("button", { name: "Play audio" }).click();
+    await expect(player.getByRole("status").last()).toHaveText("Audio finished");
+    expect(clips.some((url) => url.endsWith(`/en-gb/${key}.mp3`))).toBe(true);
+    expect(await page.evaluate(() => (window as unknown as { __speaks: number }).__speaks)).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("without recorded voices the device voice reads the text", async ({ page }) => {
+    await page.route("**/audio/voices/en/manifest.json", (route) => route.fulfill({ status: 404, body: "" }));
+    await countDeviceSpeech(page);
+    await prepare(page);
+    const player = await openInput(page);
+    await expect(player).toHaveAttribute("data-source", "device");
+    const play = player.getByRole("button", { name: "Play audio" });
+    // Machines without any English voice offer the transcript instead.
+    if (await play.isEnabled()) {
+      await play.click();
+      await expect.poll(() => page.evaluate(() => (window as unknown as { __speaks: number }).__speaks)).toBeGreaterThan(0);
+    } else {
+      await expect(player.locator(".learning-audio-player__voice")).not.toHaveText(/neural/i);
+    }
+  });
 });
