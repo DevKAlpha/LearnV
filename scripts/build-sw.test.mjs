@@ -43,6 +43,9 @@ describe("service worker build", () => {
     expect(source).toContain('const VERSION = "abc";');
     expect(source).toContain('const PRECACHE = ["index.html"];');
     expect(source).toContain('if (request.method !== "GET") return;');
+    // Story 67: byte ranges (media elements) go to the network; only whole responses are cached.
+    expect(source).toContain('if (request.headers.has("range")) return;');
+    expect(source).toContain("response.status === 200");
     expect(source).toContain("url.pathname.startsWith(scope.pathname)");
     expect(source).toContain('url.pathname.startsWith(scope.pathname + "qa/")');
     expect(source).toContain('url.pathname.startsWith("/api/")');
