@@ -93,6 +93,58 @@
   --path-locked-ink: #4f391f;
   --path-art-glow: rgba(243, 205, 120, .48);
 }
+/* Story 66: the route's header. The back link and the language badge share a row with a real gap; the
+   title breaks only between its parts; a scene per language sits in its own grid cell (never behind text):
+   beside the score on phones and tablets, between the title and the score from 1120 px. */
+.test-path-page .test-path-topline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 22px;
+}
+.test-path-page .test-path-topline .test-back-link { margin: 0; }
+.test-path-page .test-path-title-part { display: inline-block; }
+.test-path-page .test-path-header .test-path-heading {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "copy copy" "score art";
+  align-items: end;
+  gap: 14px 16px;
+}
+.test-path-page .test-path-heading__copy { grid-area: copy; }
+/* Sized in ems of its label (12 px, 14 px on desktop), with both lines held together at the centre, so
+   "completed", "completadas" and "완료" stay whole inside the circle at every text size. */
+.test-path-page .test-path-header .test-path-score {
+  grid-area: score;
+  justify-self: start;
+  align-content: center;
+  inline-size: max(96px, 8.5em);
+  min-block-size: max(96px, 8.5em);
+  padding: 6px;
+  font-size: var(--text-xs);
+}
+.test-path-page .test-path-header .test-path-score small { line-height: 1.25; white-space: nowrap; }
+.test-path-page .test-path-header-art {
+  grid-area: art;
+  justify-self: end;
+  width: min(100%, 260px);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+@media (min-width: 900px) {
+  .test-path-page .test-path-header .test-path-score { font-size: var(--desktop-detail-size); }
+}
+@media (min-width: 1120px) {
+  .test-path-page .test-path-header .test-path-heading {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "copy art score";
+    align-items: start;
+    column-gap: 20px;
+  }
+  .test-path-page .test-path-header-art { align-self: center; width: clamp(220px, 20vw, 320px); }
+}
+
 /* Story 65: every skill tints its own route (wash, chapter glow, road bed, ribbon). */
 .test-path-page .test-skill-section--reading { --path-skill-tint: var(--path-tint-reading); }
 .test-path-page .test-skill-section--grammar { --path-skill-tint: var(--path-tint-grammar); }

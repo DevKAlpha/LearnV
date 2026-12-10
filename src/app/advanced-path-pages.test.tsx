@@ -100,6 +100,26 @@ it.each(["en", "ko"] as const)("keeps the foundation route ordered and its cultu
   expect(html.indexOf(`${language}-reading-01`)).toBeLessThan(html.indexOf("test-map-node--locked"));
 });
 
+it.each(["en", "ko"] as const)("gives the route header a spaced top row, a language scene beside the title and whole title parts for %s (story 66)", (language) => {
+  scenario.locale = "es";
+  const html = pathHtml(`/tests/${language}`);
+  const header = html.slice(html.indexOf('<header class="test-path-header"'), html.indexOf("</header>"));
+  // The back link and the language badge share one row, so they can keep a gap and wrap.
+  expect(header).toMatch(/<div class="test-path-topline"><a class="test-back-link"[^]*?<\/a><div class="language-culture language-culture--badge"/);
+  // The scene is decorative and sits between the title block and the score, never inside the text.
+  const copyEnd = header.indexOf('<img class="test-path-header-art"');
+  expect(copyEnd).toBeGreaterThan(header.indexOf('class="test-path-heading__copy"'));
+  expect(copyEnd).toBeLessThan(header.indexOf('class="test-path-score"'));
+  expect(header).toContain(`illustrations/path-header/${language}.svg`);
+  expect(header).toMatch(/class="test-path-header-art"[^>]*alt="" aria-hidden="true"/);
+  if (language === "ko") {
+    // Breaks only between its parts: "TOPIK I → II ·" and "한국어 역량".
+    expect(header).toContain('<h1><span class="test-path-title-part">TOPIK I → II ·</span> <span class="test-path-title-part">한국어 역량</span></h1>');
+  } else {
+    expect(header).toContain(`<h1>${practiceTestTracks.en.label}</h1>`);
+  }
+});
+
 it.each(["en", "ko"] as const)("shows the whole requested skill route by default, with trim and jump controls, for %s", (language) => {
   scenario.locale = "es";
   const stages = practiceTestTracks[language].stages.filter((stage) => stage.skill === "grammar");

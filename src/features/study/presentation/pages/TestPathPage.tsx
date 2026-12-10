@@ -15,6 +15,7 @@ import { AppIcon, type AppIconName } from "@/shared/ui/AppIcon";
 import { LanguageCulture } from "@/shared/ui/LanguageCulture";
 import { scrollToLearningTop } from "@/shared/ui/motion-preferences";
 import { LearningPathMap } from "../components/LearningPathMap";
+import { PathHeaderArt } from "../components/PathHeaderArt";
 import { getLanguagePathHref, getPathSkill, pathSkillOrder } from "../components/learning-path-layout";
 
 export function TestPathPage() {
@@ -31,6 +32,8 @@ export function TestPathPage() {
   const attemptCount = track.stages.reduce((total, stage) => total + (trackProgress[stage.id]?.attempts ?? 0), 0);
   const activeSkill = getPathSkill(searchParams.get("skill"));
   const phaseKey = `${language}:${path.phase}`;
+  // Story 66: a title with a " · " part breaks only there (Korean: "TOPIK I → II ·" / "한국어 역량").
+  const [titleLead, titleTail] = track.label.split(" · ");
   const previousPhase = useRef(phaseKey);
   useEffect(() => {
     if (previousPhase.current !== phaseKey) scrollToLearningTop();
@@ -68,15 +71,18 @@ export function TestPathPage() {
   return (
     <div className={`page test-path-page test-path-page--${language} test-path-page--${path.phase}`} data-help-phase={path.phase}>
       <header className="test-path-header">
-        <Link className="test-back-link" to={`/study/${language === "en" ? "english" : "korean"}`}><span aria-hidden="true"><AppIcon name="arrow-left" className="app-icon--glyph" /></span>{copy.tests.backLibrary}</Link>
-        <LanguageCulture language={language} variant="badge" />
+        <div className="test-path-topline">
+          <Link className="test-back-link" to={`/study/${language === "en" ? "english" : "korean"}`}><span aria-hidden="true"><AppIcon name="arrow-left" className="app-icon--glyph" /></span>{copy.tests.backLibrary}</Link>
+          <LanguageCulture language={language} variant="badge" />
+        </div>
         <span className="eyebrow">{copy.tests.pathKicker}</span>
         <div className="test-path-heading">
-          <div>
+          <div className="test-path-heading__copy">
             <span className="test-path-language">{track.shortLabel}</span>
-            <h1>{track.label}</h1>
+            <h1>{titleTail ? <><span className="test-path-title-part">{titleLead} ·</span> <span className="test-path-title-part">{titleTail}</span></> : track.label}</h1>
             <p>{path.phase === "advanced" ? advancedCopy.intro : copy.tests.pathIntro}</p>
           </div>
+          <PathHeaderArt language={language} />
           <div className="test-path-score" aria-label={`${path.completed} ${copy.tests.completed}`}>
             <strong>{path.completed}/{track.stages.length}</strong>
             <small>{copy.tests.completed}</small>
