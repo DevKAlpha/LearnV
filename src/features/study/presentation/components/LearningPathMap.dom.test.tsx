@@ -4,12 +4,16 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StageProgress } from "@/domain/models/language-test";
 import { practiceTestTracks } from "@/infrastructure/data/practice-tests";
+import { scopedStorageKey } from "@/infrastructure/config/app-scope";
 import { effectsStore } from "@/infrastructure/data/effects-store";
 import { readPathSnapshot, writePathSnapshot } from "@/infrastructure/data/path-journey-session";
 import { pathViewStore } from "@/infrastructure/data/path-view-store";
 import { translations } from "@/infrastructure/i18n/translations";
 import { RICH_MOTION_QUERY } from "@/shared/ui/motion-preferences";
 import { encodeSkillPath } from "./learning-path-journey";
+
+// The qa branch builds with the learning-qa scope, where every key carries the "qa:" prefix.
+const VIEW_KEY = scopedStorageKey("learnv-path-view-v1");
 import { LearningPathMap } from "./LearningPathMap";
 import { PATH_ARRIVAL_MS } from "./usePathArrival";
 
@@ -39,7 +43,7 @@ describe("learning route view (story 65)", () => {
     renderMap();
     expect(steps()).toHaveLength(22);
     expect(screen.getByText("Ruta completa · 22 actividades")).toBeTruthy();
-    expect(localStorage.getItem("learnv-path-view-v1")).toBeNull();
+    expect(localStorage.getItem(VIEW_KEY)).toBeNull();
   });
 
   it("trims to the steps around the next activity, saves the choice and moves focus there", () => {
@@ -48,7 +52,7 @@ describe("learning route view (story 65)", () => {
     expect(top.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(top);
     expect(steps()).toHaveLength(3);
-    expect(JSON.parse(localStorage.getItem("learnv-path-view-v1")!)).toEqual({ trimmed: true });
+    expect(JSON.parse(localStorage.getItem(VIEW_KEY)!)).toEqual({ trimmed: true });
     expect(document.activeElement).toBe(current());
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Actividades 8–10 de 22")).toBeTruthy();
@@ -70,8 +74,8 @@ describe("learning route view (story 65)", () => {
     const outside = screen.getAllByRole("button", { name: "Recortar ruta" })[0];
     outside.focus();
     act(() => {
-      localStorage.setItem("learnv-path-view-v1", JSON.stringify({ trimmed: true }));
-      window.dispatchEvent(new StorageEvent("storage", { key: "learnv-path-view-v1" }));
+      localStorage.setItem(VIEW_KEY, JSON.stringify({ trimmed: true }));
+      window.dispatchEvent(new StorageEvent("storage", { key: VIEW_KEY }));
     });
     expect(steps()).toHaveLength(3);
     expect(scrollIntoView).not.toHaveBeenCalled();
