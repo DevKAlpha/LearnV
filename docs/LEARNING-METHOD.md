@@ -57,6 +57,18 @@ Cada ítem lleva una escalera de peldaños que llevan al alumno hasta la respues
 2. **Contraste** con un ejemplo distinto o con el español («en español dices *desde hace*…»).
 3. **Acotar:** se descartan opciones, se da la primera letra o se resalta el fragmento que importa.
 4. **Explicación.** Incluso después de ella, el alumno tiene que escribir o elegir la respuesta correcta.
+5. **Cómo se corrige** (historia 67, decisión del responsable del 10 de diciembre de 2026). Solo si vuelve a fallar con la explicación ya en pantalla, se muestra la solución trabajada:
+   - su última respuesta, con las palabras que cambian marcadas;
+   - la forma correcta, con la parte clave resaltada y su audio;
+   - el método para ese tipo de actividad y la regla.
+
+   Aun así tiene que escribirla o elegirla para seguir, y cuenta como «tras la explicación».
+
+**Al acertar** (historia 67) siempre se ve un «Por qué» breve:
+- la forma correcta resaltada;
+- la razón de la opción elegida, o la regla del concepto si el ítem no la tiene.
+
+La lección completa y el ejemplo siguen en «Ver más».
 
 **Reglas de escritura de los peldaños**, comprobadas por tests:
 

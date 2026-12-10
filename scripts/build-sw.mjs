@@ -131,11 +131,12 @@ async function data(request) {
   }
 }
 
-// Illustrations, icons, fonts outside /assets: the cached copy at once, refreshed behind.
+// Illustrations, icons, fonts and recorded voices outside /assets: the cached copy at once,
+// refreshed behind. Only whole responses are kept (a cache cannot hold a partial one).
 async function asset(request) {
   const cache = await caches.open(RUNTIME);
   const cached = await cache.match(request, MATCH);
-  const network = fetch(request).then((response) => { if (response.ok) cache.put(request, response.clone()); return response; });
+  const network = fetch(request).then((response) => { if (response.status === 200) cache.put(request, response.clone()).catch(() => {}); return response; });
   if (cached) { network.catch(() => {}); return cached; }
   return network;
 }
@@ -152,6 +153,9 @@ self.addEventListener("notificationclick", (event) => {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
+  // Media elements ask for byte ranges: those go to the network untouched. Recorded voices are
+  // fetched whole by the app, so they are cached all the same.
+  if (request.headers.has("range")) return;
   const url = new URL(request.url);
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
   // GitHub Pages nests the learning QA build under qa/: it has its own worker and shell.

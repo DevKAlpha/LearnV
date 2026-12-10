@@ -4,9 +4,10 @@ import { seededRandom } from "./random";
 /**
  * The Socratic ladder of one item (story 63, docs/LEARNING-METHOD.md).
  *
- * A wrong answer never shows the solution. It opens the next rung: a question aimed at the
- * misconception, a contrast, a narrowing step, and only at the end the explanation. Even after
- * the explanation the learner still produces the answer, so the item ends in retrieval.
+ * A wrong answer opens the next rung: a question aimed at the misconception, a contrast, a
+ * narrowing step, and only at the end the explanation. The solution is shown only after a miss
+ * that comes after the explanation (story 67, owner decision 2026-12-10): the worked correction.
+ * Even then the learner still produces the answer, so the item ends in retrieval.
  *
  * Scoring:  first try 1 · with hints 0.5 · after the explanation 0.
  * Evidence for the learner model:  first try 1 · one hint 0.6 · more hints 0.3 · after the explanation 0.
@@ -21,11 +22,16 @@ export type ItemProgress = {
   /** A typed answer's diagnosis or near miss replaces the generic first question. */
   firstDiagnosis: Help | null;
   solved: boolean;
+  /**
+   * The worked solution is on screen: a miss after the explanation (story 67). Optional because
+   * cycles saved before it have no such field; read it with `isRevealed`.
+   */
+  revealed?: boolean;
 };
 
 export type ItemOutcome = "first-try" | "assisted" | "after-explanation";
 
-export const startItem = (): ItemProgress => ({ attempts: 0, rungsShown: 0, firstWrongOption: null, firstDiagnosis: null, solved: false });
+export const startItem = (): ItemProgress => ({ attempts: 0, rungsShown: 0, firstWrongOption: null, firstDiagnosis: null, solved: false, revealed: false });
 
 const NEAR_MISS: Help = { es: "Casi: revisa una sola letra o terminación. ¿Cuál cambiarías?", en: "Almost: check one letter or ending. Which would you change?", ko: "거의 맞았어요. 글자나 어미 하나를 다시 보세요. 무엇을 바꾸겠어요?" };
 
@@ -60,6 +66,8 @@ export function answerItem(
   const next: ItemProgress = {
     ...progress,
     attempts,
+    // Missing again with the explanation already on screen: show how it is done (story 67).
+    revealed: isRevealed(progress) || isExplained(item, progress),
     firstWrongOption: firstWrong && detail.wrongOption !== undefined ? detail.wrongOption : progress.firstWrongOption,
     firstDiagnosis: firstWrong ? (detail.diagnosis ?? (detail.nearMiss ? NEAR_MISS : null)) : progress.firstDiagnosis,
   };
@@ -76,6 +84,11 @@ export function currentRung(item: ExerciseItem, progress: ItemProgress): Rung | 
 export function removedOptions(item: ExerciseItem, progress: ItemProgress): number[] {
   const shown = ladderFor(item, progress).slice(0, progress.rungsShown);
   return [...new Set(shown.flatMap((rung) => (rung.kind === "narrow" ? rung.remove ?? [] : [])))];
+}
+
+/** Whether the worked solution is on screen: a miss after the explanation (story 67). */
+export function isRevealed(progress: ItemProgress): boolean {
+  return progress.revealed === true;
 }
 
 export function isExplained(item: ExerciseItem, progress: ItemProgress): boolean {

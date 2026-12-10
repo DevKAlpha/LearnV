@@ -13,10 +13,13 @@ export function MatchExercise({ record, draft, onDraft, locked, copy, labelId }:
   return (
     <fieldset className="m-0 grid gap-2 border-0 p-0" aria-labelledby={labelId}>
       <p className="m-0 text-sm">{copy.matchHelp}</p>
-      {pairs.map(([left]) => (
-        <label key={left} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 rounded-2xl border-2 border-edge bg-paper p-2.5">
-          <span className="font-bold" lang={item.language}>{left}</span>
-          <select className="min-h-11 rounded-xl border-2 border-edge bg-cream px-2 text-base text-fg" value={chosen[left] ?? ""} disabled={locked}
+      {pairs.map(([left], index) => (
+        <label key={left} className="match-pair" data-filled={Boolean(chosen[left])}>
+          {/* Story 67: a numbered pair card, the word linked to its choice. */}
+          <span className="match-pair__number" aria-hidden="true">{index + 1}</span>
+          <span className="match-pair__left font-bold" lang={item.language}>{left}</span>
+          <span className="match-pair__link" aria-hidden="true" />
+          <select className="match-pair__select min-h-11 rounded-xl border-2 border-edge bg-cream px-2 text-base text-fg" value={chosen[left] ?? ""} disabled={locked}
             onChange={(event) => onDraft({ kind: "match", chosen: { ...chosen, [left]: event.target.value } })}>
             <option value="" disabled>{copy.matchPlaceholder}</option>
             {rights.map((right) => <option key={right} value={right}>{right}</option>)}

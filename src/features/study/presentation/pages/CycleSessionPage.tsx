@@ -1,5 +1,6 @@
 import "@/styles/routes/test-session-page.css";
 import "@/styles/cycle-session.css";
+import "@/styles/exercise-kinds.css";
 import "@/styles/advanced-path.css";
 import "@/styles/spiral-learning.css";
 import "@/styles/tailwind-study.css";
@@ -27,6 +28,7 @@ import { withExercises } from "@/infrastructure/data/exercises/attach";
 import type { ExerciseBanks } from "@/infrastructure/data/exercises/load";
 import { advancedPathCopy } from "@/infrastructure/i18n/advanced-path-copy";
 import { cycleCopy } from "@/infrastructure/i18n/cycle-copy";
+import { exerciseMethodCopy } from "@/infrastructure/i18n/exercise-method-copy";
 import { motivationCopy } from "@/infrastructure/i18n/motivation-copy";
 import { AppIcon } from "@/shared/ui/AppIcon";
 import { Companion } from "@/shared/ui/Companion";
@@ -41,6 +43,7 @@ import { CycleResultView } from "../components/cycle/CycleResultView";
 import { rememberPathBeforeAttempt } from "../components/learning-path-journey";
 import { useStageRecording } from "../components/cycle/useStageRecording";
 import { ExerciseView } from "../components/exercises/ExerciseView";
+import { KIND_ICONS } from "../components/exercises/exercise-kinds";
 import { ItemCoach } from "../components/exercises/ItemCoach";
 import { LearningAudioPlayer } from "../components/LearningAudioPlayer";
 import { getLanguagePathHref } from "../components/learning-path-layout";
@@ -99,6 +102,8 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
 
   const [state, dispatch] = useReducer(cycleReducer, resumed?.state ?? initialCycleState);
   const [draft, setDraft] = useState<Draft | null>(null);
+  // Story 67: the last wrong answer of the item on screen, for "How to fix it".
+  const [missed, setMissed] = useState<Draft | null>(null);
   const [text, setText] = useState(resumed?.text ?? "");
   const [speech, setSpeech] = useState<{ share: number | null; said: number; total: number } | null>(null);
   const [listenedBack, setListenedBack] = useState(false);
@@ -217,11 +222,12 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
     const result = checkAnswer(record.item, draft);
     const option = draft.kind === "option" ? draft.index : undefined;
     dispatch({ type: "answer", check: result, response: draftText(record.item, draft), ...(option !== undefined ? { option } : {}) });
+    if (!result.correct && !result.next) setMissed(draft);
     if (result.correct && shouldAskWhy(record.item, (state.plan ?? plan).seed, { conceptSeen: Math.min(...record.item.concepts.map((concept) => startModel.concepts[concept]?.n ?? 0)), unsure: record.confidence === "unsure" })) dispatch({ type: "ask-why" });
     // A miss on a choice clears the selection, so the next try is a new decision; typed text stays to edit.
     if (!result.correct && (draft.kind === "option" || draft.kind === "reply")) setDraft(null);
   };
-  const next = () => { setDraft(null); dispatch({ type: "next" }); scrollTop(); };
+  const next = () => { setDraft(null); setMissed(null); dispatch({ type: "next" }); scrollTop(); };
   const finish = () => { if (production.canFinish) dispatch({ type: "produce", evidence: production.evidence }); };
 
   const { step, total } = cycleProgress(state);
@@ -258,8 +264,10 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
       {state.phase === "plan" && <CyclePlanView stage={stage} language={language} plan={plan} goal={goal} onGoal={setGoal} timed={timed} onTimed={setTimed} firstAttempt={attempt === 1} copy={copy} />}
       {state.phase === "input" && inputKind && <CycleInputView stage={stage} language={language} kind={inputKind} copy={copy} onPlayed={() => setPlayed(true)} onTranscript={() => setTranscriptUsed(true)} />}
       {state.phase === "items" && record && (
-        <section className="question-stage cycle-item" aria-labelledby="cycle-item-title">
+        <section className={`question-stage cycle-item cycle-item--${record.item.skill}`} aria-labelledby="cycle-item-title" data-kind={record.item.kind}>
           <div className="question-meta">
+            {/* Story 67: what kind of activity this is, tinted by its skill. */}
+            <span className="cycle-kind"><span aria-hidden="true"><AppIcon name={KIND_ICONS[record.item.kind]} className="app-icon--glyph" /></span>{exerciseMethodCopy[locale].kinds[record.item.kind].name}</span>
             <span>{copy.section[record.section]} · {copy.itemOf(state.index + 1, state.records.length)}</span>
             <span>{app.tests.attempt} {attempt}</span>
           </div>
@@ -277,10 +285,14 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
           {record.section !== "warm-up" && stage.input?.audio && (
             <LearningAudioPlayer text={stage.input.audio} language={language} stageId={stage.id} label={copy.inputReplay} onTranscript={() => setTranscriptUsed(true)} />
           )}
+          {/* The work surface: a nudge after each miss (the parity restarts it), a stamp once solved. */}
+          <div className="cycle-workspace" data-state={solved ? "solved" : record.progress.attempts > 0 ? "missed" : "fresh"} data-miss={record.progress.attempts % 2}>
+          {solved && <span className="cycle-stamp" aria-hidden="true"><AppIcon name="check" className="app-icon--glyph" /></span>}
           <ExerciseView key={`${state.index}-${record.item.id}`} record={record} draft={draft} onDraft={setDraft} onSubmit={check} locked={solved}
             removed={removedOptions(record.item, record.progress)} locale={locale} copy={copy} stageId={stage.id} labelId="cycle-item-title"
             onTranscript={() => dispatch({ type: "transcript" })} />
-          <ItemCoach record={record} locale={locale} copy={copy} onWhy={(choice) => dispatch({ type: "why", choice })} />
+          </div>
+          <ItemCoach record={record} locale={locale} copy={copy} missed={missed} onWhy={(choice) => dispatch({ type: "why", choice })} />
           <Companion size="sm" pose={buddy.pose} message={motivationCopy[locale].companion.messages[buddy.message](0)} />
         </section>
       )}

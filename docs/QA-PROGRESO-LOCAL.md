@@ -85,4 +85,5 @@
   - Un ciclo a medias vuelve igual tras recargar y en un navegador nuevo: el mismo ítem, el mismo paso y la seguridad marcada. «Empezar de nuevo» lo borra.
   - El test de nivel deja la memoria del alumno sembrada al acabar la primera destreza, antes de terminar.
 - **`saved-cycle.test.ts`:** validación del ciclo guardado (reciente, en curso, bien formado; repara los campos pequeños).
+- **Historia 67:** el progreso de cada ítem del ciclo guardado gana `revealed` («Cómo se corrige» ya mostrado). Es opcional: un ciclo guardado antes de la historia se lee como no revelado (`socratic.test.ts`). Las voces neuronales grabadas no guardan nada en `localStorage`; tras la primera escucha, el service worker guarda el mp3 en su caché de recursos.
 - **Ya existían:** copia del dispositivo (ida y vuelta, exclusiones, ámbito QA, restauración si falla la escritura) y build sin cuenta sin peticiones.

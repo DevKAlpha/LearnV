@@ -1,0 +1,278 @@
+/*
+ * Story 67: the activities of the practice cycle. Loaded with CycleSessionPage, after
+ * cycle-session.css. Theme tokens only (no theme overrides), so both themes work as they are.
+ *
+ * Feedback panel: "How to fix it" after a miss past the explanation, and "Why" after a correct
+ * answer. Marked words never rely on colour alone: fixes are underlined, wrong words struck.
+ */
+.cycle-coach .question-feedback.cycle-solution { border-left-color: var(--orange); }
+.cycle-solution { display: grid; gap: 12px; }
+.cycle-solution__row { display: grid; gap: 4px; }
+.cycle-solution__row > span { font-size: var(--text-xs); font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; }
+.cycle-solution__row > p, .cycle-solution__row > ul { margin: 0; font-size: var(--text-sm); font-weight: 750; line-height: 1.55; }
+.cycle-solution__row > ul { padding-left: 18px; }
+.cycle-solution__note { margin: 0; font-size: var(--text-xs); font-weight: 700; }
+.cycle-coach .cycle-form {
+  margin: 2px 0 0;
+  padding: 10px 14px;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--fg);
+  font-size: var(--text-base);
+  font-weight: 800;
+  line-height: 1.5;
+}
+.cycle-coach mark {
+  padding: 0 3px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--green) 30%, transparent);
+  color: inherit;
+  text-decoration: underline 2px var(--green);
+  text-underline-offset: 3px;
+}
+.cycle-coach del {
+  padding: 0 3px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--hot-pink) 22%, transparent);
+  color: inherit;
+  text-decoration: line-through 2px;
+}
+.cycle-steps { display: grid; gap: 4px; font-size: var(--text-sm); }
+.cycle-steps ol { margin: 0; padding-left: 20px; line-height: 1.5; }
+.cycle-why-line { margin: 0; font-size: var(--text-sm); font-weight: 750; line-height: 1.55; }
+.cycle-listen {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  cursor: pointer;
+}
+.cycle-listen:focus-visible { outline: 3px solid var(--test-accent); outline-offset: 3px; }
+.cycle-success { display: grid; gap: 10px; }
+
+/*
+ * Activity kinds. Every item carries the tint of its skill (the same family as the learning route)
+ * from theme colours, so both themes follow without overrides.
+ */
+.cycle-item { --kind-tint: var(--yellow); }
+.cycle-item--grammar { --kind-tint: var(--hot-pink); }
+.cycle-item--vocabulary { --kind-tint: var(--green); }
+.cycle-item--writing { --kind-tint: var(--orange); }
+.cycle-item--listening { --kind-tint: var(--blue); }
+.cycle-item--pronunciation { --kind-tint: var(--purple); }
+
+/* The kind of activity, first in the meta row; the attempt stays at the far end. */
+.cycle-item .question-meta { align-items: center; justify-content: flex-start; }
+.cycle-item .question-meta > span:last-child { margin-left: auto; }
+.cycle-item .question-meta span.cycle-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px solid color-mix(in srgb, var(--kind-tint) 70%, var(--ink));
+  background: color-mix(in srgb, var(--kind-tint) 30%, transparent);
+  color: var(--fg);
+}
+.cycle-item .question-meta span.cycle-kind > span[aria-hidden] { display: inline-grid; padding: 0; border: 0; background: none; color: inherit; }
+
+/* The work surface, apart from the feedback below it. */
+.cycle-workspace {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  margin-top: 4px;
+  padding: 16px;
+  border: 2px dashed color-mix(in srgb, var(--kind-tint) 65%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--kind-tint) 8%, transparent);
+}
+.cycle-workspace[data-state="solved"] { border-style: solid; border-color: var(--green); background: color-mix(in srgb, var(--green) 9%, transparent); }
+.cycle-stamp {
+  position: absolute;
+  top: -14px;
+  right: -10px;
+  z-index: 1;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--ink);
+  box-shadow: 2px 3px 0 var(--ink);
+}
+.cycle-workspace .learning-audio-player { margin: 0; }
+
+/* Choices: larger text, a tick on the answer and a cross on what was tried. */
+.cycle-item .answer-option { grid-template-columns: 40px minmax(0, 1fr) auto; }
+.cycle-item .answer-option strong { font-size: var(--text-sm); }
+.answer-option__mark {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--hot-pink) 30%, var(--paper));
+  color: var(--ink);
+  font-style: normal;
+}
+.answer-option--correct .answer-option__mark { background: var(--green); }
+.cycle-item .question-passage.cycle-notice { border-left: 6px solid var(--kind-tint); }
+
+/* Minimal pair: two large tiles side by side, then each word to hear again. */
+.answer-options--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.answer-options--pair .answer-option { min-height: 96px; }
+.cycle-item .answer-options--pair .answer-option strong { font-size: var(--text-xl); text-align: center; }
+.pair-contrast { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Spot the error: the sentence reads as one line of words. */
+.spot-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 4px; font-size: var(--text-xl); line-height: 1.5; }
+.spot-word {
+  min-height: 44px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline dotted 2px color-mix(in srgb, var(--fg) 35%, transparent);
+  text-underline-offset: 7px;
+  cursor: pointer;
+}
+.spot-word[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--hot-pink) 20%, transparent);
+  text-decoration: underline wavy 2px var(--hot-pink);
+}
+.spot-word:focus-visible, .cloze-gap:focus-visible { outline: 3px solid var(--test-accent); outline-offset: 2px; }
+.spot-word:disabled { cursor: default; }
+.spot-fix { display: inline-flex; align-items: baseline; gap: 6px; padding: 2px 6px; font-weight: 800; }
+.spot-fix del { text-decoration: line-through 2px; opacity: 0.7; }
+.spot-fix ins { padding: 0 4px; border-radius: 6px; background: color-mix(in srgb, var(--green) 30%, transparent); text-decoration: underline 2px var(--green); text-underline-offset: 4px; }
+.spot-correction { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 10px; }
+.spot-correction > label { flex: 1 1 200px; }
+.spot-correction__from { padding: 12px 10px; font-size: var(--text-lg); font-weight: 800; text-decoration: line-through 2px var(--hot-pink); }
+.spot-correction__from::after { content: " \2192"; display: inline-block; margin-left: 6px; text-decoration: none; }
+
+/* Cloze: the gap is answered inside its sentence. */
+.cloze-line { margin: 0; font-size: var(--text-xl); font-weight: 800; line-height: 2.1; }
+.cloze-gap {
+  display: inline-block;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  margin: 0 4px;
+  padding: 2px 8px;
+  border: 0;
+  border-bottom: 3px dashed color-mix(in srgb, var(--kind-tint) 80%, var(--ink));
+  border-radius: 8px 8px 0 0;
+  background: color-mix(in srgb, var(--kind-tint) 16%, var(--paper));
+  color: var(--fg);
+  font: inherit;
+  text-align: center;
+  vertical-align: baseline;
+}
+.cloze-gap:read-only { border-bottom-style: solid; border-bottom-color: var(--green); background: color-mix(in srgb, var(--green) 20%, var(--paper)); }
+
+/* Transform and translate: the source as a card that points to the answer. */
+.source-card { display: grid; gap: 6px; }
+.source-card .question-passage { margin: 0; }
+.source-card__to {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--kind-tint) 24%, var(--paper));
+  color: var(--fg);
+  font-size: var(--text-xs);
+  font-weight: 900;
+}
+
+/* Order: one dashed slot per block still to place. */
+.order-slot { min-width: 64px; min-height: 44px; border: 2px dashed color-mix(in srgb, var(--fg) 30%, transparent); border-radius: var(--radius-pill); }
+
+/* Matching: numbered pair cards, the link turns solid once a choice is made. */
+.match-pair {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+.match-pair__number {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--kind-tint) 40%, var(--paper));
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-weight: 900;
+}
+.match-pair__link { border-top: 2px dashed color-mix(in srgb, var(--fg) 35%, transparent); }
+.match-pair[data-filled="true"] .match-pair__link { border-top-style: solid; border-top-color: var(--kind-tint); }
+
+/* Dialogue: the other person on the left, the replies on the right. */
+.dialogue-line {
+  justify-self: start;
+  max-width: min(100%, 560px);
+  padding: 12px 16px;
+  border: 2px solid var(--color-border-strong);
+  border-radius: 18px 18px 18px 4px;
+  background: color-mix(in srgb, var(--kind-tint) 16%, var(--paper));
+  color: var(--fg);
+  font-size: var(--text-lg);
+  line-height: 1.45;
+}
+.dialogue-line strong { display: block; font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.04em; }
+.answer-options--replies { justify-items: end; }
+.answer-options--replies .answer-option { width: min(100%, 560px); border-radius: 18px 18px 4px 18px; }
+
+@media (max-width: 479px) {
+  .cycle-workspace { padding: 12px; }
+  .spot-line, .cloze-line { font-size: var(--text-lg); }
+  .match-pair { grid-template-columns: auto minmax(0, 1fr); }
+  .match-pair__link { display: none; }
+  .match-pair__select { grid-column: 1 / -1; }
+  .answer-options--pair .answer-option { min-height: 80px; }
+}
+
+@media (hover: hover) {
+  .spot-word:not(:disabled):hover { background: color-mix(in srgb, var(--kind-tint) 22%, transparent); }
+}
+
+/* Motion: a short nudge after each miss, a stamp once solved, blocks that settle. Never with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .cycle-workspace[data-state="missed"][data-miss="1"] { animation: cycle-nudge-a 320ms ease-out 1; }
+  .cycle-workspace[data-state="missed"][data-miss="0"] { animation: cycle-nudge-b 320ms ease-out 1; }
+  .cycle-stamp { animation: cycle-stamp 260ms cubic-bezier(0.34, 1.56, 0.64, 1) 1 backwards; }
+  .order-block { animation: cycle-settle 200ms ease-out 1; }
+}
+@keyframes cycle-nudge-a { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 60% { transform: translateX(5px); } }
+@keyframes cycle-nudge-b { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 60% { transform: translateX(5px); } }
+@keyframes cycle-stamp { from { transform: scale(0.4) rotate(-18deg); } to { transform: scale(1) rotate(0); } }
+@keyframes cycle-settle { from { transform: translateY(-6px); } to { transform: translateY(0); } }
+
+/* Confidence before checking: one compact segmented control. */
+.cycle-item .cycle-confidence { gap: 8px 0; }
+.cycle-item .cycle-confidence > span { margin-right: 10px; }
+.cycle-item .cycle-confidence button:first-of-type { border-radius: var(--radius-pill) 0 0 var(--radius-pill); }
+.cycle-item .cycle-confidence button:last-of-type { margin-left: -2px; border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }

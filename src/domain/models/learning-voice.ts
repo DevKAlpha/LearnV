@@ -21,8 +21,12 @@ export function languageVoices<T extends LearningVoice>(voices: readonly T[], la
 }
 
 // Name hints are preferences, not a guarantee of neural quality or an accent detector.
+// The old Windows desktop voices sound robotic: any other voice of the language goes first (story 67).
+const ROBOTIC = /^microsoft (david|zira|mark|george|hazel|susan|heami)\b/i;
 export function voiceQualityHint(voice: LearningVoice): number {
-  return /neural|natural|enhanced|premium/i.test(voice.name) ? 30 : /google|online/i.test(voice.name) ? 15 : 0;
+  if (/neural|natural|enhanced|premium/i.test(voice.name)) return 30;
+  if (/google|online/i.test(voice.name)) return 15;
+  return ROBOTIC.test(voice.name) ? -20 : 0;
 }
 
 export function selectLearningVoice<T extends LearningVoice>(voices: readonly T[], language: TestLanguage, preference: VoicePreference) {
