@@ -4,6 +4,10 @@
 //   node scripts/generate-voices.mjs --prune        also delete clips no text uses any more
 //   node scripts/generate-voices.mjs --only=ko-kr   one accent (en-gb, en-us or ko-kr)
 //   node scripts/generate-voices.mjs --limit=20     at most this many new clips (a sample)
+//   node scripts/generate-voices.mjs --pace=0       no pause between requests (a Standard S0 resource)
+//
+// The free tier (F0) allows 20 synthesis requests per 60 seconds, not adjustable: by default each
+// request starts at least 3.1 s after the previous one, so a full run takes about an hour.
 //
 // Texts come from src/infrastructure/data/voice-texts.ts, loaded through Vite's module runner like
 // content-audit.mjs. Each text is recorded once per accent with Azure AI Speech (REST, SSML, mp3
@@ -31,6 +35,7 @@ const dryRun = flag("dry-run");
 const prune = flag("prune");
 const only = option("only");
 const limit = Number(option("limit") ?? Infinity);
+const pace = Number(option("pace") ?? 3100);
 
 /** The voices of each accent; a text alternates between them by its key, so the practice is not one voice. */
 const VOICES = {
@@ -89,7 +94,11 @@ const tag = (accent) => accent.replace(/-(\w+)$/u, (_, region) => `-${region.toU
 const voiceFor = (accent, key) => VOICES[accent][parseInt(key.slice(-4), 36) % VOICES[accent].length];
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
+let lastRequest = 0;
 async function synthesize(credentials, accent, voice, text) {
+  const wait = lastRequest + pace - Date.now();
+  if (wait > 0) await sleep(wait);
+  lastRequest = Date.now();
   const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${tag(accent)}"><voice name="${voice.id}"><prosody rate="${RATE[accent]}">${escapeXml(text)}</prosody></voice></speak>`;
   for (let attempt = 1; ; attempt++) {
     const response = await fetch(credentials.synth, {
@@ -107,6 +116,7 @@ async function synthesize(credentials, accent, voice, text) {
     if ((response.status === 429 || response.status >= 500) && attempt < 8) {
       const asked = Number(response.headers.get("retry-after"));
       await sleep(Number.isFinite(asked) && asked > 0 ? asked * 1000 : Math.min(60_000, 2_000 * 2 ** (attempt - 1)));
+      lastRequest = Date.now();
       continue;
     }
     throw new Error(`Azure AI Speech answered ${response.status} ${response.statusText} for a ${accent} clip`);

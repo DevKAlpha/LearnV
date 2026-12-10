@@ -107,7 +107,7 @@ En total son 1.119 clips y unos 48.000 caracteres, dentro del nivel gratuito F0 
    ```
    En lugar del endpoint vale `AZURE_SPEECH_REGION=<región>`.
 3. Grabar una muestra con `node scripts/generate-voices.mjs --limit=12` y escucharla.
-4. Grabar el resto con `node scripts/generate-voices.mjs`. Es incremental: si se corta, se vuelve a lanzar.
+4. Grabar el resto con `node scripts/generate-voices.mjs`. Es incremental: si se corta, se vuelve a lanzar. El plan F0 admite 20 peticiones cada 60 segundos y ese límite no se puede ampliar. Por eso el script deja 3,1 s entre peticiones y la ejecución completa tarda alrededor de una hora (con un recurso S0, `--pace=0`). Las cuotas de Voice Live, LLM Speech y voz a texto no se aplican aquí: la app nunca llama a Azure; solo lo hace este script, una vez.
 5. Después de cambiar contenido, regenerar con `node scripts/generate-voices.mjs --prune`.
 6. Hacer commit de `public/audio/voices/**`.
 
