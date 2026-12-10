@@ -948,3 +948,21 @@ test.describe("recorded neural voices (story 67)", () => {
     }
   });
 });
+
+test("a nav click that moves a few pixels still changes page (touchpad clicks)", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await prepare(page);
+  await openReady(page, "/");
+  const study = page.locator('.app-chrome .nav-item[data-nav="study"]');
+  await expect(study).toHaveAttribute("draggable", "false");
+  const box = (await study.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  // A press that drifts 8 px used to start a native link drag and cancel the click.
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 8, y + 3, { steps: 3 });
+  await page.mouse.up();
+  await expect(page).toHaveURL(/\/study$/);
+  await expect(study).toHaveAttribute("aria-current", "page");
+});
