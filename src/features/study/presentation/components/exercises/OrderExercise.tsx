@@ -34,12 +34,18 @@ export function OrderExercise({ record, onDraft, locked, copy, labelId }: Exerci
   return (
     <div className="grid gap-3">
       <p className="m-0 text-sm">{copy.orderHelp}</p>
-      <section className="grid gap-2 rounded-2xl border-2 border-edge bg-paper p-3" aria-label={copy.orderSentence}>
+      <section className="order-rail grid gap-2 rounded-2xl border-2 border-edge bg-paper p-3" aria-label={copy.orderSentence}>
         <strong className="text-sm">{copy.orderSentence}</strong>
-        {placed.length === 0 ? <p className="m-0 text-sm" aria-live="polite">{copy.orderEmpty}</p> : (
+        {placed.length === 0 ? (
+          <>
+            <p className="m-0 text-sm" aria-live="polite">{copy.orderEmpty}</p>
+            {/* Story 67: one empty slot per block, so the length of the sentence shows. */}
+            <ol className="order-slots m-0 flex list-none flex-wrap gap-2 p-0" aria-hidden="true">{bank.map((_, index) => <li key={index} className="order-slot" />)}</ol>
+          </>
+        ) : (
           <ol className="m-0 flex list-none flex-wrap gap-2 p-0" aria-live="polite">
             {placed.map((bankIndex, position) => (
-              <li key={bankIndex} className="flex items-center gap-1 rounded-full border-2 border-ink bg-accent px-2 text-ink">
+              <li key={bankIndex} className="order-block flex items-center gap-1 rounded-full border-2 border-ink bg-accent px-2 text-ink">
                 <span lang={item.language} className="px-1 text-base font-bold">{bank[bankIndex]}</span>
                 {!locked && <>
                   <button type="button" className="min-h-11 min-w-9 cursor-pointer border-0 bg-transparent text-ink disabled:opacity-40" disabled={position === 0} aria-label={`${copy.moveEarlier}: ${bank[bankIndex]}`} onClick={() => move(position, -1)}><AppIcon name="arrow-left" className="app-icon--glyph" /></button>
@@ -47,6 +53,7 @@ export function OrderExercise({ record, onDraft, locked, copy, labelId }: Exerci
                 </>}
               </li>
             ))}
+            {bank.slice(placed.length).map((_, index) => <li key={`slot-${index}`} className="order-slot" aria-hidden="true" />)}
           </ol>
         )}
       </section>

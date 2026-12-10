@@ -1,0 +1,2 @@
+# Recorded neural voices (story 67) are binary: never touch their line endings.
+*.mp3 binary

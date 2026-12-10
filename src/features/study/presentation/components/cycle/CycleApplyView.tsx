@@ -1,12 +1,15 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { missingChunks } from "@/domain/models/answer-check";
+import { helpText } from "@/domain/models/exercise";
+import { conceptRules } from "@/domain/models/exercise-solution";
 import type { ApplyStep } from "@/domain/models/cycle";
 import type { TestLanguage, TestStage } from "@/domain/models/language-test";
 import { speechLadder, writingLadder } from "@/domain/models/socratic-writing";
 import type { SpeechAnalysis } from "@/domain/models/speech-feedback";
 import { analyzeWriting } from "@/domain/models/writing-feedback";
 import type { CycleCopy } from "@/infrastructure/i18n/cycle-copy";
+import { exerciseMethodCopy } from "@/infrastructure/i18n/exercise-method-copy";
 import { learningVoiceCopy } from "@/infrastructure/i18n/learning-voice-copy";
 import { AppIcon } from "@/shared/ui/AppIcon";
 import { LearningAudioPlayer } from "../LearningAudioPlayer";
@@ -52,6 +55,8 @@ export function CycleApplyView(props: Props) {
     : null), [speaking, scope, text, language, minimum, maximum]);
   const [spoken, setSpoken] = useState<{ analysis: SpeechAnalysis; transcript: string } | null>(null);
   const taskText = [task.prompt, task.context].filter(Boolean).join("\n\n");
+  // Story 67: after a good spoken production, why it sounds like this (the stage's pronunciation rules).
+  const soundRules = useMemo(() => (speaking ? conceptRules((stage.pool ?? []).filter((item) => item.skill === "pronunciation")) : []), [speaking, stage.pool]);
   const writingSteps = analysis ? writingLadder(analysis, missing) : missing.length && text.trim() ? writingLadder({ language, units: words, unit, checks: [], passed: 0 }, missing) : [];
 
   return (
@@ -83,6 +88,12 @@ export function CycleApplyView(props: Props) {
           {recording.error && <p role="alert">{app.tests.microphoneUnavailable}</p>}
           {!recording.recording && !recording.pending && <SpeechCheck language={language} model={spokenModel} stageId={stage.id} onResult={(result, transcript) => { onSpeech(result.saidKeywords.length, result.keywords.length); setSpoken({ analysis: result, transcript }); }} />}
           {speech && speech.total > 0 && <p role="status">{(speech.share ?? 0) >= 0.5 ? copy.speechChecked(speech.said, speech.total) : copy.speechLow(speech.said, speech.total)}</p>}
+          {speech && (speech.share ?? 0) >= 0.5 && soundRules.length > 0 && (
+            <aside className="question-feedback question-feedback--correct cycle-success" data-coach="why">
+              <header><span aria-hidden="true"><AppIcon name="check" className="app-icon--glyph" /></span><strong>{exerciseMethodCopy[locale].whySound}</strong></header>
+              {soundRules.map((rule) => <p key={JSON.stringify(rule)}>{helpText(rule, locale)}</p>)}
+            </aside>
+          )}
           {spoken && spoken.transcript.trim() && (
             <Suspense fallback={null}>
               <SocraticTutorPanel mode="speaking" language={language} task={taskText} draft={spoken.transcript} steps={speechLadder(spoken.analysis)} />
