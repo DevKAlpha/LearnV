@@ -73,7 +73,7 @@ export function App() {
       <a className="skip-link" href="#main-content">{copy.app.skipLink}</a>
 
       <header className="app-chrome">
-        <Link className="desktop-brand" to="/" aria-label={`LearnV · ${copy.nav.home}`}>
+        <Link className="desktop-brand" to="/" draggable={false} aria-label={`LearnV · ${copy.nav.home}`}>
           <div className="brand-mark"><BrandMark /></div>
           <div>
             <strong>LearnV</strong>
@@ -85,7 +85,7 @@ export function App() {
 
         {!isImmersiveLearningExperience ? <LanguageSwitcher /> : (
           <div className="test-theme-toolbar">
-            <Link className="mobile-brand" to="/" aria-label="LearnV">
+            <Link className="mobile-brand" to="/" draggable={false} aria-label="LearnV">
               <span className="mobile-brand__mark" aria-hidden="true"><BrandMark /></span>
               <strong>LearnV</strong>
             </Link>
