@@ -3,10 +3,19 @@ import { missingChunks } from "@/domain/models/answer-check";
 import { eraseJamo, typeJamo } from "@/domain/models/hangul";
 import { LearningAudioPlayer } from "../LearningAudioPlayer";
 import { HangulKeyboard } from "../HangulKeyboard";
+import { AppIcon } from "@/shared/ui/AppIcon";
 import { SceneArt, sceneNames, type SceneName } from "@/shared/ui/SceneArt";
 import type { ExerciseProps } from "./exercise-props";
 
 const field = "w-full rounded-2xl border-2 border-edge bg-paper p-3 text-lg text-fg";
+/** A gap in a cloze source (every authored cloze has exactly one). */
+const GAP = /_{2,}/u;
+
+/** Width of an inline gap: room for the longest answer, Hangul syllables being about 1em wide. */
+export function gapWidth(answers: readonly string[], language: "en" | "ko"): string {
+  const longest = Math.max(4, ...answers.map((answer) => [...answer].length));
+  return language === "ko" ? `${Math.min(longest + 1.5, 14)}em` : `${Math.min(longest + 3, 28)}ch`;
+}
 
 /** Enter checks, except while an IME is still composing a syllable (Korean, Japanese…). */
 export function submitOnEnter(event: KeyboardEvent<HTMLElement>, onSubmit: () => void) {
@@ -47,9 +56,19 @@ export function TypedExercise({ record, draft, onDraft, onSubmit, locked, copy, 
     onChange: (event: { target: { value: string } }) => set(event.target.value),
   } as const;
   const type = (change: (value: string) => string) => { set(change(text)); input.current?.focus(); };
+  // Story 67: a cloze is answered inside its sentence; transformations and translations show
+  // their source as a card that points to the answer.
+  const gap = item.kind === "cloze" && source ? GAP.exec(source) : null;
+  const sourceCard = source && !gap && (item.kind === "transform" || item.kind === "translate");
   return (
     <div className="grid gap-3">
-      {source && <blockquote className="question-passage" lang={item.kind === "translate" ? undefined : item.language}>{source}</blockquote>}
+      {source && !gap && !sourceCard && <blockquote className="question-passage" lang={item.language}>{source}</blockquote>}
+      {sourceCard && (
+        <div className="source-card">
+          <blockquote className="question-passage" lang={item.kind === "translate" ? undefined : item.language}>{source}</blockquote>
+          <span className="source-card__to" aria-hidden="true"><AppIcon name="arrow-down" className="app-icon--glyph" />{item.language.toUpperCase()}</span>
+        </div>
+      )}
       {audio && <LearningAudioPlayer key={item.id} text={audio} language={item.language} stageId={stageId} questionId={item.id} label={copy.listen} onTranscript={onTranscript} />}
       {item.kind === "describe" && (sceneNames as readonly string[]).includes(item.scene) && <SceneArt scene={item.scene as SceneName} className="max-h-64 w-auto justify-self-center" />}
       {item.kind === "describe" && <p className="m-0 font-bold">{copy.describeHelp}</p>}
@@ -59,12 +78,21 @@ export function TypedExercise({ record, draft, onDraft, onSubmit, locked, copy, 
           <span lang={item.language}>{(missing.length && text ? missing : chunks).join(" · ")}</span>
         </p>
       )}
-      <label className="grid gap-1.5">
-        <span className="text-sm font-bold">{copy.answer}</span>
-        {long
-          ? <textarea {...shared} rows={4} />
-          : <input {...shared} type="text" onKeyDown={(event) => submitOnEnter(event, onSubmit)} />}
-      </label>
+      {gap && source ? (
+        <p className="cloze-line" lang={item.language}>
+          {source.slice(0, gap.index)}
+          <input {...shared} type="text" className="cloze-gap" style={{ inlineSize: gapWidth(item.kind === "cloze" ? item.answers : [], item.language) }}
+            onKeyDown={(event) => submitOnEnter(event, onSubmit)} />
+          {source.slice(gap.index + gap[0].length)}
+        </p>
+      ) : (
+        <label className="grid gap-1.5">
+          <span className="text-sm font-bold">{copy.answer}</span>
+          {long
+            ? <textarea {...shared} rows={4} />
+            : <input {...shared} type="text" onKeyDown={(event) => submitOnEnter(event, onSubmit)} />}
+        </label>
+      )}
       {long && <small>{copy.words(words)}</small>}
       {item.language === "ko" && !locked && (
         <div className="grid gap-2">

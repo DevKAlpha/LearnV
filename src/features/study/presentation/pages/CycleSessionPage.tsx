@@ -28,6 +28,7 @@ import { withExercises } from "@/infrastructure/data/exercises/attach";
 import type { ExerciseBanks } from "@/infrastructure/data/exercises/load";
 import { advancedPathCopy } from "@/infrastructure/i18n/advanced-path-copy";
 import { cycleCopy } from "@/infrastructure/i18n/cycle-copy";
+import { exerciseMethodCopy } from "@/infrastructure/i18n/exercise-method-copy";
 import { motivationCopy } from "@/infrastructure/i18n/motivation-copy";
 import { AppIcon } from "@/shared/ui/AppIcon";
 import { Companion } from "@/shared/ui/Companion";
@@ -42,6 +43,7 @@ import { CycleResultView } from "../components/cycle/CycleResultView";
 import { rememberPathBeforeAttempt } from "../components/learning-path-journey";
 import { useStageRecording } from "../components/cycle/useStageRecording";
 import { ExerciseView } from "../components/exercises/ExerciseView";
+import { KIND_ICONS } from "../components/exercises/exercise-kinds";
 import { ItemCoach } from "../components/exercises/ItemCoach";
 import { LearningAudioPlayer } from "../components/LearningAudioPlayer";
 import { getLanguagePathHref } from "../components/learning-path-layout";
@@ -262,8 +264,10 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
       {state.phase === "plan" && <CyclePlanView stage={stage} language={language} plan={plan} goal={goal} onGoal={setGoal} timed={timed} onTimed={setTimed} firstAttempt={attempt === 1} copy={copy} />}
       {state.phase === "input" && inputKind && <CycleInputView stage={stage} language={language} kind={inputKind} copy={copy} onPlayed={() => setPlayed(true)} onTranscript={() => setTranscriptUsed(true)} />}
       {state.phase === "items" && record && (
-        <section className="question-stage cycle-item" aria-labelledby="cycle-item-title">
+        <section className={`question-stage cycle-item cycle-item--${record.item.skill}`} aria-labelledby="cycle-item-title" data-kind={record.item.kind}>
           <div className="question-meta">
+            {/* Story 67: what kind of activity this is, tinted by its skill. */}
+            <span className="cycle-kind"><span aria-hidden="true"><AppIcon name={KIND_ICONS[record.item.kind]} className="app-icon--glyph" /></span>{exerciseMethodCopy[locale].kinds[record.item.kind].name}</span>
             <span>{copy.section[record.section]} · {copy.itemOf(state.index + 1, state.records.length)}</span>
             <span>{app.tests.attempt} {attempt}</span>
           </div>
@@ -281,9 +285,13 @@ function CycleSession({ banks, onRestart }: { banks: ExerciseBanks; onRestart: (
           {record.section !== "warm-up" && stage.input?.audio && (
             <LearningAudioPlayer text={stage.input.audio} language={language} stageId={stage.id} label={copy.inputReplay} onTranscript={() => setTranscriptUsed(true)} />
           )}
+          {/* The work surface: a nudge after each miss (the parity restarts it), a stamp once solved. */}
+          <div className="cycle-workspace" data-state={solved ? "solved" : record.progress.attempts > 0 ? "missed" : "fresh"} data-miss={record.progress.attempts % 2}>
+          {solved && <span className="cycle-stamp" aria-hidden="true"><AppIcon name="check" className="app-icon--glyph" /></span>}
           <ExerciseView key={`${state.index}-${record.item.id}`} record={record} draft={draft} onDraft={setDraft} onSubmit={check} locked={solved}
             removed={removedOptions(record.item, record.progress)} locale={locale} copy={copy} stageId={stage.id} labelId="cycle-item-title"
             onTranscript={() => dispatch({ type: "transcript" })} />
+          </div>
           <ItemCoach record={record} locale={locale} copy={copy} missed={missed} onWhy={(choice) => dispatch({ type: "why", choice })} />
           <Companion size="sm" pose={buddy.pose} message={motivationCopy[locale].companion.messages[buddy.message](0)} />
         </section>

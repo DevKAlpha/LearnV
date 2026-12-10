@@ -107,6 +107,37 @@ describe("exercise kinds, operated without a pointer", () => {
     expect(result()).toBe("correct");
   });
 
+  it("cloze: the gap is answered inside its sentence, sized for the answer (story 67)", () => {
+    const item: ExerciseItem = { ...base, id: "z", kind: "cloze", source: "Return the books ___ 17:30.", answers: ["before", "by"] };
+    render(<Harness item={item} />);
+    const field = screen.getByRole("textbox", { name: "Prompt" }) as HTMLInputElement;
+    const line = field.closest(".cloze-line")!;
+    expect(line.textContent).toBe("Return the books  17:30.");
+    expect(field.style.inlineSize).toBe("9ch");
+    fireEvent.change(field, { target: { value: "before" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(result()).toBe("correct");
+  });
+
+  it("spot the error: the words read as one sentence, and the solved line shows the fix in place (story 67)", () => {
+    const item: ExerciseItem = { ...base, id: "s2", kind: "spot-error", tokens: ["She", "have", "lived", "here"], errorIndex: 1, correction: "has" };
+    const record = cycleRecords({ stageId: "s", goal: 5, seed: 1, warmUp: [], input: null, contrast: null, guided: [item], apply: { task: { mode: "writing", prompt: "", instructions: "", checklist: [] }, scope: "short" }, estimatedSeconds: 60 })[0]!;
+    const { container } = render(<ExerciseView record={record} draft={null} onDraft={() => {}} onSubmit={() => {}} locked removed={[]} locale="es" copy={copy} stageId="s" labelId="prompt" onTranscript={() => {}} />);
+    expect(container.querySelector(".spot-line")?.textContent).toBe("Shehave haslivedhere");
+    expect(container.querySelector(".spot-fix del")?.textContent).toBe("have");
+    expect(container.querySelector(".spot-fix ins")?.textContent).toBe("has");
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
+
+  it("order: one empty slot per block still to place (story 67)", () => {
+    const item: ExerciseItem = { ...base, id: "o2", kind: "order", tokens: ["She", "has", "lived", "here"] };
+    const { container } = render(<Harness item={item} />);
+    expect(container.querySelectorAll(".order-slot")).toHaveLength(4);
+    fireEvent.click(Array.from(screen.getByRole("group", { name: "Prompt" }).querySelectorAll("button")).find((button) => button.textContent === "She")!);
+    expect(container.querySelectorAll(".order-slot")).toHaveLength(3);
+    expect(container.querySelectorAll(".order-slot[aria-hidden='true']")).toHaveLength(3);
+  });
+
   it("dialogue: replies are radios on the current line", () => {
     const item: ExerciseItem = { ...base, id: "g", kind: "dialogue", nodes: [{ id: "a", speaker: "Clerk", line: "Can I help you?", choices: [
       { text: "Give me a form.", next: null, good: false, reason: { es: "Brusco." } },
