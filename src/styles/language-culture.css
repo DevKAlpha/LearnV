@@ -36,7 +36,7 @@
 .test-track-card .language-culture { margin-bottom: 12px; }
 .test-track-card .test-track-target { margin-top: 0; }
 .language-card .language-title { display: block; margin-top: 10px; }
-.test-path-header > .language-culture, .test-session-page > .language-culture, .result-hero > .language-culture { margin-bottom: 16px; }
+.test-session-page > .language-culture, .result-hero > .language-culture { margin-bottom: 16px; }
 [data-theme="dark"] .language-culture {
   --culture-ink: #edf3ff; --culture-paper: #30253e; --culture-building: #826b85;
   --culture-skyline: #6a91a2; --culture-accent: #cc8b71; --culture-sun: #e0bd73;

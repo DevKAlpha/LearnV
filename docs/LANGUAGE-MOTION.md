@@ -24,3 +24,7 @@ Referencias técnicas: [web.dev · High-performance CSS animations](https://web.
 - Navegación real: las seis habilidades de ambos idiomas, expansión a 22 etapas (21 bloqueadas en una cuenta nueva), entrada al primer ejercicio y navegación Pruebas/Materiales.
 - Vista local revisada en 320, 390, 768, 1024 y 1440 px, con temas claro y oscuro. Sin desbordamiento interno en las piezas culturales. A 320 px solicitados, el navegador reserva 15 px de scrollbar y sigue existiendo el mínimo global previo de 320 px; no se modificó el layout responsive.
 - El navegador de revisión tiene movimiento reducido activo: se verificó el modo estático real, el foco y la navegación. Las reglas de movimiento normal se verifican por pruebas automatizadas; no se ha medido fluidez/FPS en hardware móvil real ni se ha desactivado la preferencia de accesibilidad del sistema para forzar las animaciones.
+
+## Nota · 9 de diciembre de 2026 (historia 65)
+
+La ruta de aprendizaje tiene ahora su propio movimiento en `src/styles/learning-path-motion.css`, separado de esta hoja, que mantiene sus tres animaciones. Va entero dentro de `RICH_MOTION_QUERY` (sin movimiento reducido, en pantallas de refresco rápido y sin colores forzados). Un único IntersectionObserver marca cada paso al entrar en la vista, el latido de la actividad siguiente se repite tres veces y el salto del tulipán tras aprobar usa Web Animations. Véase `docs/QA-STORY-65.md`.

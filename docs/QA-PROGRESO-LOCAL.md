@@ -17,7 +17,7 @@
 
 ## Dónde vive el progreso
 
-- **Almacén:** el `localStorage` del navegador, con 33 claves `learnv-*` (ver `packages/schemas/src/sync-keys.ts`).
+- **Almacén:** el `localStorage` del navegador, con 34 claves `learnv-*` (ver `packages/schemas/src/sync-keys.ts`).
 - **Sin servidor:** la build de GitHub Pages no tiene cuenta ni hace ninguna petición a `/api`.
 - **Protección:** al arrancar se pide almacenamiento persistente (`navigator.storage.persist()`).
 - **Copia de seguridad:** Perfil > «Copia de seguridad del dispositivo» exporta e importa un JSON con todo el progreso. Quedan fuera los diagnósticos y las cachés técnicas.
@@ -39,7 +39,7 @@
 | Simulador escrito, laboratorio de escritura, borradores de misiones | `learnv-written-simulator-v1`, `learnv-writing-lab-v1`, `learnv-mission-drafts-v1` | Mientras se escribe |
 | Misiones, retos, pegatinas | `learnv-missions-v1`, `learnv-challenges-v1`, `learnv-stickers-v1` | Al completarlos |
 | Recursos, guía de becario, preparación cultural | `learnv-resource-progress-v1`, `learnv-scholarship-life-v1`, `learnv-culture-preparation-v1` | Con cada marca |
-| Preferencias | `learnv-theme-v1`, `learnv-locale-v1`, voces, efectos, inmersión, recordatorios, recorridos | Al cambiarlas |
+| Preferencias | `learnv-theme-v1`, `learnv-locale-v1`, voces, efectos, inmersión, recordatorios, recorridos, vista de la ruta (`learnv-path-view-v1`, solo del dispositivo) | Al cambiarlas |
 
 ## Cambios de esta validación
 

@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 
 // Ratchet: the illustrations keep a small hand-picked palette. A new scene or an edit may reuse
 // colours freely but must not push a set past its current maximum (measured 2026-11-21, 9.4;
-// the companion, 2026-11-28, 10.6).
-const LIMITS = { storybook: 42, "learning-path": 18, companion: 8 } as const;
+// the companion, 2026-11-28, 10.6; the path motifs and header scenes, 2026-12-09, stories 65 and 66).
+const LIMITS = { storybook: 42, "learning-path": 18, companion: 8, "path-motifs": 11, "path-header": 15 } as const;
 
 const lightness = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255);

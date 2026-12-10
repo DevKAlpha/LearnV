@@ -11,6 +11,7 @@ import { LanguageStudyPage } from "@/features/study/presentation/pages/LanguageS
 import { TestTrackCards } from "@/features/study/presentation/components/TestTrackCards";
 import type { TestProgressState } from "@/domain/models/language-test";
 import { loadExerciseBanks } from "@/infrastructure/data/exercises/load";
+import { pathViewStore } from "@/infrastructure/data/path-view-store";
 
 // The practice screen renders once the authored banks of its language are loaded (Phase 10.5).
 beforeAll(async () => { await Promise.all([loadExerciseBanks("en"), loadExerciseBanks("ko")]); });
@@ -24,7 +25,10 @@ const complete = (language: "en" | "ko", advanced = false) => Object.fromEntries
 const pathHtml = (route: string) => renderToStaticMarkup(<MemoryRouter initialEntries={[route]}><Routes><Route path="/tests/:language" element={<TestPathPage />} /></Routes></MemoryRouter>);
 const sessionHtml = (route: string) => renderToStaticMarkup(<MemoryRouter initialEntries={[route]}><Routes><Route path="/tests/:language/:stageId" element={<CycleSessionPage />} /></Routes></MemoryRouter>);
 
-beforeEach(() => { scenario.progress = { en: {}, ko: {} }; });
+beforeEach(() => {
+  scenario.progress = { en: {}, ko: {} };
+  pathViewStore.set({ trimmed: false });
+});
 describe.each(["es", "en", "ko"] as const)("advanced navigation in %s", (locale) => {
   it.each(["en", "ko"] as const)("automatically shows new content and retains an archive for %s", (language) => {
     scenario.locale = locale;
@@ -96,19 +100,70 @@ it.each(["en", "ko"] as const)("keeps the foundation route ordered and its cultu
   expect(html.indexOf(`${language}-reading-01`)).toBeLessThan(html.indexOf("test-map-node--locked"));
 });
 
-it.each(["en", "ko"] as const)("restores a requested skill with correct list numbers and linked expansion controls for %s", (language) => {
+it.each(["en", "ko"] as const)("gives the route header a spaced top row, a language scene beside the title and whole title parts for %s (story 66)", (language) => {
+  scenario.locale = "es";
+  const html = pathHtml(`/tests/${language}`);
+  const header = html.slice(html.indexOf('<header class="test-path-header"'), html.indexOf("</header>"));
+  // The back link and the language badge share one row, so they can keep a gap and wrap.
+  expect(header).toMatch(/<div class="test-path-topline"><a class="test-back-link"[^]*?<\/a><div class="language-culture language-culture--badge"/);
+  // The scene is decorative and sits between the title block and the score, never inside the text.
+  const copyEnd = header.indexOf('<img class="test-path-header-art"');
+  expect(copyEnd).toBeGreaterThan(header.indexOf('class="test-path-heading__copy"'));
+  expect(copyEnd).toBeLessThan(header.indexOf('class="test-path-score"'));
+  expect(header).toContain(`illustrations/path-header/${language}.svg`);
+  expect(header).toMatch(/class="test-path-header-art"[^>]*alt="" aria-hidden="true"/);
+  if (language === "ko") {
+    // Breaks only between its parts: "TOPIK I → II ·" and "한국어 역량".
+    expect(header).toContain('<h1><span class="test-path-title-part">TOPIK I → II ·</span> <span class="test-path-title-part">한국어 역량</span></h1>');
+  } else {
+    expect(header).toContain(`<h1>${practiceTestTracks.en.label}</h1>`);
+  }
+});
+
+it.each(["en", "ko"] as const)("shows the whole requested skill route by default, with trim and jump controls, for %s", (language) => {
   scenario.locale = "es";
   const stages = practiceTestTracks[language].stages.filter((stage) => stage.skill === "grammar");
   scenario.progress[language] = Object.fromEntries(stages.slice(0, 8).map((stage) => [stage.id, { attempts: 1, bestScore: 90, lastScore: 90, passed: true, lastCompletedAt: "2026-10-15T12:00:00Z" }]));
   const html = pathHtml(`/tests/${language}?skill=grammar`);
   expect(html).toContain(`id="learning-path-${language}-foundation-grammar-heading"`);
+  expect(html).toContain('start="1" role="list"');
+  expect(html).toContain('value="1"');
+  expect(html).toContain('value="22"');
+  expect(html).toContain("Ruta completa · 22 actividades");
+  expect(html).toContain('aria-expanded="true"');
+  expect(html).toContain(`aria-controls="learning-path-${language}-foundation-grammar"`);
+  expect(html.match(/>Recortar ruta</g)).toHaveLength(2);
+  expect(html).toContain("Ir a la actividad 09");
+  expect(html).not.toContain(`href="/tests/${language}/${language}-grammar-10"`);
+  expect(html).toContain(`href="/tests/${language}/${language}-grammar-09"`);
+  // Story 65: six parts with a landmark and signpost, five skill motifs, a 22-step ribbon and one companion.
+  expect(html.match(/class="test-path-signpost"/g)).toHaveLength(6);
+  expect(html).toContain("Tramo 6");
+  expect(html.match(/illustrations\/path-motifs\/grammar\.svg/g)).toHaveLength(5);
+  expect(html.match(/<span data-state="/g)).toHaveLength(22);
+  expect(html.match(/class="test-path-companion"/g)).toHaveLength(1);
+  const companionStep = html.slice(html.lastIndexOf("<li", html.indexOf("test-path-companion")), html.indexOf("test-path-companion"));
+  expect(companionStep).toContain(`id="path-${language}-grammar-09"`);
+  expect(html.match(/class="test-path-road__line"/g)).toHaveLength(42);
+});
+
+it.each(["en", "ko"] as const)("restores the trimmed route the learner chose, with correct list numbers, for %s", (language) => {
+  scenario.locale = "es";
+  const stages = practiceTestTracks[language].stages.filter((stage) => stage.skill === "grammar");
+  scenario.progress[language] = Object.fromEntries(stages.slice(0, 8).map((stage) => [stage.id, { attempts: 1, bestScore: 90, lastScore: 90, passed: true, lastCompletedAt: "2026-10-15T12:00:00Z" }]));
+  pathViewStore.set({ trimmed: true });
+  const html = pathHtml(`/tests/${language}?skill=grammar`);
   expect(html).toContain('start="8" role="list"');
   expect(html).toContain('value="8"');
   expect(html).toContain('value="9"');
   expect(html).toContain('value="10"');
+  expect(html).not.toContain('value="11"');
+  expect(html).toContain("Actividades 8–10 de 22");
   expect(html).toContain('aria-expanded="false"');
   expect(html).toContain(`aria-controls="learning-path-${language}-foundation-grammar"`);
-  expect(html).toContain("Ver las 22 actividades");
+  expect(html).toContain("Ver ruta completa (22)");
+  expect(html).not.toContain("Recortar ruta");
+  expect(html).not.toContain("Ir a la actividad");
   expect(html).not.toContain(`href="/tests/${language}/${language}-grammar-10"`);
   expect(html).toContain(`href="/tests/${language}/${language}-grammar-09"`);
 });

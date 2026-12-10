@@ -287,6 +287,7 @@ Tarjeta de tomo con una escena ilustrada arriba (8:5), el número de tomo y el t
 - **Do** sacar todo tulipán de `src/shared/ui/brand-tulip.ts`: `BrandMark`, el loader, `favicon.svg`, `DynamicFavicon` y los PNG de la PWA (`node scripts/brand-icons.mjs`).
 - **Do** respetar el movimiento reducido con alternativas que conserven el cambio de estado: cada transición que mueve algo lleva justo detrás su gemela en `@media (prefers-reduced-motion: reduce)`, solo con color, opacidad y sombra (`reduced-motion.test.ts`).
 - **Do** poner los `:hover` dentro de `@media (hover: hover)` (`hover-guard.test.ts`).
+- **Do** poner el movimiento decorativo de una pantalla en su propia hoja, entera dentro de `RICH_MOTION_QUERY`, con animaciones finitas (como máximo 1.600 ms y tres repeticiones) solo de `transform`, `opacity` y `clip-path`. La opacidad solo se aplica a capas decorativas, el estado previo depende de un atributo que pone JavaScript y nunca se usa `will-change` (`learning-path-motion.css`, `learning-path-motion.test.ts`, 2026-12-09).
 - **Do** construir botones, chips, paneles y campos con `ui-btn`, `ui-chip`, `ui-panel` y `ui-field` (`styles/tailwind-primitives.css`), con tamaño y color en cada uso.
 - **Do** dar 44 px a todo control con `pointer: coarse` (`touch.css` o `pointer-coarse:`) y 24 px con cualquier puntero a los enlaces que van solos en su línea; la matriz de dispositivos lo exige (`DEVICES` estricto por defecto).
 - **Do** respetar la safe area en todo lo fijo: `max(relleno, env(safe-area-inset-*))` (patrón `--layer-pad` en las capas modales).

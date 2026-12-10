@@ -85,6 +85,21 @@ No se añaden colores nuevos donde la paleta estaba al límite. Siguen sin usars
   - smoke 121/121 y dispositivos 170/170;
   - red visual: cambian 29 capturas (Perfil y Estudiar). Se revisaron y aceptaron; ahora pasa 320/320.
 
+**2026-12-09:**
+- **`reader`, manos (tercera vuelta):**
+  - **Problema:** las manos seguían viéndose raras. Eran un canto vertical suelto junto a la tapa más un pulgar plano, sin muñeca ni brazo que las uniera al cuerpo.
+  - **Arreglo:** cada mano agarra el borde del libro.
+    - Cuatro dedos se apoyan sobre la página, con el corazón más largo y el meñique más corto.
+    - Los dedos siguen la inclinación de las líneas de texto.
+    - El dorso queda fuera de la tapa, con los nudillos en el borde.
+    - Un puño de camisa (el color del cuello) y la manga de la chaqueta bajan hasta la mesa.
+    - Las dos manos son simétricas.
+  - Sin colores nuevos: la escena sigue en 42. Pesa 9.139 B tras svgo; svgo solo cambia 11 píxeles de suavizado.
+- **Pruebas:**
+  - tsc, Vitest (1.634), lint, arquitectura y build con presupuestos: en verde;
+  - smoke 121/121;
+  - red visual 320/320 sin cambios: ninguna captura muestra esta escena.
+
 ## Plan de hoy
 
 Se quita el bloque de texto bajo las tareas: «Día mínimo…», «Racha actual…» y la explicación de la racha. Detalle en `docs/QA-PERFIL-FIJO.md` (revisión 2026-12-06).

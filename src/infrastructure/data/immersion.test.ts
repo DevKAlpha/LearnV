@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { activeFestival, daysUntil, festivalOccurrences, upcomingFestival, type Festival } from "@/domain/models/cultural-calendar";
 import { DEFAULT_EFFECTS, normalizeEffects, planCelebration } from "@/domain/models/effects";
+import { pathCelebrationsAllowed } from "@/domain/models/path-journey";
 import {
   collectStickers, earnSticker, EMPTY_STICKERS, hasCheer, matchSecret, normalizeStickers, pickOfTheDay, reachedVolumes, stickerIds, type MilestoneInput,
 } from "@/domain/models/milestones";
@@ -23,6 +24,15 @@ describe("effects preferences", () => {
     expect(planCelebration("pass", loud, true)).toMatchObject({ confetti: 0, toast: true });
     expect(planCelebration("cheer", { ...loud, celebrations: false, vibration: false }, false)).toMatchObject({ confetti: 0, vibrate: null });
     expect(planCelebration("bloom", loud, false).confetti).toBe(0);
+  });
+
+  it.each([
+    [true, true, true],
+    [true, false, false],
+    [false, true, false],
+    [false, false, false],
+  ])("celebrates arrivals on the learning route only with celebrations %s and rich motion %s (story 65)", (celebrations, richMotion, expected) => {
+    expect(pathCelebrationsAllowed({ ...DEFAULT_EFFECTS, celebrations }, richMotion)).toBe(expected);
   });
 });
 

@@ -1,4 +1,157 @@
 /* Story 55: a single ordered learning route with small cultural landmarks. */
+/* Story 65: the route's colours live in one block per theme (base, advanced, dark, dark advanced);
+   the component rules below only read these variables, so the route needs no per-rule theme overrides. */
+.test-path-page {
+  --route-line: color-mix(in srgb, var(--test-accent) 45%, var(--ink));
+  --route-complete: #628246;
+  --path-ink: var(--ink);
+  --path-ring-border: color-mix(in srgb, var(--test-accent) 28%, var(--paper));
+  --path-ring-bg: var(--paper);
+  --path-ring-shadow: 0 7px 20px rgba(36, 26, 36, .14);
+  --path-core-border: color-mix(in srgb, var(--ink) 72%, transparent);
+  --path-core-bg: linear-gradient(150deg, color-mix(in srgb, var(--test-soft) 60%, white), var(--test-soft));
+  --path-core-ink: var(--ink);
+  --path-core-shadow: inset 0 2px 0 rgba(255,255,255,.54), 2px 3px 0 color-mix(in srgb, var(--ink) 68%, transparent);
+  --path-open-ring: var(--test-accent);
+  --path-open-shadow: 0 0 0 4px var(--paper), 0 0 0 6px var(--test-accent), 0 9px 22px rgba(36,26,36,.18);
+  --path-passed-core: linear-gradient(150deg, #dbf1ce, #9fcf83);
+  --path-passed-ink: #203a20;
+  --path-locked-ring: color-mix(in srgb, var(--ink) 25%, var(--paper));
+  --path-locked-core: color-mix(in srgb, var(--paper) 78%, var(--ink));
+  --path-locked-ink: var(--muted);
+  --path-badge-border: var(--ink);
+  --path-badge-bg: var(--paper);
+  --path-badge-ink: var(--ink);
+  --path-card-border: color-mix(in srgb, var(--ink) 18%, transparent);
+  --path-card-bg: var(--paper);
+  --path-card-shadow: 0 3px 10px rgba(36,26,36,.04);
+  --path-art-rim: rgba(255, 253, 247, .85);
+  --path-art-glow: rgba(205, 135, 62, .22);
+  --path-art-bloom-wide: 8px;
+  --path-road-edge: color-mix(in srgb, var(--ink) 62%, transparent);
+  --path-offset-shadow: var(--ink);
+  --path-tint-reading: #f0b43c;
+  --path-tint-grammar: #c9688e;
+  --path-tint-vocabulary: #78a05f;
+  --path-tint-writing: #e0803f;
+  --path-tint-listening: #5f93c4;
+  --path-tint-pronunciation: #9b6cc8;
+}
+.test-path-page--advanced {
+  --route-line: #b68128;
+  --route-complete: #b68128;
+  --path-focus: #b68128;
+  --path-ring-border: #ad7926;
+  --path-ring-bg: #fff1c7;
+  --path-core-border: #734d1c;
+  --path-core-bg: linear-gradient(145deg, #fff4ca 0%, #f7ce68 48%, #cf983a 100%);
+  --path-core-ink: #382410;
+  --path-open-ring: #b47b1d;
+  --path-open-shadow: 0 0 0 4px var(--paper), 0 0 0 6px #b47b1d, 0 9px 22px rgba(91,55,12,.2);
+  --path-passed-core: linear-gradient(145deg, #fff4ca 0%, #f7ce68 48%, #cf983a 100%);
+  --path-passed-ink: #382410;
+  --path-locked-ring: #a58a61;
+  --path-locked-core: linear-gradient(145deg, #f8e8bd, #c9ae78);
+  --path-locked-ink: #4f391f;
+  --path-c1-border: #81551d;
+  --path-c1-bg: #f5ce75;
+  --path-c1-ink: #382410;
+  --path-art-glow: rgba(207, 152, 58, .32);
+}
+:root[data-theme="dark"] .test-path-page {
+  --route-complete: #a9cc8b;
+  --path-ink: #fff8f2;
+  --path-core-shadow: inset 0 2px 0 rgba(255,255,255,.2), 2px 3px 0 #130b17;
+  --path-locked-ring: #8c718f;
+  --path-locked-core: #4a3b51;
+  --path-locked-ink: #fff8f2;
+  --path-badge-border: #3f2a43;
+  --path-badge-bg: #fff4df;
+  --path-badge-ink: #241a24;
+  --path-card-border: rgba(255,255,255,.24);
+  --path-card-bg: #30213a;
+  --path-art-rim: rgba(255, 250, 246, .78);
+  --path-art-glow: rgba(218, 145, 225, .52);
+  --path-art-bloom-wide: 10px;
+  --path-road-edge: rgba(255, 248, 242, .34);
+  --path-offset-shadow: #130b17;
+  --path-tint-reading: #f4cc62;
+  --path-tint-grammar: #e57ea4;
+  --path-tint-vocabulary: #9cc27f;
+  --path-tint-writing: #ef9a6a;
+  --path-tint-listening: #8fb4de;
+  --path-tint-pronunciation: #c497e6;
+}
+/* Dark advanced restates every variable that both the dark and the advanced blocks set (dark would win). */
+:root[data-theme="dark"] .test-path-page--advanced {
+  --route-line: #dfb85f;
+  --route-complete: #dfb85f;
+  --path-focus: #f3cd78;
+  --path-ring-bg: #4b372b;
+  --path-locked-ring: #a58a61;
+  --path-locked-core: linear-gradient(145deg, #f8e8bd, #c9ae78);
+  --path-locked-ink: #4f391f;
+  --path-art-glow: rgba(243, 205, 120, .48);
+}
+/* Story 66: the route's header. The back link and the language badge share a row with a real gap; the
+   title breaks only between its parts; a scene per language sits in its own grid cell (never behind text):
+   beside the score on phones and tablets, between the title and the score from 1120 px. */
+.test-path-page .test-path-topline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 22px;
+}
+.test-path-page .test-path-topline .test-back-link { margin: 0; }
+.test-path-page .test-path-title-part { display: inline-block; }
+.test-path-page .test-path-header .test-path-heading {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "copy copy" "score art";
+  align-items: end;
+  gap: 14px 16px;
+}
+.test-path-page .test-path-heading__copy { grid-area: copy; }
+/* Sized in ems of its label (12 px, 14 px on desktop), with both lines held together at the centre, so
+   "completed", "completadas" and "완료" stay whole inside the circle at every text size. */
+.test-path-page .test-path-header .test-path-score {
+  grid-area: score;
+  justify-self: start;
+  align-content: center;
+  inline-size: max(96px, 8.5em);
+  min-block-size: max(96px, 8.5em);
+  padding: 6px;
+  font-size: var(--text-xs);
+}
+.test-path-page .test-path-header .test-path-score small { line-height: 1.25; white-space: nowrap; }
+.test-path-page .test-path-header-art {
+  grid-area: art;
+  justify-self: end;
+  width: min(100%, 260px);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+@media (min-width: 900px) {
+  .test-path-page .test-path-header .test-path-score { font-size: var(--desktop-detail-size); }
+}
+@media (min-width: 1120px) {
+  .test-path-page .test-path-header .test-path-heading {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "copy art score";
+    align-items: start;
+    column-gap: 20px;
+  }
+  .test-path-page .test-path-header-art { align-self: center; width: clamp(220px, 20vw, 320px); }
+}
+
+/* Story 65: every skill tints its own route (wash, chapter glow, road bed, ribbon). */
+.test-path-page .test-skill-section--reading { --path-skill-tint: var(--path-tint-reading); }
+.test-path-page .test-skill-section--grammar { --path-skill-tint: var(--path-tint-grammar); }
+.test-path-page .test-skill-section--vocabulary { --path-skill-tint: var(--path-tint-vocabulary); }
+.test-path-page .test-skill-section--writing { --path-skill-tint: var(--path-tint-writing); }
+.test-path-page .test-skill-section--listening { --path-skill-tint: var(--path-tint-listening); }
+.test-path-page .test-skill-section--pronunciation { --path-skill-tint: var(--path-tint-pronunciation); }
 .test-path-page .test-skill-sections { gap: 24px; margin-top: 28px; }
 .test-path-page .test-skill-tabs { margin: 0; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .test-path-page .test-path-tools {
@@ -17,6 +170,24 @@
   line-height: 1.5;
 }
 .test-path-page .test-path-legend { margin-top: 8px; max-width: 70ch; }
+.test-path-page .test-path-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* The whole route at a glance, even when trimmed: one segment per activity, the next one taller. */
+.test-path-page .test-path-ribbon {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 12px;
+  margin-top: 14px;
+}
+.test-path-page .test-path-ribbon span {
+  flex: 1 1 0;
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--path-ink) 14%, transparent);
+}
+.test-path-page .test-path-ribbon [data-state="passed"] { background: var(--route-complete); }
+.test-path-page .test-path-ribbon [data-state="open"] { background: color-mix(in srgb, var(--path-skill-tint) 70%, var(--path-ink)); }
+.test-path-page .test-path-ribbon [data-current] { height: 12px; box-shadow: 0 0 0 2px var(--path-card-bg), 0 0 0 3.5px var(--path-open-ring); }
 .test-path-page .test-path-expand {
   width: auto;
   min-height: 44px;
@@ -27,12 +198,12 @@
 }
 .test-path-page .test-path-expand--bottom { width: 100%; margin-top: 22px; }
 .test-path-page .test-map {
-  --route-line: color-mix(in srgb, var(--test-accent) 45%, var(--ink));
-  --route-complete: #628246;
   display: block;
-  margin: 30px auto 4px;
-  padding: 0;
+  margin: 24px auto 4px;
+  padding: 30px 0 34px;
   width: min(100%, 820px);
+  border-radius: 32px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--path-skill-tint) 15%, transparent), color-mix(in srgb, var(--path-skill-tint) 5%, transparent) 30%, color-mix(in srgb, var(--path-skill-tint) 12%, transparent) 70%, color-mix(in srgb, var(--path-skill-tint) 4%, transparent));
   list-style: none;
 }
 .test-path-page .test-map::before { content: none; }
@@ -42,6 +213,19 @@
   isolation: isolate;
 }
 .test-path-page .test-path-step:last-child { padding-bottom: 0; }
+/* A soft glow of the skill's tint opens each part of the route. */
+.test-path-page .test-path-step[data-chapter-start]::before {
+  position: absolute;
+  z-index: -2;
+  top: -36px;
+  left: clamp(0px, calc(var(--path-x) * 1% - 110px), calc(100% - 220px));
+  width: 220px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--path-skill-tint) 30%, transparent), transparent);
+  content: "";
+  pointer-events: none;
+}
 .test-path-page .test-path-connector {
   position: absolute;
   z-index: -1;
@@ -52,16 +236,20 @@
   overflow: visible;
   pointer-events: none;
 }
+/* Story 65: a small road. The edge and bed share the curve; the centre line shows the state. */
 .test-path-page .test-path-connector path {
   fill: none;
-  stroke: var(--route-line);
-  stroke-width: 3;
-  stroke-dasharray: 5 7;
   vector-effect: non-scaling-stroke;
   stroke-linecap: round;
 }
-.test-path-page .test-path-connector--passed path { stroke: var(--route-complete); stroke-dasharray: none; }
-.test-path-page .test-path-connector--locked path { opacity: .65; }
+.test-path-page .test-path-road__edge { stroke: var(--path-road-edge); stroke-width: 14; }
+.test-path-page .test-path-road__bed { stroke: color-mix(in srgb, var(--path-skill-tint) 20%, var(--paper)); stroke-width: 10; }
+.test-path-page .test-path-road__line { stroke: var(--route-line); stroke-width: 2.5; stroke-dasharray: 6 8; }
+.test-path-page .test-path-connector--passed .test-path-road__bed { stroke: color-mix(in srgb, var(--route-complete) 28%, var(--paper)); }
+.test-path-page .test-path-connector--passed .test-path-road__line { stroke: var(--route-complete); stroke-dasharray: none; }
+.test-path-page .test-path-connector--locked { opacity: .72; }
+.test-path-page .test-path-connector--locked .test-path-road__bed { stroke: color-mix(in srgb, var(--path-ink) 6%, var(--paper)); }
+.test-path-page .test-path-connector--locked .test-path-road__line { stroke: var(--muted); stroke-dasharray: 1 7; }
 .test-path-page .test-path-connector--mobile { display: none; }
 .test-path-page .test-path-stop {
   position: relative;
@@ -83,7 +271,7 @@
   border-radius: 18px;
   background: none;
   text-align: center;
-  color: var(--ink);
+  color: var(--path-ink);
   text-decoration: none;
   scroll-margin-block: 200px 110px;
 }
@@ -91,24 +279,27 @@
   order: 0;
   width: 108px;
   height: 108px;
-  border: 7px solid color-mix(in srgb, var(--test-accent) 28%, var(--paper));
-  background: var(--paper);
-  box-shadow: 0 7px 20px rgba(36, 26, 36, .14);
+  border: 7px solid var(--path-ring-border);
+  background: var(--path-ring-bg);
+  box-shadow: var(--path-ring-shadow);
 }
 .test-path-page .test-path-step .test-node-core {
   width: 86px;
   height: 86px;
-  border: 2px solid color-mix(in srgb, var(--ink) 72%, transparent);
+  border: 2px solid var(--path-core-border);
   border-radius: inherit;
-  background: linear-gradient(150deg, color-mix(in srgb, var(--test-soft) 60%, white), var(--test-soft));
-  box-shadow: inset 0 2px 0 rgba(255,255,255,.54), 2px 3px 0 color-mix(in srgb, var(--ink) 68%, transparent);
-  color: var(--ink);
+  background: var(--path-core-bg);
+  box-shadow: var(--path-core-shadow);
+  color: var(--path-core-ink);
 }
 .test-path-page .test-path-step .test-node-core b {
   top: -7px;
   left: -7px;
   right: auto;
   bottom: auto;
+  border-color: var(--path-badge-border);
+  background: var(--path-badge-bg);
+  color: var(--path-badge-ink);
   font-size: 12px;
 }
 .test-path-page .test-path-step--arch .test-node-ring,
@@ -122,19 +313,20 @@
   bottom: -7px;
   width: 32px;
   height: 32px;
+  border-color: var(--path-badge-border);
   border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--path-badge-bg);
+  color: var(--path-badge-ink);
 }
 .test-path-page .test-path-step .test-node-copy {
   order: 1;
   align-items: center;
   width: 100%;
   padding: 7px 9px 8px;
-  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  border: 1px solid var(--path-card-border);
   border-radius: 12px;
-  background: var(--paper);
-  box-shadow: 0 3px 10px rgba(36,26,36,.04);
+  background: var(--path-card-bg);
+  box-shadow: var(--path-card-shadow);
   text-align: center;
 }
 .test-path-page .test-path-step .test-node-copy small {
@@ -143,12 +335,13 @@
   justify-content: center;
   align-items: center;
   gap: 6px;
-  color: var(--ink);
+  color: var(--path-ink);
   font-size: 12px;
   line-height: 1.3;
 }
 .test-path-page .test-path-step .test-node-copy > strong {
   margin-top: 4px;
+  color: var(--path-ink);
   font-size: 15px;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -174,41 +367,44 @@
 .test-path-page .test-path-preparation[open] {
   border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
   border-radius: 12px;
-  background: var(--paper);
+  background: var(--path-card-bg);
 }
 .test-path-page .test-path-preparation > div { padding: 0 10px 10px; overflow-wrap: anywhere; }
 .test-path-page .test-path-preparation p,
 .test-path-page .test-path-preparation strong { margin: 6px 0 0; font-size: 12px; line-height: 1.5; }
 .test-path-page .test-path-step .test-map-node--open .test-node-ring {
-  border-color: var(--test-accent);
-  box-shadow: 0 0 0 4px var(--paper), 0 0 0 6px var(--test-accent), 0 9px 22px rgba(36,26,36,.18);
+  border-color: var(--path-open-ring);
+  box-shadow: var(--path-open-shadow);
 }
 .test-path-page .test-path-step .test-map-node--passed .test-node-core {
-  background: linear-gradient(150deg, #dbf1ce, #9fcf83);
-  color: #203a20;
+  background: var(--path-passed-core);
+  color: var(--path-passed-ink);
 }
 .test-path-page .test-path-step .test-map-node--locked {
   filter: none;
   opacity: 1;
 }
 .test-path-page .test-path-step .test-map-node--locked .test-node-ring {
-  border-color: color-mix(in srgb, var(--ink) 25%, var(--paper));
+  border-color: var(--path-locked-ring);
 }
 .test-path-page .test-path-step .test-map-node--locked .test-node-core {
-  background: color-mix(in srgb, var(--paper) 78%, var(--ink));
-  color: var(--muted);
+  background: var(--path-locked-core);
+  color: var(--path-locked-ink);
 }
 .test-path-page .test-path-step .test-map-node--locked .test-node-copy {
   border-style: dashed;
+}
+/* The next activity's label stands out with the accent and the journal's offset shadow. */
+.test-path-page .test-path-step .test-map-node[aria-current="step"] .test-node-copy {
+  border-color: var(--path-open-ring);
+  box-shadow: 0 0 0 1px var(--path-open-ring), 3px 4px 0 var(--path-offset-shadow);
 }
 .test-path-page .test-path-step .test-map-node:focus-visible {
   outline: 3px solid var(--path-focus, var(--test-accent));
   outline-offset: 6px;
 }
 .test-path-page .test-path-decoration {
-  --path-art-rim: rgba(255, 253, 247, .85);
-  --path-art-glow: rgba(205, 135, 62, .22);
-  --path-art-bloom: 8px;
+  --path-art-bloom: var(--path-art-bloom-wide);
   position: absolute;
   top: 10px;
   left: 3%;
@@ -219,6 +415,37 @@
 }
 .test-path-page .test-path-decoration[data-side="right"] { left: auto; right: 3%; }
 .test-path-page .test-path-decoration[data-side="left"] { left: 3%; right: auto; }
+.test-path-page .test-path-decoration[data-kind="motif"] { top: 16px; width: 124px; }
+.test-path-page .test-path-scenery { position: relative; display: block; }
+/* Each part of the route has a small signpost under its landmark (decorative: the numbers carry the order). */
+.test-path-page .test-path-signpost {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 2px 9px;
+  border: 1.5px solid color-mix(in srgb, var(--path-ink) 70%, transparent);
+  border-radius: 999px;
+  background: var(--path-card-bg);
+  box-shadow: 2px 2px 0 var(--path-offset-shadow);
+  color: var(--path-ink);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+/* The tulip companion stands beside the next activity's ring, just behind it. */
+.test-path-page .test-path-companion {
+  position: absolute;
+  z-index: -1;
+  top: 26px;
+  display: block;
+  width: 58px;
+  pointer-events: none;
+}
+.test-path-page .test-path-companion[data-side="left"] { right: calc(50% + 44px); }
+.test-path-page .test-path-companion[data-side="right"] { left: calc(50% + 44px); }
+.test-path-page .test-path-companion img { display: block; width: 100%; height: auto; }
 .test-path-page .test-path-culture-accent {
   display: block;
   width: 100%;
@@ -228,79 +455,18 @@
   /* Keep the original vector sharp; only its surrounding silhouette is blurred. */
   filter: drop-shadow(0 0 1px var(--path-art-rim)) drop-shadow(0 0 var(--path-art-bloom) var(--path-art-glow));
 }
-.test-path-page--advanced .test-path-decoration { --path-art-glow: rgba(207, 152, 58, .32); }
-
-.test-path-page--advanced .test-map { --route-line: #b68128; --route-complete: #b68128; --path-focus: #b68128; }
-.test-path-page--advanced .test-path-step .test-node-ring {
-  border-color: #ad7926;
-  background: #fff1c7;
-}
-.test-path-page--advanced .test-path-step .test-node-core,
-.test-path-page--advanced .test-path-step .test-map-node--passed .test-node-core {
-  border-color: #734d1c;
-  background: linear-gradient(145deg, #fff4ca 0%, #f7ce68 48%, #cf983a 100%);
-  color: #382410;
-}
-.test-path-page--advanced .test-path-step .test-map-node--open .test-node-ring {
-  border-color: #b47b1d;
-  box-shadow: 0 0 0 4px var(--paper), 0 0 0 6px #b47b1d, 0 9px 22px rgba(91,55,12,.2);
-}
-.test-path-page--advanced .test-path-step .test-map-node--locked .test-node-ring { border-color: #a58a61; }
-.test-path-page--advanced .test-path-step .test-map-node--locked .test-node-core {
-  background: linear-gradient(145deg, #f8e8bd, #c9ae78);
-  color: #4f391f;
-}
 .test-path-page--advanced .test-path-step .test-node-copy .test-path-c1-label {
   display: inline-grid;
   min-width: 28px;
   min-height: 24px;
   place-items: center;
   padding: 2px 5px;
-  border: 1px solid #81551d;
+  border: 1px solid var(--path-c1-border);
   border-radius: 7px;
-  background: #f5ce75;
-  color: #382410;
+  background: var(--path-c1-bg);
+  color: var(--path-c1-ink);
   font-size: 12px;
   font-weight: 900;
-}
-
-:root[data-theme="dark"] .test-path-page .test-path-step .test-node-copy {
-  border-color: rgba(255,255,255,.24);
-  background: #30213a;
-}
-:root[data-theme="dark"] .test-path-page .test-path-step .test-map-node,
-:root[data-theme="dark"] .test-path-page .test-path-step .test-node-copy small,
-:root[data-theme="dark"] .test-path-page .test-path-step .test-node-copy > strong {
-  color: #fff8f2;
-}
-:root[data-theme="dark"] .test-path-page .test-path-step .test-node-core b,
-:root[data-theme="dark"] .test-path-page .test-path-step .test-node-ring i {
-  border-color: #3f2a43;
-  background: #fff4df;
-  color: #241a24;
-}
-:root[data-theme="dark"] .test-path-page .test-path-step .test-node-core {
-  box-shadow: inset 0 2px 0 rgba(255,255,255,.2), 2px 3px 0 #130b17;
-}
-:root[data-theme="dark"] .test-path-page .test-path-step .test-map-node--locked .test-node-ring { border-color: #8c718f; }
-:root[data-theme="dark"] .test-path-page .test-path-step .test-map-node--locked .test-node-core {
-  background: #4a3b51;
-  color: #fff8f2;
-}
-:root[data-theme="dark"] .test-path-page .test-path-preparation[open] { background: #30213a; }
-:root[data-theme="dark"] .test-path-page .test-path-decoration {
-  --path-art-rim: rgba(255, 250, 246, .78);
-  --path-art-glow: rgba(218, 145, 225, .52);
-  --path-art-bloom: 10px;
-}
-:root[data-theme="dark"] .test-path-page--advanced .test-path-decoration { --path-art-glow: rgba(243, 205, 120, .48); }
-:root[data-theme="dark"] .test-path-page .test-map { --route-complete: #a9cc8b; }
-:root[data-theme="dark"] .test-path-page--advanced .test-map { --route-complete: #dfb85f; --route-line: #dfb85f; --path-focus: #f3cd78; }
-:root[data-theme="dark"] .test-path-page--advanced .test-path-step .test-node-ring { background: #4b372b; }
-:root[data-theme="dark"] .test-path-page--advanced .test-path-step .test-map-node--locked .test-node-ring { border-color: #a58a61; }
-:root[data-theme="dark"] .test-path-page--advanced .test-path-step .test-map-node--locked .test-node-core {
-  background: linear-gradient(145deg, #f8e8bd, #c9ae78);
-  color: #4f391f;
 }
 
 @media (max-width: 640px) {
@@ -320,7 +486,15 @@
   .test-path-page .test-path-step .test-node-copy { padding-inline: 7px; }
   .test-path-page .test-path-step .test-node-copy > strong { font-size: 15px; }
   .test-path-page .test-path-decoration { top: 13px; width: 72px; --path-art-bloom: 6px; }
-  :root[data-theme="dark"] .test-path-page .test-path-decoration { --path-art-bloom: 6px; }
+  .test-path-page .test-path-decoration[data-kind="motif"] { top: 18px; width: 60px; }
+  .test-path-page .test-path-road__edge { stroke-width: 12; }
+  .test-path-page .test-path-road__bed { stroke-width: 8; }
+  .test-path-page .test-path-road__line { stroke-width: 2; }
+  .test-path-page .test-path-step[data-chapter-start]::before { left: clamp(0px, calc(var(--path-mobile-x) * 1% - 75px), calc(100% - 150px)); width: 150px; height: 140px; }
+  .test-path-page .test-path-companion { top: 34px; width: 42px; }
+  .test-path-page .test-path-companion[data-side="left"] { right: calc(50% + 42px); }
+  .test-path-page .test-path-companion[data-side="right"] { left: calc(50% + 42px); }
+  .test-path-page .test-map { padding-block: 24px 28px; border-radius: 24px; }
   .test-path-page .test-path-decoration[data-side="right"] { right: 0; }
   .test-path-page .test-path-decoration[data-side="left"] { left: 0; }
 }
@@ -334,4 +508,10 @@
 @media (max-height: 600px) { .test-path-page .test-skill-tabs { position: static; } }
 @media (forced-colors: active), (update: slow) {
   .test-path-page .test-path-culture-accent { filter: none; }
+}
+@media (forced-colors: active) {
+  .test-path-page .test-path-road__edge,
+  .test-path-page .test-path-road__bed { stroke: transparent; }
+  .test-path-page .test-path-road__line { stroke: CanvasText; }
+  .test-path-page .test-path-connector--locked .test-path-road__line { stroke: GrayText; }
 }
