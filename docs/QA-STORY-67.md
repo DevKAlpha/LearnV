@@ -13,7 +13,7 @@ Revisión: 10 de diciembre de 2026.
 
 | Tema | Decisión |
 | --- | --- |
-| Voces | Neuronales grabadas con Azure AI Speech: inglés británico, inglés estadounidense y coreano de Seúl. Se sirven como archivos estáticos y la voz del dispositivo queda de respaldo. El responsable crea la cuenta y la clave. |
+| Voces | Neuronales grabadas: inglés británico, inglés estadounidense y coreano de Seúl. Se sirven como archivos estáticos y la voz del dispositivo queda de respaldo. El 12 de diciembre se descartó Azure AI Speech (exige cuenta, tarjeta y cuotas) a favor de modelos abiertos que se ejecutan una vez en el equipo del responsable, sin cuentas ni costes. Voces elegidas escuchando muestras: Emma (británico), Michael (estadounidense), F2 y M1 de Supertonic (coreano). |
 | Fallos repetidos | Tras la explicación, otro fallo muestra «Cómo se corrige». El alumno sigue teniendo que producir la respuesta y el ítem puntúa 0. |
 | Al acertar | Una línea «Por qué», breve y siempre visible. |
 
@@ -71,45 +71,49 @@ Revisión: 10 de diciembre de 2026.
 - **Reproducción:**
   - El clip se descarga entero antes del toque y suena desde memoria. Así `play()` ocurre dentro del toque, como exige iOS.
   - El ritmo (0,85 / 0,98 / 1,08) se aplica sin cambiar el tono.
-- **Lo que ve el alumno:** el reproductor indica qué voz lee («Sonia · Reino Unido · Voz neuronal grabada»). En «Personalizar voz», un aviso aclara que las voces se generaron con Azure AI Speech, que no son personas reales y que al escucharlas no se envía nada.
+- **Lo que ve el alumno:** el reproductor indica qué voz lee («Emma · Reino Unido · Voz neuronal grabada»). En «Personalizar voz», un aviso aclara que las voces se generaron con modelos abiertos (Kokoro y Supertonic), que no son personas reales y que al escucharlas no se envía nada.
+- **Aclaraciones entre paréntesis:** nunca se leen, ni en los clips ni con la voz del dispositivo (`spokenText`). Por ejemplo, de «잘 먹었습니다. (después de comer)» solo se lee la frase coreana.
 - **Voces del dispositivo:** las antiguas voces de escritorio de Windows (David, Zira, Mark, George, Hazel, Susan, Heami) pasan detrás de cualquier otra voz del idioma.
 - **Service worker:** las peticiones por rangos de bytes van a la red y solo se guardan respuestas completas. Los mp3 no se precachean; se guardan tras la primera escucha.
-- **Script:** `scripts/generate-voices.mjs` reúne los textos fijos que se leen en voz alta (`src/infrastructure/data/voice-texts.ts`):
+- **Generador:** `tools/voices/generate.mjs` reúne los textos fijos que se leen en voz alta (`src/infrastructure/data/voice-texts.ts`):
   - el audio de entrada de cada etapa, sus guiones de escucha y el modelo oral de las etapas de habla;
   - el audio de los ítems y los modelos de shadowing;
   - toda forma correcta que se puede escuchar.
 
-  Graba cada texto en cada acento con dos voces por acento, que alternan según el texto: Sonia y Ryan (en-GB), Ava y Andrew (en-US), SunHi e InJoon (ko-KR).
+  Graba cada texto en cada acento, en este equipo y con modelos abiertos:
+
+  | Acento | Motor | Voz |
+  | --- | --- | --- |
+  | en-GB | Kokoro-82M v1.0 (Apache-2.0), ONNX q8, 24 kHz | Emma (`bf_emma`) |
+  | en-US | Kokoro-82M v1.0 | Michael (`am_michael`) |
+  | ko-KR | Supertonic 2 (código MIT, pesos OpenRAIL-M), ONNX, 44,1 kHz | Haeun (F2) y Minjun (M1), alternando según el texto |
+
+  - Cada texto se lee frase a frase con una pausa de 0,3 s, se recorta el silencio de los extremos, se normaliza el pico y se guarda en mp3 mono a 48 kbps.
+  - El inglés va un poco más lento de lo normal (0,95), el ritmo con el que se aprobaron las muestras.
+  - Los dos motores traen versiones distintas de ONNX Runtime, así que cada uno corre en su propio proceso.
+  - `tools/voices` tiene su propio `package.json`, fuera del espacio de trabajo de pnpm: sus dependencias (unos 880 MB con los binarios de ONNX Runtime) y los modelos (unos 360 MB) nunca llegan a la app ni al repositorio.
 - **Test de cobertura:** `src/app/voice-clips.test.ts` comprueba, en cuanto hay clips:
   - que cada texto tiene clip en cada acento;
   - que no hay clips huérfanos;
-  - que cada clip ocupa menos de 120 KB y el total menos de 35 MB.
+  - que cada clip ocupa menos de 320 KB (unos 53 s a 48 kbps; las lecturas más largas rondan los 45 s) y el total menos de 35 MB.
 
   Mientras los manifiestos estén vacíos, esa parte se omite.
 
-## Pendiente: grabar las voces (necesita la clave del responsable)
+## Grabar o regenerar las voces
 
-Recuento actual (`node scripts/generate-voices.mjs --dry-run`):
+Recuento actual (`npm run voices -- --dry-run` en `tools/voices`):
 
 | Acento | Textos | Caracteres |
 | --- | --- | --- |
-| en-GB | 378 | 20.113 |
-| en-US | 378 | 20.113 |
-| ko-KR | 363 | 7.694 |
+| en-GB | 378 | 19.938 |
+| en-US | 378 | 19.938 |
+| ko-KR | 361 | 7.414 |
 
-En total son 1.119 clips y unos 48.000 caracteres, dentro del nivel gratuito F0 (500.000 caracteres al mes).
-
-1. Crear en Azure un recurso **Speech** (AI Speech), plan F0.
-2. Crear en la raíz del repositorio el archivo `.env.voices.local`. Git ya lo ignora por el patrón `*.local`. Debe contener:
-   ```
-   AZURE_SPEECH_KEY=<clave 1 del recurso>
-   AZURE_SPEECH_ENDPOINT=https://<recurso>.cognitiveservices.azure.com
-   ```
-   En lugar del endpoint vale `AZURE_SPEECH_REGION=<región>`.
-3. Grabar una muestra con `node scripts/generate-voices.mjs --limit=12` y escucharla.
-4. Grabar el resto con `node scripts/generate-voices.mjs`. Es incremental: si se corta, se vuelve a lanzar. El plan F0 admite 20 peticiones cada 60 segundos y ese límite no se puede ampliar. Por eso el script deja 3,1 s entre peticiones y la ejecución completa tarda alrededor de una hora (con un recurso S0, `--pace=0`). Las cuotas de Voice Live, LLM Speech y voz a texto no se aplican aquí: la app nunca llama a Azure; solo lo hace este script, una vez.
-5. Después de cambiar contenido, regenerar con `node scripts/generate-voices.mjs --prune`.
-6. Hacer commit de `public/audio/voices/**`.
+1. En `tools/voices`, instalar una vez: `npm install`. La primera ejecución descarga los modelos de Hugging Face.
+2. Probar con `npm run voices -- --limit=3` y escuchar los clips.
+3. Grabar lo que falta con `npm run voices`. Es incremental: si se corta, se vuelve a lanzar. El coreano tarda unos minutos y el inglés, alrededor de una hora en CPU.
+4. Después de cambiar contenido, regenerar con `npm run voices -- --prune`. El test de cobertura falla hasta que se haga.
+5. Hacer commit de `public/audio/voices/**`.
 
 ## Validación
 
@@ -131,6 +135,22 @@ En total son 1.119 clips y unos 48.000 caracteres, dentro del nivel gratuito F0 
   - el reproductor nuevo en los dos temas a 390 px.
 - **Presupuesto de arranque:** el JavaScript pasa de 387.409 a 387.412 B y el CSS no cambia (197.509 B). La sesión, los estilos de los tipos y el reproductor siguen siendo diferidos.
 - **Contadores de estilo:** sin reglas nuevas de tema oscuro ni colores literales.
+- **Voces grabadas (12 dic):**
+  - **Grabación:** 1.117 clips con `tools/voices/generate.mjs` en este equipo, 59,6 min (casi todo Kokoro en CPU; Supertonic grabó los 361 coreanos en unos 4 min). Se repartieron así:
+
+    | Acento | Clips | Tamaño |
+    | --- | --- | --- |
+    | en-GB | 378 | 7,2 MB |
+    | en-US | 378 | 8,0 MB |
+    | ko-KR | 361 | 6,5 MB |
+
+    En total son 21,7 MB a unos 49 kbps.
+  - **Clips largos:** 21 clips pasan de 120 KB. Son las lecturas largas, de 25 a 43 s, así que el límite por clip sube a 320 KB.
+  - **Service worker:** los mp3 no se precachean; se guardan tras la primera escucha.
+  - **Decodificación:** Chromium decodificó 1 de cada 7 clips (160) sin fallos, y la duración difiere de la del manifiesto 72 ms como máximo.
+  - **Pruebas:** 1.753 pruebas en 162 archivos, ya sin omitidas: la cobertura de clips está activa. Smoke y persistencia dieron 145/145, dispositivos 170/170 y visual 320/320 sin diferencias.
+  - **App compilada con los archivos reales:** la escucha de `en-listening-01` suena con «Emma · United Kingdom · Recorded neural voice» (39 s) y la de `ko-listening-01` con «Haeun · Korea · standard Korean · Recorded neural voice» (23 s). Las dos respuestas fueron 200, sin la voz del dispositivo y sin errores de consola.
+  - **Arranque:** sin cambios (JavaScript 388.271 B, CSS 196.104 B).
 
 ## Notas
 

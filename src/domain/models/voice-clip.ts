@@ -1,11 +1,12 @@
 import type { TestLanguage } from "./language-test";
+import { spokenText } from "./learning-voice";
 
 /**
  * Recorded neural voices (story 67).
  *
  * The fixed audio of the practice (item audio, models, solutions) is generated once with neural
  * voices and served as static files; the browser voice stays as the fallback. A clip is found by
- * a hash of its text, the same here and in scripts/generate-voices.mjs, under the folder of its
+ * a hash of its text, the same here and in tools/voices/generate.mjs, under the folder of its
  * accent. The manifest lists, per accent, the clips that exist and the voice that reads each one.
  */
 export type VoiceAccent = "en-gb" | "en-us" | "ko-kr";
@@ -19,9 +20,9 @@ export type VoiceManifest = {
 
 export const RECORDED_ACCENTS: Record<TestLanguage, readonly VoiceAccent[]> = { en: ["en-gb", "en-us"], ko: ["ko-kr"] };
 
-/** The text a clip reads: Unicode NFC, trimmed, inner whitespace collapsed. Case and punctuation stay. */
+/** The text a clip reads: what is spoken of it (no asides in brackets), Unicode NFC, inner whitespace collapsed. Case and punctuation stay. */
 export function voiceClipText(text: string): string {
-  return text.normalize("NFC").replace(/\s+/gu, " ").trim();
+  return spokenText(text.normalize("NFC"));
 }
 
 /** A 53-bit hash (cyrb53) of the clip's text in base 36: its file name. */

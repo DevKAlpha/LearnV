@@ -3,7 +3,7 @@ import { createRecordedVoice, loadVoiceManifest, prepareVoiceClip, voiceClipSour
 import { createLessonVoice } from "./lesson-voice";
 import { claimVoice } from "./voice-channel";
 
-const manifest = { version: 1, voices: { s: { name: "Sonia", accent: "en-gb", gender: "female" } }, clips: { "en-gb": { abc: { v: "s", ms: 900 } } } };
+const manifest = { version: 1, voices: { s: { name: "Emma", accent: "en-gb", gender: "female" } }, clips: { "en-gb": { abc: { v: "s", ms: 900 } } } };
 
 /** A fake audio element: play() resolves or rejects; the test fires the events. */
 function fakeAudio(play: () => Promise<void> = () => Promise.resolve()) {

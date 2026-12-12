@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultVoicePreference, languageVoices, learningSpeechChunks, sanitizeVoicePreference, selectLearningVoice, voiceAccents, voicePaces, type LearningVoice } from "./learning-voice";
+import { defaultVoicePreference, languageVoices, learningSpeechChunks, sanitizeVoicePreference, selectLearningVoice, spokenText, voiceAccents, voicePaces, type LearningVoice } from "./learning-voice";
 
 const voice = (lang: string, name = lang, localService = true): LearningVoice => ({ lang, name, localService, default: false, voiceURI: name });
 describe("native language and accent selection", () => {
@@ -75,5 +75,19 @@ describe("speech phrasing", () => {
     expect(chunks.every((chunk) => chunk.length <= 260)).toBe(true);
     expect(chunks.join("")).toBe(text);
     expect(chunks.every((chunk) => !/^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/u.test(chunk))).toBe(true);
+  });
+});
+
+describe("spokenText", () => {
+  it("never reads the asides in brackets", () => {
+    expect(spokenText("잘 먹었습니다. (después de comer)")).toBe("잘 먹었습니다.");
+    expect(spokenText("학교(學校)에 가요.")).toBe("학교에 가요.");
+    expect(spokenText("She left (finally) at six (6 pm) .")).toBe("She left at six.");
+    expect(spokenText("학교（學校）에 가요.")).toBe("학교에 가요.");
+  });
+
+  it("reads a text that is only an aside as it is, and the device voice skips asides too", () => {
+    expect(spokenText(" (pause) ")).toBe("(pause)");
+    expect(learningSpeechChunks("잘 먹었습니다. (después de comer)")).toEqual(["잘 먹었습니다."]);
   });
 });
