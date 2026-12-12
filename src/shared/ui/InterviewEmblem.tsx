@@ -1,0 +1,4 @@
+/** The interview coach launcher: two speech bubbles, the coach's question and the learner's reply. */
+export function InterviewEmblem() {
+  return <svg viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false"><g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 5h14a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-1l1 5-6-5h-8a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4Z" fill="var(--chat-icon-petal,#c6a4d7)" /><path d="M20.5 10h11" stroke="var(--chat-icon-paper,#fff7e5)" /><path d="M7 15h15a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-8l-6 5 1-5H7a4 4 0 0 1-4-4v-8a4 4 0 0 1 4-4Z" fill="var(--chat-icon-paper,#fff7e5)" /><path d="M8 3.5 9 6l2.5 1L9 8l-1 2.5L7 8 4.5 7 7 6Z" fill="var(--chat-icon-gold,#f5d375)" /></g><g fill="currentColor"><circle cx="9.5" cy="23" r="1.6" /><circle cx="14.5" cy="23" r="1.6" /><circle cx="19.5" cy="23" r="1.6" /></g></svg>;
+}
