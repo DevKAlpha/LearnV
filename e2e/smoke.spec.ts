@@ -922,9 +922,9 @@ test.describe("recorded neural voices (story 67)", () => {
     const text = (await player.locator("blockquote").textContent()) ?? "";
     expect(text.length).toBeGreaterThan(10);
     const key = voiceClipKey(text);
-    release(JSON.stringify({ version: 1, voices: { "en-GB-SoniaNeural": { name: "Sonia", accent: "en-gb", gender: "female" } }, clips: { "en-gb": { [key]: { v: "en-GB-SoniaNeural", ms: 300 } } } }));
+    release(JSON.stringify({ version: 1, voices: { "kokoro-bf_emma": { name: "Emma", accent: "en-gb", gender: "female" } }, clips: { "en-gb": { [key]: { v: "kokoro-bf_emma", ms: 300 } } } }));
     await expect(player).toHaveAttribute("data-source", "recorded");
-    await expect(player.locator(".learning-audio-player__voice")).toHaveText("Sonia · United Kingdom · Recorded neural voice");
+    await expect(player.locator(".learning-audio-player__voice")).toHaveText("Emma · United Kingdom · Recorded neural voice");
     await player.getByRole("button", { name: "Play audio" }).click();
     await expect(player.getByRole("status").last()).toHaveText("Audio finished");
     expect(clips.some((url) => url.endsWith(`/en-gb/${key}.mp3`))).toBe(true);
