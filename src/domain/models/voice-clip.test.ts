@@ -3,8 +3,8 @@ import { findVoiceClip, isVoiceManifest, recordedAccentFor, voiceClipKey, voiceC
 
 const manifest: VoiceManifest = {
   version: 1,
-  voices: { "en-GB-SoniaNeural": { name: "Sonia", accent: "en-gb", gender: "female" } },
-  clips: { "en-gb": { [voiceClipKey("She has lived here since 2019.")]: { v: "en-GB-SoniaNeural", ms: 2100 } } },
+  voices: { "kokoro-bf_emma": { name: "Emma", accent: "en-gb", gender: "female" } },
+  clips: { "en-gb": { [voiceClipKey("She has lived here since 2019.")]: { v: "kokoro-bf_emma", ms: 2100 } } },
 };
 
 describe("recorded voice clips (story 67)", () => {
@@ -30,7 +30,7 @@ describe("recorded voice clips (story 67)", () => {
     expect(recordedAccentFor("ko", "ko-KR")).toBe("ko-kr");
   });
   it("finds a clip by its text in the chosen accent only", () => {
-    expect(findVoiceClip(manifest, "en-gb", "She has  lived here since 2019.")).toEqual({ path: `audio/voices/en-gb/${voiceClipKey("She has lived here since 2019.")}.mp3`, voice: manifest.voices["en-GB-SoniaNeural"], key: voiceClipKey("She has lived here since 2019.") });
+    expect(findVoiceClip(manifest, "en-gb", "She has  lived here since 2019.")).toEqual({ path: `audio/voices/en-gb/${voiceClipKey("She has lived here since 2019.")}.mp3`, voice: manifest.voices["kokoro-bf_emma"], key: voiceClipKey("She has lived here since 2019.") });
     expect(findVoiceClip(manifest, "en-us", "She has lived here since 2019.")).toBeNull();
     expect(findVoiceClip(manifest, "en-gb", "Another sentence.")).toBeNull();
     expect(findVoiceClip(null, "en-gb", "She has lived here since 2019.")).toBeNull();
@@ -42,5 +42,12 @@ describe("recorded voice clips (story 67)", () => {
     expect(isVoiceManifest({ version: 1, voices: {}, clips: { "fr-fr": {} } })).toBe(false);
     expect(isVoiceManifest({ version: 1, voices: {}, clips: { "en-gb": { a: { v: 1 } } } })).toBe(false);
     expect(isVoiceManifest("nope")).toBe(false);
+  });
+});
+
+describe("clip text", () => {
+  it("drops the asides in brackets, so a hint never ends up in a recording", () => {
+    expect(voiceClipText("잘 먹었습니다. (después de comer)")).toBe("잘 먹었습니다.");
+    expect(voiceClipKey("잘 먹었습니다. (después de comer)")).toBe(voiceClipKey("잘 먹었습니다."));
   });
 });
