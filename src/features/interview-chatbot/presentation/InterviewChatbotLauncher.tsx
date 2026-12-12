@@ -7,6 +7,7 @@ import type { InterviewSignal } from "@/domain/models/interview-chatbot";
 import type { LearningSkill } from "@/domain/models/learning-journey";
 import { recordLearningError } from "@/infrastructure/data/learning-error-log";
 import { AppIcon } from "@/shared/ui/AppIcon";
+import { InterviewEmblem } from "@/shared/ui/InterviewEmblem";
 
 let panelPromise: ReturnType<typeof importPanel> | undefined;
 const importPanel = () => import("./InterviewChatPanel");
@@ -90,7 +91,7 @@ export function InterviewChatbotLauncher({
         onFocus={preloadPanel}
         onClick={() => { setRequestedFocus(null); setOpen(true); }}
       >
-        <span aria-hidden="true"><AppIcon name="chat" /><i /></span>
+        <InterviewEmblem />
         <strong>{copy.short}</strong>
       </button>
       {open && createPortal(
