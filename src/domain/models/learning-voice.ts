@@ -54,9 +54,19 @@ export function sanitizeVoicePreference(value: unknown, language: TestLanguage):
 }
 
 /** Short utterances avoid long browser queues; punctuation, words and order are retained. */
+/**
+ * What a voice reads of a text: asides in brackets are hints for the reader, such as
+ * «잘 먹었습니다. (después de comer)» or «학교(學校)», and are never read aloud. A text that is
+ * only an aside is read as it is.
+ */
+export function spokenText(text: string): string {
+  const spoken = text.replace(/\s*[(（][^()（）]*[)）]/gu, "").replace(/\s+([.,!?;:。！？])/gu, "$1").replace(/\s+/gu, " ").trim();
+  return spoken || text.trim();
+}
+
 export function learningSpeechChunks(text: string, limit = 260): string[] {
   if (!Number.isSafeInteger(limit) || limit < 40) throw new Error("Speech chunk limit must be a finite integer of at least 40");
-  const sentences = text.trim().split(/(?<=[.!?。！？])\s+(?=[\p{Lu}\p{Script=Hangul}“"])/u);
+  const sentences = spokenText(text).split(/(?<=[.!?。！？])\s+(?=[\p{Lu}\p{Script=Hangul}“"])/u);
   return sentences.flatMap((sentence) => {
     const words = sentence.trim().split(/\s+/u);
     const chunks: string[] = []; let current = "";

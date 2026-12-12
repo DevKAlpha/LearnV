@@ -7,7 +7,7 @@ import { withBanks } from "./exercises";
 import { practiceTestTracks } from "./practice-tests";
 
 /**
- * The fixed texts of the practice that are read aloud (story 67): what scripts/generate-voices.mjs
+ * The fixed texts of the practice that are read aloud (story 67): what tools/voices/generate.mjs
  * records and src/app/voice-clips.test.ts checks. A stage's input audio, its listening script and
  * its spoken model; each item's audio and shadow model; and the correct form of every item whose
  * solution can be heard («Listen to it»). Texts with a gap left in them are never recorded.

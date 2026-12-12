@@ -1,0 +1,14 @@
+{
+  "name": "learnv-voice-tools",
+  "private": true,
+  "type": "module",
+  "description": "Offline generator of the practice voices (story 67): open models run once on this machine; the app only plays the mp3 files.",
+  "scripts": {
+    "voices": "node generate.mjs"
+  },
+  "dependencies": {
+    "@breezystack/lamejs": "1.2.7",
+    "@huggingface/transformers": "4.3.2",
+    "kokoro-js": "1.2.1"
+  }
+}
