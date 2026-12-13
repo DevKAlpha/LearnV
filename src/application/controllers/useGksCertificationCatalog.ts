@@ -118,92 +118,102 @@ export function isCertificationCatalog(value: unknown): value is CertificationCa
   return new Set(candidate.opportunities.map((opportunity) => opportunity.id)).size === candidate.opportunities.length;
 }
 
+type CatalogLoad = { catalog: CertificationCatalog; source: "runtime" | "backup" | "fallback" };
+
+function recoverCatalog(event: "catalog-invalid" | "catalog-fetch-failed", reason: string): CatalogLoad {
+  const backup = readGksCertificationBackup(isCertificationCatalog);
+  recordGksCertificationLog({
+    event,
+    source: "runtime",
+    catalogUpdatedAt: null,
+    opportunityCount: null,
+    opportunityId: null,
+    reason,
+    filters: null,
+  });
+
+  if (backup) {
+    recordGksCertificationLog({
+      event: "catalog-restored",
+      source: "backup",
+      catalogUpdatedAt: backup.updatedAt,
+      opportunityCount: backup.opportunities.length,
+      opportunityId: null,
+      reason: event,
+      filters: null,
+    });
+    return { catalog: backup, source: "backup" };
+  }
+
+  recordGksCertificationLog({
+    event: "catalog-fallback-used",
+    source: "fallback",
+    catalogUpdatedAt: fallbackCertificationCatalog.updatedAt,
+    opportunityCount: fallbackCertificationCatalog.opportunities.length,
+    opportunityId: null,
+    reason: event,
+    filters: null,
+  });
+  return { catalog: fallbackCertificationCatalog, source: "fallback" };
+}
+
+let inFlight: Promise<CatalogLoad> | null = null;
+
+/**
+ * Fetches the published catalog, validated, falling back to the last good copy and then to the
+ * bundled one. Screens mounted together (the scholarship catalog and the certification notices of
+ * story 80) share one request; a later mount fetches again, so a new deploy shows on next open.
+ */
+export function loadCertificationCatalog(): Promise<CatalogLoad> {
+  if (inFlight) return inFlight;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 2_500);
+  const catalogUrl = new URL("data/gks-certification-catalog.json", document.baseURI);
+
+  inFlight = fetch(catalogUrl, { cache: "no-cache", signal: controller.signal })
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then((value: unknown): CatalogLoad => {
+      if (!isCertificationCatalog(value)) return recoverCatalog("catalog-invalid", "schema-validation-failed");
+      writeGksCertificationBackup(value);
+      recordGksCertificationLog({
+        event: "catalog-loaded",
+        source: "runtime",
+        catalogUpdatedAt: value.updatedAt,
+        opportunityCount: value.opportunities.length,
+        opportunityId: null,
+        reason: null,
+        filters: null,
+      });
+      return { catalog: value, source: "runtime" };
+    })
+    .catch((error: unknown) => {
+      const reason = error instanceof DOMException && error.name === "AbortError"
+        ? "request-timeout"
+        : error instanceof Error ? error.message : "unknown-fetch-error";
+      return recoverCatalog("catalog-fetch-failed", reason);
+    })
+    .finally(() => {
+      window.clearTimeout(timeout);
+      inFlight = null;
+    });
+  return inFlight;
+}
+
 export function useGksCertificationCatalog() {
   const [catalog, setCatalog] = useState(fallbackCertificationCatalog);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const controller = new AbortController();
     let active = true;
-    const timeout = window.setTimeout(() => controller.abort(), 2_500);
-    const catalogUrl = new URL("data/gks-certification-catalog.json", document.baseURI);
-
-    const recoverCatalog = (event: "catalog-invalid" | "catalog-fetch-failed", reason: string) => {
-      const backup = readGksCertificationBackup(isCertificationCatalog);
-      recordGksCertificationLog({
-        event,
-        source: "runtime",
-        catalogUpdatedAt: null,
-        opportunityCount: null,
-        opportunityId: null,
-        reason,
-        filters: null,
-      });
-
-      if (backup) {
-        if (active) setCatalog(backup);
-        recordGksCertificationLog({
-          event: "catalog-restored",
-          source: "backup",
-          catalogUpdatedAt: backup.updatedAt,
-          opportunityCount: backup.opportunities.length,
-          opportunityId: null,
-          reason: event,
-          filters: null,
-        });
-        return;
-      }
-
-      recordGksCertificationLog({
-        event: "catalog-fallback-used",
-        source: "fallback",
-        catalogUpdatedAt: fallbackCertificationCatalog.updatedAt,
-        opportunityCount: fallbackCertificationCatalog.opportunities.length,
-        opportunityId: null,
-        reason: event,
-        filters: null,
-      });
-    };
-
-    fetch(catalogUrl, { cache: "no-cache", signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.json();
-      })
-      .then((value: unknown) => {
-        if (!isCertificationCatalog(value)) {
-          recoverCatalog("catalog-invalid", "schema-validation-failed");
-          return;
-        }
-        if (active) setCatalog(value);
-        writeGksCertificationBackup(value);
-        recordGksCertificationLog({
-          event: "catalog-loaded",
-          source: "runtime",
-          catalogUpdatedAt: value.updatedAt,
-          opportunityCount: value.opportunities.length,
-          opportunityId: null,
-          reason: null,
-          filters: null,
-        });
-      })
-      .catch((error: unknown) => {
-        if (!active) return;
-        const reason = error instanceof DOMException && error.name === "AbortError"
-          ? "request-timeout"
-          : error instanceof Error ? error.message : "unknown-fetch-error";
-        recoverCatalog("catalog-fetch-failed", reason);
-      })
-      .finally(() => {
-        window.clearTimeout(timeout);
-        if (active) setIsLoading(false);
-      });
-
-    return () => {
-      active = false;
-      window.clearTimeout(timeout);
-      controller.abort();
-    };
+    void loadCertificationCatalog().then((loaded) => {
+      if (!active) return;
+      setCatalog(loaded.catalog);
+      setIsLoading(false);
+    });
+    return () => { active = false; };
   }, []);
 
   return { ...catalog, isLoading };

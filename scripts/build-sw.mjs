@@ -141,12 +141,19 @@ async function asset(request) {
   return network;
 }
 
-// The daily reminder: a tap brings an open LearnV window forward, or opens one.
+// A tap brings an open LearnV window forward, or opens one. A notification may name a screen in
+// the app (story 80: certification notices open the scholarship page); a path that is not a
+// plain in-app path is ignored and the home screen opens instead.
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
+  const path = event.notification.data && event.notification.data.path;
+  const target = typeof path === "string" && /^[a-z0-9][a-z0-9/#-]{0,80}$/.test(path) ? new URL(path, scope.href).href : scope.href;
+  const href = target.startsWith(scope.href) ? target : scope.href;
   event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
     const open = windows.find((client) => client.url.startsWith(scope.href));
-    return open ? open.focus() : self.clients.openWindow(scope.href);
+    if (!open) return self.clients.openWindow(href);
+    if (href === scope.href || typeof open.navigate !== "function") return open.focus();
+    return open.navigate(href).then((client) => (client || open).focus());
   }));
 });
 

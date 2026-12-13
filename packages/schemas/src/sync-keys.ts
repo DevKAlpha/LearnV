@@ -39,6 +39,9 @@ const DEVICE_ONLY = [
   "learnv-gks-certification-backup-v1",
   // A practice cycle half-way through: it resumes on the device where it started.
   "learnv-cycle-session-v1",
+  // Certification notices (story 80): dismissals and the notification opt-in follow the
+  // permission each browser grants.
+  "learnv-certification-notices-v1",
 ] as const;
 
 /**
