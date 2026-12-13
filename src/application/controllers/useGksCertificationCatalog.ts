@@ -47,6 +47,33 @@ function isHttpsUrl(value: unknown) {
   }
 }
 
+const MAX_SESSIONS = 24;
+
+/** A confirmed sitting (story 80): its dates in order, from an https source. */
+function isSession(value: unknown) {
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as Record<string, unknown>;
+  const dates = [candidate.registrationOpens, candidate.registrationCloses, candidate.testDate, candidate.resultsDate];
+  return typeof candidate.id === "string"
+    && /^[a-z0-9-]{1,60}$/.test(candidate.id)
+    && dates.every(isValidIsoDate)
+    && (dates as string[]).every((date, index) => index === 0 || (dates[index - 1] as string) <= date)
+    && isHttpsUrl(candidate.sourceUrl)
+    && isValidIsoDate(candidate.verifiedAt);
+}
+
+/** Optional story 80 fields: absent is fine, present must be well formed. */
+function hasValidNoticeFields(candidate: Partial<CertificationOpportunity>) {
+  const { sessions, resultDays, validityMonths } = candidate;
+  const wholeIn = (value: unknown, min: number, max: number) => Number.isInteger(value) && (value as number) >= min && (value as number) <= max;
+  return (sessions === undefined || (Array.isArray(sessions)
+      && sessions.length <= MAX_SESSIONS
+      && sessions.every(isSession)
+      && new Set(sessions.map((session) => session.id)).size === sessions.length))
+    && (resultDays === undefined || wholeIn(resultDays, 0, 90))
+    && (validityMonths === undefined || wholeIn(validityMonths, 1, 120));
+}
+
 function isOpportunity(value: unknown): value is CertificationOpportunity {
   if (!value || typeof value !== "object") return false;
   const candidate = value as Partial<CertificationOpportunity>;
@@ -74,7 +101,8 @@ function isOpportunity(value: unknown): value is CertificationOpportunity {
     && hasLocalizedText(content?.summary)
     && hasLocalizedText(content?.price)
     && hasLocalizedText(content?.schedule)
-    && hasLocalizedText(content?.caution);
+    && hasLocalizedText(content?.caution)
+    && hasValidNoticeFields(candidate);
 }
 
 export function isCertificationCatalog(value: unknown): value is CertificationCatalog {
