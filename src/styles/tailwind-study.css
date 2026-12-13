@@ -28,6 +28,8 @@
 @source "../features/study/presentation/components/cycle/CycleApplyView.tsx";
 @source "../features/study/presentation/pages/PlacementPage.tsx";
 @source "../shared/ui/GksCycleCard.tsx";
+@source "../features/scholarship/presentation/CertificationNotices.tsx";
+@source "../features/home/presentation/CertificationNoticeCard.tsx";
 @source "../features/scholarship/presentation/GksCycleTimeline.tsx";
 @source "../features/scholarship/presentation/RadarSourceStatus.tsx";
 @source "../features/profile/presentation/ApplicantProfileEditor.tsx";

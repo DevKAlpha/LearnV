@@ -19,6 +19,8 @@ import { afterHeroPaint } from "@/shared/browser/after-hero-paint";
 const DailyPlanCard = lazy(() => import("@/features/home/presentation/DailyPlanCard").then((module) => ({ default: module.DailyPlanCard })));
 // Lazy for the same reason: the cycle card and its copy stay out of the startup bundle.
 const GksCycleCard = lazy(() => import("@/shared/ui/GksCycleCard").then((module) => ({ default: module.GksCycleCard })));
+// Story 80: certifications that add points now. After the hero, so its catalog request waits.
+const CertificationNoticeCard = lazy(() => import("@/features/home/presentation/CertificationNoticeCard").then((module) => ({ default: module.CertificationNoticeCard })));
 // Immersion cards: lazy, the word list and festival lessons never reach the startup bundle.
 const WordOfDayCard = lazy(() => import("@/features/home/presentation/WordOfDayCard").then((module) => ({ default: module.WordOfDayCard })));
 const CulturalCalendarCard = lazy(() => import("@/features/home/presentation/CulturalCalendarCard").then((module) => ({ default: module.CulturalCalendarCard })));
@@ -99,6 +101,7 @@ export function HomePage({ score, progress, toggleTask, learning }: Props) {
         : motivationSlot}
 
       {!isLearningQa && <Suspense fallback={null}><GksCycleCard /></Suspense>}
+      {!isLearningQa && motivationReady && <Suspense fallback={null}><CertificationNoticeCard /></Suspense>}
 
       <Suspense fallback={null}><WordOfDayCard /></Suspense>
       <Suspense fallback={null}><CulturalCalendarCard /></Suspense>
