@@ -38,6 +38,21 @@ export type CertificationModality = "online" | "in-person";
 export type CertificationGksUse = "scoring" | "supporting" | "diagnostic";
 export type CertificationAvailability = "open" | "scheduled" | "check";
 
+/**
+ * One sitting of a scheduled certification (story 80), as its official organiser publishes it.
+ * Only sittings with confirmed dates are listed: a guessed window would send people to a
+ * registration that is not open.
+ */
+export type CertificationSession = {
+  id: string;
+  registrationOpens: string;
+  registrationCloses: string;
+  testDate: string;
+  resultsDate: string;
+  sourceUrl: string;
+  verifiedAt: string;
+};
+
 export type CertificationOpportunity = {
   id: string;
   name: string;
@@ -49,6 +64,12 @@ export type CertificationOpportunity = {
   availability: CertificationAvailability;
   url: string;
   verifiedAt: string;
+  /** Confirmed sittings of a scheduled test (story 80); none means the dates are not published yet. */
+  sessions?: CertificationSession[];
+  /** Longest wait, in days, from an on-demand test to its official result (story 80). */
+  resultDays?: number;
+  /** How long a result stays valid for an application, in months (story 80). */
+  validityMonths?: number;
   content: {
     summary: Record<"es" | "en" | "ko", string>;
     price: Record<"es" | "en" | "ko", string>;
