@@ -20,7 +20,7 @@ const DailyPlanCard = lazy(() => import("@/features/home/presentation/DailyPlanC
 // Lazy for the same reason: the cycle card and its copy stay out of the startup bundle.
 const GksCycleCard = lazy(() => import("@/shared/ui/GksCycleCard").then((module) => ({ default: module.GksCycleCard })));
 // Story 80: certifications that add points now. After the hero, so its catalog request waits.
-const CertificationNoticeCard = lazy(() => import("@/features/home/presentation/CertificationNoticeCard").then((module) => ({ default: module.CertificationNoticeCard })));
+const CertificationNoticeCard = lazy(() => import("@/features/home/presentation/CertificationNoticeCard").then((module) => ({ default: module.CertificationNoticeCard })).catch(() => ({ default: () => null })));
 // Immersion cards: lazy, the word list and festival lessons never reach the startup bundle.
 const WordOfDayCard = lazy(() => import("@/features/home/presentation/WordOfDayCard").then((module) => ({ default: module.WordOfDayCard })));
 const CulturalCalendarCard = lazy(() => import("@/features/home/presentation/CulturalCalendarCard").then((module) => ({ default: module.CulturalCalendarCard })));

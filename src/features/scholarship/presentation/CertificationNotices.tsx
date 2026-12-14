@@ -1,5 +1,5 @@
 import "@/styles/tailwind-study.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactElement } from "react";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { topScoreBand, useCertificationNotices } from "@/application/controllers/useCertificationNotices";
 import { certificationNoticeCopy, formatNoticeDate } from "@/infrastructure/i18n/certification-notice-copy";
@@ -13,7 +13,7 @@ const primary = "ui-btn inline-flex w-fit items-center gap-2 border-ink bg-accen
  * the application being prepared, with the official link, a dismiss button and the opt-in to
  * system notifications. Visible without opening the folded certification guide.
  */
-export function CertificationNotices() {
+export function CertificationNotices(): ReactElement | null {
   const { locale } = useI18n();
   const copy = certificationNoticeCopy[locale];
   const state = useCertificationNotices();

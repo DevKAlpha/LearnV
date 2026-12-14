@@ -34,6 +34,8 @@ export const CORE_CHUNKS = [
   "MotivationCard", "MissionsEntry", "MasteryMap", "SocraticTutorPanel", "IdleEnhancements", "cursor",
   // Phase 10.9: the study page's "how you learn" panel.
   "LearningInsightsPanel",
+  // Story 80: certification notices on Home and Scholarship, and the opt-in notification watcher.
+  "CertificationNoticeCard", "CertificationNotices", "CertificationNoticeAlerts",
 ];
 
 /** Authored exercise banks, one chunk per stage (bank-loaders.ts): all precached for offline practice. */
