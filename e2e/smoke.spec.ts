@@ -425,6 +425,88 @@ test.describe("GKS cycle and applicant profile", () => {
   });
 });
 
+test.describe("certification notices (story 80)", () => {
+  test.beforeEach(async ({ page }) => {
+    // 13 Dec 2026, preparing GKS-U 2028: IELTS and TOEFL can still arrive in time; TOPIK has no
+    // published sitting for Spain yet.
+    await page.clock.setFixedTime(new Date("2026-12-13T10:00:00"));
+    await prepare(page);
+  });
+
+  test("home and scholarship announce what adds points, and a dismissal survives a reload", async ({ page }) => {
+    await openReady(page, "/");
+    const card = page.locator("[data-certification-notice-card]");
+    await expect(card.getByRole("heading", { level: 2 })).toHaveText("2 certificaciones suman puntos ahora");
+    await card.getByRole("link", { name: "Ver avisos en Beca" }).click();
+    await expect(page).toHaveURL(/\/gks#certification-notices$/);
+    const notices = page.locator("[data-certification-notices]");
+    await expect(notices.locator("[data-certification-notice]")).toHaveCount(2);
+    await expect(notices.locator("[data-certification-notice='ielts-academic:2028']")).toContainText("25 de septiembre de 2027");
+    await expect(notices.locator("[data-certification-pending='topik-official']")).toBeVisible();
+    await expect(notices).toBeInViewport();
+
+    await notices.getByRole("button", { name: "Descartar el aviso de IELTS Academic" }).click();
+    await expect(notices.locator("[data-certification-notice]")).toHaveCount(1);
+    await page.reload();
+    await expect(page.locator("[data-visual-pending]")).toHaveCount(0, { timeout: 15_000 });
+    await expect(notices.locator("[data-certification-notice]")).toHaveCount(1);
+    await openReady(page, "/");
+    await expect(card.getByRole("heading", { level: 2 })).toHaveText("Una certificación suma puntos ahora");
+  });
+
+  test("after the opt-in, a new notice arrives once as a system notification", async ({ page }) => {
+    await page.addInitScript(() => {
+      // Headless Chromium reports notifications as denied even when granted, so the page gets a
+      // stand-in that grants them and records what LearnV shows (the worker is blocked here, so
+      // LearnV uses the Notification constructor).
+      const shown: string[] = [];
+      (window as unknown as { __notices: string[] }).__notices = shown;
+      class StandIn {
+        static permission: NotificationPermission = "granted";
+        static requestPermission = async () => "granted" as NotificationPermission;
+        onclick: (() => void) | null = null;
+        constructor(title: string, options?: NotificationOptions) { shown.push(`${title}|${options?.tag}`); }
+        close() {}
+      }
+      window.Notification = StandIn as unknown as typeof Notification;
+    });
+    await openReady(page, "/gks");
+    const notices = page.locator("[data-certification-notices]");
+    await notices.getByRole("button", { name: "Avisarme con notificaciones" }).click();
+    await expect(notices.getByRole("status")).toHaveText(/Te avisaremos también/);
+    // What was already on screen is not sent again.
+    await page.reload();
+    await expect(page.locator("[data-visual-pending]")).toHaveCount(0, { timeout: 15_000 });
+    await page.waitForTimeout(1_500);
+    expect(await page.evaluate(() => (window as unknown as { __notices: string[] }).__notices)).toEqual([]);
+
+    // A notice that has not been sent yet (here: forget the IELTS one) goes out once.
+    await page.evaluate(() => {
+      const key = "learnv-certification-notices-v1";
+      const state = JSON.parse(localStorage.getItem(key)!);
+      localStorage.setItem(key, JSON.stringify({ ...state, notified: state.notified.filter((id: string) => !id.startsWith("ielts")) }));
+    });
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __notices: string[] }).__notices))
+      .toEqual(["IELTS Academic suma puntos en tu GKS|learnv-certification-ielts-academic:2028"]);
+    await page.reload();
+    await page.waitForTimeout(1_500);
+    expect(await page.evaluate(() => (window as unknown as { __notices: string[] }).__notices)).toEqual([]);
+  });
+
+  for (const theme of ["light", "dark"] as const) {
+    test(`the notices pass axe · ${theme}`, async ({ page }) => {
+      await prepare(page, { theme });
+      for (const [route, selector] of [["/", "[data-certification-notice-card]"], ["/gks", "[data-certification-notices]"]] as const) {
+        await openReady(page, route);
+        await expect(page.locator(selector)).toBeVisible();
+        const results = await new AxeBuilder({ page }).include(selector).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+        expect(results.violations, `${route} ${theme}`).toEqual([]);
+      }
+    });
+  }
+});
+
 test.describe("Daily plan and board Today view", () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.setFixedTime(new Date("2026-11-14T10:00:00"));

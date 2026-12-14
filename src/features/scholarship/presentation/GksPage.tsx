@@ -19,6 +19,8 @@ import { gksProfileCopy } from "@/infrastructure/i18n/gks-profile-copy";
 import { AppIcon } from "@/shared/ui/AppIcon";
 import { LoadingSkeleton } from "@/shared/ui/LoadingSkeleton";
 const CertificationOpportunityCatalog = lazy(() => import("./CertificationOpportunityCatalog").then((module) => ({ default: module.CertificationOpportunityCatalog })));
+// Story 80: certifications that add points now; its own chunk, with the catalog and the rules.
+const CertificationNotices = lazy(() => import("./CertificationNotices").then((module) => ({ default: module.CertificationNotices })).catch(() => ({ default: () => null })));
 
 const dateLocales = { es: "es-ES", en: "en-GB", ko: "ko-KR" } as const;
 
@@ -137,6 +139,8 @@ export function GksPage() {
           </div>
         </details>
       </section>
+
+      <Suspense fallback={<div data-visual-pending="true" style={{ minHeight: 240 }} aria-hidden="true" />}><CertificationNotices /></Suspense>
 
       <section className="gks-cycle" aria-label={gksProfileCopy[locale].cycle.timelineTitle}>
         <GksCycleTimeline />

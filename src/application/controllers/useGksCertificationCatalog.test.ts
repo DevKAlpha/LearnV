@@ -64,6 +64,33 @@ describe("validación del catálogo remoto de certificaciones", () => {
     })).toBe(false);
   });
 
+  it("acepta convocatorias y plazos de resultado bien formados (historia 80)", () => {
+    const first = fallbackCertificationCatalog.opportunities[0];
+    const session = {
+      id: "topik-111-madrid",
+      registrationOpens: "2027-02-01",
+      registrationCloses: "2027-02-10",
+      testDate: "2027-04-11",
+      resultsDate: "2027-05-20",
+      sourceUrl: "https://www.topik.go.kr",
+      verifiedAt: "2026-12-13",
+    };
+    const withSessions = (sessions: unknown[], extra: Record<string, unknown> = {}) => ({
+      ...fallbackCertificationCatalog,
+      opportunities: [{ ...first, sessions, ...extra }],
+    });
+    expect(isCertificationCatalog(withSessions([session], { resultDays: 13, validityMonths: 24 }))).toBe(true);
+    expect(isCertificationCatalog(withSessions([{ ...session, registrationCloses: "2027-01-31" }]))).toBe(false);
+    expect(isCertificationCatalog(withSessions([{ ...session, resultsDate: "2027-02-30" }]))).toBe(false);
+    expect(isCertificationCatalog(withSessions([{ ...session, sourceUrl: "http://www.topik.go.kr" }]))).toBe(false);
+    expect(isCertificationCatalog(withSessions([{ ...session, id: "Bad Id" }]))).toBe(false);
+    expect(isCertificationCatalog(withSessions([session, session]))).toBe(false);
+    expect(isCertificationCatalog(withSessions("soon" as unknown as unknown[]))).toBe(false);
+    expect(isCertificationCatalog(withSessions([], { resultDays: -1 }))).toBe(false);
+    expect(isCertificationCatalog(withSessions([], { resultDays: 2.5 }))).toBe(false);
+    expect(isCertificationCatalog(withSessions([], { validityMonths: 0 }))).toBe(false);
+  });
+
   it("limita el tamaño del catálogo dinámico", () => {
     const first = fallbackCertificationCatalog.opportunities[0];
     expect(isCertificationCatalog({

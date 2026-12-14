@@ -51,4 +51,45 @@ describe("service worker build", () => {
     expect(source).toContain('url.pathname.startsWith("/api/")');
     expect(() => new Function(source)).not.toThrow();
   });
+
+  it("opens the screen a notification names, only inside the app's scope (story 80)", async () => {
+    const source = serviceWorkerSource({ version: "abc", precache: ["index.html"] });
+    const handlers = {};
+    const opened = [];
+    const navigated = [];
+    let windows = [];
+    const self = {
+      registration: { scope: "https://example.org/LearnV/" },
+      addEventListener: (type, handler) => { handlers[type] = handler; },
+      clients: {
+        matchAll: async () => windows,
+        openWindow: async (href) => { opened.push(href); return null; },
+      },
+    };
+    new Function("self", "caches", "fetch", source)(self, {}, () => Promise.reject(new Error("offline")));
+    const click = async (data) => {
+      let pending;
+      handlers.notificationclick({ notification: { data, close() {} }, waitUntil: (promise) => { pending = promise; } });
+      await pending;
+    };
+
+    await click({ path: "gks#certification-notices" });
+    await click({ path: "https://evil.example/" });
+    await click({ path: "//evil.example/" });
+    await click({ path: "../outside" });
+    await click(undefined);
+    expect(opened).toEqual([
+      "https://example.org/LearnV/gks#certification-notices",
+      "https://example.org/LearnV/",
+      "https://example.org/LearnV/",
+      "https://example.org/LearnV/",
+      "https://example.org/LearnV/",
+    ]);
+
+    const open = { url: "https://example.org/LearnV/path", focus: async () => open, navigate: async (href) => { navigated.push(href); return open; } };
+    windows = [open];
+    await click({ path: "gks" });
+    await click(undefined);
+    expect(navigated).toEqual(["https://example.org/LearnV/gks"]);
+  });
 });

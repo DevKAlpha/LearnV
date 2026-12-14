@@ -1,7 +1,13 @@
-import { useEffect, type ReactElement } from "react";
+import { lazy, Suspense, useEffect, type ReactElement } from "react";
+import { useLocalStore } from "@/application/controllers/useLocalStore";
+import { isLearningQa } from "@/application/qa/qa-learning-scope";
+import { certificationNoticeStore } from "@/infrastructure/data/certification-notice-store";
 import { DynamicFavicon } from "@/app/layout/DynamicFavicon";
 import { SecretWords } from "@/app/layout/SecretWords";
 import { RoutePrefetcher } from "@/app/routing/RoutePrefetcher";
+
+// Story 80: loaded only once the person has turned certification notifications on.
+const CertificationNoticeAlerts = lazy(() => import("@/app/layout/CertificationNoticeAlerts").then((module) => ({ default: module.CertificationNoticeAlerts })).catch(() => ({ default: () => null })));
 
 /**
  * What the app adds once the first screen has painted, out of the startup bundle: the route
@@ -10,8 +16,11 @@ import { RoutePrefetcher } from "@/app/routing/RoutePrefetcher";
  * do not wait for idle: the scrollbars are part of the startup sheet and the cursor starts from App
  * (journal-cursor.ts). The daily study reminder (Phase 10.6) no longer runs: its settings left the
  * profile (2026-12-04), and a notification nobody can turn off would be worse than none.
+ * Certification notices (story 80) do notify, but only after the person turns them on from the
+ * scholarship page, where they can also turn them off.
  */
 export function IdleEnhancements({ readiness }: { readiness: number }): ReactElement | null {
+  const notices = useLocalStore(certificationNoticeStore);
   // A mark for tests and diagnostics: the idle extras (secret word, prefetching) are listening.
   useEffect(() => {
     document.documentElement.dataset.idleReady = "true";
@@ -22,6 +31,7 @@ export function IdleEnhancements({ readiness }: { readiness: number }): ReactEle
       <RoutePrefetcher />
       <DynamicFavicon readiness={readiness} />
       <SecretWords />
+      {!isLearningQa && notices.system && <Suspense fallback={null}><CertificationNoticeAlerts /></Suspense>}
     </>
   );
 }
