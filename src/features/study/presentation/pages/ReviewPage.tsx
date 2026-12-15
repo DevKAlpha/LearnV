@@ -21,7 +21,7 @@ type Outcome = { correct: boolean; transcriptUsed?: boolean };
 const button = "ui-btn px-5 py-2 disabled:opacity-50";
 const primary = `${button} border-ink bg-accent text-ink`;
 const secondary = `${button} border-edge bg-paper text-fg`;
-const panel = "ui-panel gap-3 p-[clamp(14px,3vw,22px)]";
+const panel = "ui-panel gap-3 p-(--cutout-inset)";
 /** Speech synthesis is needed for dictation; without it those cards are left out. */
 const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
 
@@ -286,7 +286,7 @@ export function ReviewPage() {
               </label>
             ))}
           </fieldset>
-          <dl className="m-0 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <dl className="m-0 grid grid-cols-2 gap-(--cutout-gap-sm) sm:grid-cols-4">
             {[[summary.due, copy.due], [summary.fresh, copy.fresh], [summary.reviewedToday, copy.reviewedToday], [summary.learned, copy.learned]].map(([value, label]) => (
               <div key={label} className="grid rounded-2xl ui-tile p-3">
                 <dt className="order-2 text-sm">{label}</dt>

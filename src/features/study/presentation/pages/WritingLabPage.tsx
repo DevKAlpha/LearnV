@@ -26,7 +26,7 @@ function taskText(task: WritingLabTask): string {
 
 type Copy = (typeof writingLabCopy)[keyof typeof writingLabCopy];
 
-const panel = "ui-panel gap-3 p-[clamp(14px,3vw,22px)]";
+const panel = "ui-panel gap-3 p-(--cutout-inset)";
 const button = "ui-btn px-5 py-2 disabled:opacity-50";
 
 /** The chart as a data table with proportional bars: readable by screen readers as a table. */

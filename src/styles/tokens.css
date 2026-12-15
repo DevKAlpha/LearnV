@@ -89,4 +89,16 @@
   --cutout-lift: 0 0 0 5px var(--cutout-halo), 0 0 0 6.5px var(--cutout-rim), 9px 11px 0 6.5px var(--cutout-drop);
   --cutout-sm: 0 0 0 3px var(--cutout-halo), 0 0 0 4px var(--cutout-rim), 4px 5px 0 4px var(--cutout-drop);
   --cutout-sm-lift: 0 0 0 3px var(--cutout-halo), 0 0 0 4px var(--cutout-rim), 6px 8px 0 4px var(--cutout-drop);
+  /*
+   * Room for the cut-out: the halo and the drop are drawn outside the box, so boxes
+   * need more space between them than flat cards did. A panel's shadow reaches 6.5px above and
+   * left and 13.5-14.5px right and below; a tile's reaches 4px and 8-9px.
+   * - --cutout-gap: between panels (21px of shadow, the rest is page).
+   * - --cutout-gap-sm: between tiles (13px of shadow).
+   * - --cutout-inset: a panel's padding around the tiles inside it.
+   * DESIGN.md (The Cut-out Spacing Rule) explains where each one goes.
+   */
+  --cutout-gap: clamp(30px, 3vw, 36px);
+  --cutout-gap-sm: 20px;
+  --cutout-inset: clamp(18px, 4vw, 24px);
 }

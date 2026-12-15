@@ -207,7 +207,7 @@ axe comprueba `color-contrast` en las 15 rutas y en los dos temas. Donde axe no 
 ## Layout
 
 - **Mobile-first, con app shell centrado** (máximo 1280 px hoy), navegación inferior flotante en móvil y chrome superior desde 900 px.
-- **Ritmo de espaciado** en múltiplos de 4 (4, 8, 12, 16, 24). Las secciones de una página se separan con `--section-gap: clamp(1rem, 2.2vw, 1.5rem)` y los paneles respiran con `clamp(14px, 3vw, 22px)`.
+- **Ritmo de espaciado** en múltiplos de 4 (4, 8, 12, 16, 24) para el texto y los controles. Los recuadros recortados necesitan más, porque su halo y su sombra se dibujan fuera de la caja (ver The Cut-out Spacing Rule): las secciones de una página se separan con `--section-gap` (`--cutout-gap`, 30–36 px), las tarjetas de una lista con `--cutout-gap-sm` (20 px) y los paneles con tarjetas dentro respiran con `--cutout-inset` (18–24 px).
 - **Una columna en móvil, sin cajas vacías.** Las rejillas de tarjetas pasan a 2–3 columnas cuando caben; en escritorio, las páginas largas reparten sus paneles en dos columnas (Inicio, Perfil, ciclo de Beca). Lo bloqueado o pendiente se muestra en una línea (candado y texto) o en un desplegable, nunca como un hueco del tamaño de una ilustración. En móvil, las colecciones largas de tarjetas iguales (recursos) son una fila deslizable.
 - **Herramientas flotantes** (tablero, biblioteca, chat) en una pila a la derecha.
 - **Safe areas** con `max(14px, env(safe-area-inset-*))` en todo lo que es fijo.
@@ -233,6 +233,8 @@ La profundidad viene de la tinta, no de la luz.
 **The Ink Shadows Lead Rule.** La profundidad se dibuja con sombras desplazadas y bordes de tinta. El desenfoque queda reservado a piezas pequeñas y fijas; si una superficie se desplaza o es grande, lleva un relleno sólido o translúcido sin blur.
 
 **The Cut-out Rule.** Un recuadro con información (panel, tarjeta, fila de tarea, ficha, opción de respuesta) es un recorte: `ui-panel` o `ui-tile` en componentes de utilidades, `var(--cutout)` o `var(--cutout-sm)` en las hojas heredadas. Los controles (botones, chips, campos), las pegatinas y las burbujas de diálogo no se recortan. El borde discontinuo conserva su significado (bloqueado, vacío, superficie de ejercicio) y se recorta igual. Los estados se marcan con el relleno, el discontinuo o un anillo de foco, no quitando el recorte.
+
+**The Cut-out Spacing Rule.** El recorte ocupa sitio fuera del borde: un panel 6,5 px arriba y a la izquierda y 13,5–14,5 px a la derecha y abajo; una tarjeta interna, 4 px y 8–9 px. Dos recuadros nunca juntan sus sombras ni la tapan sobre texto: entre paneles va `--cutout-gap`; entre tarjetas, `--cutout-gap-sm`; dentro de un panel, `--cutout-inset` alrededor de las tarjetas (o 24 px si lo que va dentro es otro panel). Una lista deslizable deja en su relleno el recorte entero, porque el desplazamiento lo cortaría. Estos tokens viven en `styles/tokens.css`; en componentes de utilidades se usan como `gap-(--cutout-gap-sm)`, `my-(--cutout-gap)` y `p-(--cutout-inset)`.
 
 **The Press Rule.** Todo lo pulsable se hunde al tocarlo (`scale(0.97)`) y se eleva al pasar el ratón solo en dispositivos con `hover`.
 
@@ -263,7 +265,8 @@ Formas grandes, redondas y algo artesanas:
 - **Shadow Strategy:** recortada (Cut-out) en reposo: `--cutout` en paneles y `--cutout-sm` en lo que va dentro; las interactivas suben a la variante `-lift` (ver Elevation).
 - **Border:** tinta de 1,5–2 px (`--cutout-edge`), continua o discontinua según el significado.
 - **Accent:** trazo corto junto al borde izquierdo, solo en paneles.
-- **Internal Padding:** `clamp(16px, 4vw, 28px)` en paneles y 6–12 px en filas de tarea.
+- **Internal Padding:** `--cutout-inset` (18–24 px) en paneles con tarjetas dentro, hasta `clamp(16px, 4vw, 28px)` en portadas, y 6–12 px en filas de tarea.
+- **Spacing:** `--cutout-gap` entre paneles y `--cutout-gap-sm` entre tarjetas (ver The Cut-out Spacing Rule).
 
 ### Inputs / Fields
 - **Style:** borde de tinta de 2 px, radio de 12–16 px, fondo de página, altura de 44 px o más.

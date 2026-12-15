@@ -60,7 +60,7 @@ export function MasteryMap({ language }: { language: TestLanguage }) {
   const buddy = companionState({ place: "mastery", mastered: totals.mastered, fading: totals.fading });
 
   return (
-    <section id="mastery-map" className="ui-panel my-3 gap-3 p-[clamp(14px,3vw,22px)] text-left" aria-labelledby={titleId} data-mastery-map={language}>
+    <section id="mastery-map" className="ui-panel my-(--cutout-gap) gap-3 p-(--cutout-inset) text-left" aria-labelledby={titleId} data-mastery-map={language}>
       <div className="grid gap-1">
         <span className="eyebrow">{copy.kicker}</span>
         <h2 id={titleId} className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{copy.title(copy.languages[language])}</h2>
@@ -74,7 +74,7 @@ export function MasteryMap({ language }: { language: TestLanguage }) {
           <small>{copy.reviewHint}</small>
         </p>
       ) : totals.mastered + totals.learning > 0 && <p className="m-0 text-sm">{copy.nothingFades}</p>}
-      <div className="grid gap-2">
+      <div className="grid gap-(--cutout-gap-sm)">
         {map.map((skill) => (
           <details key={skill.skill} className="rounded-2xl ui-tile p-3" open={skill.counts.fading > 0} data-mastery-skill={skill.skill}>
             <summary className="cursor-pointer py-2 font-extrabold">

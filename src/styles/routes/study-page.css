@@ -47,14 +47,15 @@
 .study-language-space__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .study-language-space h3 { margin: 24px 0 8px; font-family: var(--font-display); font-size: 1.55rem; letter-spacing: -0.045em; line-height: 1; }
 .study-language-space > p { margin: 0; color: var(--muted); font-size: var(--text-xs); font-weight: 700; line-height: 1.5; }
-.study-language-space__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
+.study-language-space__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cutout-gap-sm); margin-top: 20px; }
 .study-language-space__stats b { font-size: 0.78rem; }
 .study-language-space > a span { font-size: var(--text-base); }
 .page--study-library > :is(section, article) + :is(section, article) {
   margin-top: clamp(24px, 2.4vw, 32px);
 }
 .study-support-drawer__symbol { display: grid; width: 46px; height: 46px; place-items: center; border: 2px solid var(--ink); border-radius: 15px; background: var(--blue); box-shadow: 3px 3px 0 var(--ink); font-size: 1.25rem; font-weight: 950; color: var(--ink); }
-.study-support-drawer__content { display: grid; gap: 24px; padding: 20px; }
+/* Panels sit inside the drawer: room for their drop (13.5px right, 14.5px below). */
+.study-support-drawer__content { display: grid; gap: var(--cutout-gap); padding: 20px 22px 24px; }
 .study-practice-labs__grid {
   display: grid;
   gap: 22px;
@@ -136,7 +137,6 @@
   }
   .page--study-library .study-language-spaces { margin-top: 30px; }
   .study-support-drawer__symbol { width: 42px; height: 42px; }
-  .study-support-drawer__content { gap: 18px; padding: 12px; }
 }
 
 @media (min-width: 1100px) {

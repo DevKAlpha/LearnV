@@ -3,7 +3,7 @@
    imported first in DailyPlanCard.tsx, after app.css and before the screen's own sheets, as before. */
 .task-list {
   display: grid;
-  gap: 11px;
+  gap: var(--cutout-gap-sm);
 }
 @media (hover: hover) {
   .task-card:hover {
@@ -39,6 +39,8 @@
     linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(238, 216, 248, 0.72));
   box-shadow: var(--cutout);
 }
+/* The priority card's drop is a panel's: the next card keeps clear of it. */
+.task-card--priority + .task-card { margin-top: 6px; }
 .task-content .task-content__priority {
   margin: 0 0 5px;
   color: #7b3b8d;

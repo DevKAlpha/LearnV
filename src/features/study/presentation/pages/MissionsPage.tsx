@@ -17,7 +17,7 @@ type Copy = MotivationCopy["missions"];
 // Story 63: the AI tutor, after a first check, in builds with an account API (the checks already ask the offline questions).
 const SocraticTutorPanel = lazy(() => import("@/shared/ui/SocraticTutorPanel").then((module) => ({ default: module.SocraticTutorPanel })));
 const NO_STEPS: never[] = [];
-const panel = "ui-panel gap-3 p-[clamp(14px,3vw,22px)] text-left";
+const panel = "ui-panel gap-3 p-(--cutout-inset) text-left";
 const button = "ui-btn inline-flex items-center gap-2 px-4";
 const dateFormat = (locale: string, iso: string) => new Intl.DateTimeFormat({ es: "es-ES", en: "en-GB", ko: "ko-KR" }[locale], { dateStyle: "medium" }).format(new Date(iso));
 
@@ -60,7 +60,7 @@ function MissionList({ copy, locale }: { copy: Copy; locale: HelpLocale }) {
   const stamped = missions.filter((mission) => stamps[mission.id]).length;
   const next = missions.find((mission) => !stamps[mission.id]);
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-(--cutout-gap)">
       <p className="m-0 flex flex-wrap items-center gap-3">
         {next && <Link className={`${button} border-ink bg-accent text-ink no-underline max-[359px]:max-w-[calc(100%-64px)]`} to={`/study/missions/${next.id}`}>{copy.nextShort}<span className="sr-only">: {helpText(next.title, locale)}</span><span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>}
         <span className="count-pill">{copy.count(stamped, missions.length)}</span>
@@ -68,7 +68,7 @@ function MissionList({ copy, locale }: { copy: Copy; locale: HelpLocale }) {
       {(["en", "ko"] as const).map((language) => (
         <section key={language} className={panel} aria-labelledby={`missions-${language}`}>
           <h2 id={`missions-${language}`} className="m-0 text-xl">{copy.languages[language]}</h2>
-          <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
+          <ul className="m-0 grid list-none gap-(--cutout-gap-sm) p-0 sm:grid-cols-2">
             {missions.filter((mission) => mission.language === language).map((mission) => {
               const stamp = stamps[mission.id];
               return (
@@ -118,7 +118,7 @@ function MissionView({ mission, copy, locale }: { mission: Mission; copy: Copy; 
   };
 
   return (
-    <div className="grid gap-4" data-mission-view={mission.id}>
+    <div className="grid gap-(--cutout-gap)" data-mission-view={mission.id}>
       <section className={panel} aria-labelledby={`${id}-brief`}>
         <span id={`${id}-brief`} className="eyebrow">{copy.kinds[mission.kind]} · {copy.languages[mission.language]}</span>
         <HelpText as="p" className="m-0 leading-relaxed" help={mission.brief} locale={locale} />
@@ -164,7 +164,7 @@ function MissionView({ mission, copy, locale }: { mission: Mission; copy: Copy; 
         {result && (
           <div className="grid gap-2" role="status" aria-live="polite">
             <strong>{copy.results}</strong>
-            <ul className="m-0 grid list-none gap-2 p-0">
+            <ul className="m-0 grid list-none gap-(--cutout-gap-sm) p-0">
               {result.results.map((entry) => (
                 <li key={entry.id} className={`grid gap-0.5 rounded-2xl ui-tile p-2.5 ${entry.passed ? "" : "border-dashed"}`} data-check={entry.id} data-passed={entry.passed}>
                   <span className="font-bold">{entry.passed ? <AppIcon name="check" className="app-icon--glyph" /> : <AppIcon name="sparkle" className="app-icon--glyph" />} {copy.checks[entry.id]}: {entry.passed ? copy.passed : copy.failed}{detail(entry) ? ` · ${detail(entry)}` : ""}</span>

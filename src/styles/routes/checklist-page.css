@@ -17,11 +17,11 @@
 }
 .document-route {
   display: grid;
-  gap: 18px;
+  gap: var(--cutout-gap);
   margin-top: 34px;
 }
 .document-stage-list { display: grid; gap: 12px; }
-.document-stage__list { display: grid; gap: 10px; padding: 12px; }
+.document-stage__list { display: grid; gap: var(--cutout-gap-sm); padding: var(--cutout-inset); }
 .document-stage__list .document-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .document-card {
   display: grid;
@@ -122,7 +122,6 @@ html[data-theme="dark"] .document-tags span {
 }
 
 @media (max-width: 719px) {
-  .document-stage__list { padding: 10px; }
 }
 
 /* Each container of the document path carries its own shadow; the route that groups them has none. */

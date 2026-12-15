@@ -20,7 +20,7 @@ export function MilestoneVolumes({ longestStreak }: { longestStreak: number }) {
   return (
     <div className="mt-4 grid gap-2" data-milestone-volumes>
       <span className="eyebrow">{copy.kicker}</span>
-      <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-3">
+      <ul className="m-0 grid list-none gap-(--cutout-gap-sm) p-0 sm:grid-cols-3">
         {volumeIds.map((id, index) => {
           const text = copy.items[id];
           const label = `${storybookCopy[locale].volume} ${String(index + 3).padStart(2, "0")}`;

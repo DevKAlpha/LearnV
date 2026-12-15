@@ -22,8 +22,8 @@ export function GksCycleTimeline() {
 
   return (
     // Wide screens: where you are and your status on the left, the whole timeline beside them.
-    <section className="grid gap-3 min-[1100px]:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] min-[1100px]:items-start" aria-labelledby="gks-cycle-timeline-title">
-      <div className="grid content-start gap-3">
+    <section className="grid gap-(--cutout-gap) min-[1100px]:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] min-[1100px]:items-start" aria-labelledby="gks-cycle-timeline-title">
+      <div className="grid content-start gap-(--cutout-gap-sm)">
         <GksCycleCard />
         <fieldset className="m-0 flex flex-wrap items-center gap-2 border-0 p-0">
           <legend className="mb-1 font-extrabold">{copy.statusLabel}</legend>
@@ -35,9 +35,9 @@ export function GksCycleTimeline() {
           ))}
         </fieldset>
       </div>
-      <div className="ui-panel gap-2 p-[clamp(14px,3vw,20px)]">
+      <div className="ui-panel gap-(--cutout-gap-sm) p-(--cutout-inset)">
         <h3 id="gks-cycle-timeline-title" className="m-0 text-lg">{copy.timelineTitle} · {copy.cycle(cycle.entryYear)}</h3>
-        <ol className="m-0 grid list-none gap-1.5 p-0">
+        <ol className="m-0 grid list-none gap-(--cutout-gap-sm) p-0">
           {cycle.timeline.map((milestone) => {
             const current = milestone.phase === cycle.phase;
             const past = milestone.end < cycle.today && !current;
