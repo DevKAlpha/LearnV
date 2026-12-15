@@ -27,7 +27,7 @@
 .culture-art__accent, .culture-art__roof { fill: var(--culture-accent); stroke: var(--culture-ink); stroke-width: 2; stroke-linejoin: round; }
 .culture-art__paper { fill: var(--culture-paper); stroke: var(--culture-ink); stroke-width: 2; stroke-linejoin: round; }
 .culture-art__plant { fill: var(--culture-skyline); stroke: var(--culture-ink); stroke-width: 2; }
-.language-culture--hero { margin-top: 20px; padding: 18px; border: 1px solid color-mix(in srgb,var(--culture-ink) 30%,transparent); border-radius: 18px; background: color-mix(in srgb,var(--culture-paper) 75%,transparent); }
+.language-culture--hero { margin-top: 20px; padding: 18px; border: 1.5px solid var(--cutout-edge); border-radius: 18px; background: color-mix(in srgb,var(--culture-paper) 75%,transparent); box-shadow: var(--cutout-sm); }
 .language-culture--hero .language-culture__art { max-width: 240px; }
 .app-shell .page .language-culture__detail { grid-column: 1 / -1; margin: 0; font-size: 14px; line-height: 1.6; color: inherit; max-width: 65ch; }
 .language-culture--badge { display: inline-flex; padding: 7px 10px; border: 1px solid color-mix(in srgb,var(--culture-ink) 40%,transparent); border-radius: 12px; background: var(--culture-paper); }

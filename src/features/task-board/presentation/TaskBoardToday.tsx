@@ -73,14 +73,14 @@ export function TaskBoardToday({ tasks, today, damaged, onAccept, onEdit, onMove
     <div className="grid gap-3 text-left text-fg">
       {list.length
         ? <div className="board-column__notes">{list.map((task) => <TaskNoteCard key={task.id} task={task} locale={locale} today={today} onEdit={onEdit} onMove={onMove} onRemove={onRemove} onDrag={() => {}} onDragEnd={() => {}} />)}</div>
-        : <p className="m-0 rounded-2xl border-2 border-dashed border-edge p-3">{copy.todayEmpty}</p>}
-      <section className="grid gap-2 rounded-3xl border-2 border-edge bg-paper p-3" aria-labelledby="board-suggestions-title">
+        : <p className="m-0 rounded-2xl ui-tile border-dashed p-3">{copy.todayEmpty}</p>}
+      <section className="grid gap-2 rounded-3xl ui-tile bg-paper p-3" aria-labelledby="board-suggestions-title">
         <h3 id="board-suggestions-title" ref={heading} tabIndex={-1} className="m-0 text-lg">{copy.suggestionsTitle}</h3>
         <p className="m-0 text-sm leading-relaxed">{copy.suggestionsIntro}</p>
         {candidates.length === 0 && <p className="m-0 text-sm">—</p>}
         <ul className="m-0 grid list-none gap-2 p-0">
           {candidates.map((candidate) => (
-            <li key={candidate.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-current/25 px-3 py-2">
+            <li key={candidate.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl ui-tile px-3 py-2">
               <span className="grid">
                 <small className="font-extrabold uppercase tracking-wide">{copy.reasons[candidate.kind]}</small>
                 <strong>{title(candidate)}</strong>

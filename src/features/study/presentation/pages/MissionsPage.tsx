@@ -73,7 +73,7 @@ function MissionList({ copy, locale }: { copy: Copy; locale: HelpLocale }) {
               const stamp = stamps[mission.id];
               return (
                 <li key={mission.id} data-mission={mission.id} data-stamped={Boolean(stamp)}>
-                  <Link className={`grid h-full gap-1 rounded-2xl border-2 p-3 text-fg no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current ${stamp ? "border-ink bg-cream" : "border-edge bg-paper"}`} to={`/study/missions/${mission.id}`}>
+                  <Link className={`grid h-full gap-1 rounded-2xl ui-tile p-3 text-fg no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current ${stamp ? "bg-cream" : "bg-paper"}`} to={`/study/missions/${mission.id}`}>
                     <small className="text-xs font-extrabold uppercase tracking-wider">{copy.kinds[mission.kind]}</small>
                     <HelpText as="strong" className="text-lg leading-tight" help={mission.title} locale={locale} />
                     <span className="text-sm">{stamp ? <><AppIcon name="check" className="app-icon--glyph" /> {copy.stamped(dateFormat(locale, stamp))}</> : copy.pending}</span>
@@ -136,7 +136,7 @@ function MissionView({ mission, copy, locale }: { mission: Mission; copy: Copy; 
       {mission.notice && (
         <section className={panel} aria-labelledby={`${id}-notice`}>
           <h2 id={`${id}-notice`} className="m-0 text-xl">{copy.read}</h2>
-          <blockquote className="m-0 whitespace-pre-line rounded-2xl border-2 border-dashed border-edge p-3 leading-relaxed" lang={mission.language}>{mission.notice}</blockquote>
+          <blockquote className="m-0 whitespace-pre-line rounded-2xl ui-tile border-dashed p-3 leading-relaxed" lang={mission.language}>{mission.notice}</blockquote>
           <h3 className="m-0 text-base">{copy.questions}</h3>
           {(mission.questions ?? []).map((question, index) => (
             <fieldset key={index} className="m-0 grid gap-2 border-0 p-0">
@@ -166,7 +166,7 @@ function MissionView({ mission, copy, locale }: { mission: Mission; copy: Copy; 
             <strong>{copy.results}</strong>
             <ul className="m-0 grid list-none gap-2 p-0">
               {result.results.map((entry) => (
-                <li key={entry.id} className={`grid gap-0.5 rounded-2xl border-2 p-2.5 ${entry.passed ? "border-edge" : "border-dashed border-ink"}`} data-check={entry.id} data-passed={entry.passed}>
+                <li key={entry.id} className={`grid gap-0.5 rounded-2xl ui-tile p-2.5 ${entry.passed ? "" : "border-dashed"}`} data-check={entry.id} data-passed={entry.passed}>
                   <span className="font-bold">{entry.passed ? <AppIcon name="check" className="app-icon--glyph" /> : <AppIcon name="sparkle" className="app-icon--glyph" />} {copy.checks[entry.id]}: {entry.passed ? copy.passed : copy.failed}{detail(entry) ? ` · ${detail(entry)}` : ""}</span>
                   {!entry.passed && <span className="text-sm">{hint(entry)}</span>}
                 </li>
@@ -180,7 +180,7 @@ function MissionView({ mission, copy, locale }: { mission: Mission; copy: Copy; 
           </Suspense>
         )}
         {(result || stamp) && (
-          <details className="rounded-2xl border-2 border-edge p-3">
+          <details className="rounded-2xl ui-tile p-3">
             <summary className="cursor-pointer font-extrabold">{copy.model}</summary>
             <p className="mb-1 whitespace-pre-line leading-relaxed" lang={mission.language}>{mission.model}</p>
             <small>{copy.modelNote}</small>

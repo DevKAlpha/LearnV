@@ -52,7 +52,7 @@ export function CulturalCalendarCard() {
         <span className="grid size-16 place-items-center rounded-full border-2 border-ink bg-accent text-2xl font-black text-ink" lang="ko" aria-hidden="true">{lesson.hangul.slice(0, 1)}</span>
       </div>
       <p className="m-0 text-[0.95rem] leading-relaxed">{lesson.about[locale]}</p>
-      <details className="rounded-2xl border-2 border-current/25 p-3" onToggle={onToggle}>
+      <details className="rounded-2xl ui-tile p-3" onToggle={onToggle}>
         <summary className="min-h-11 cursor-pointer content-center font-extrabold">{copy.lesson}</summary>
         <ul className="m-0 mt-2 grid list-none gap-2 p-0">
           {lesson.phrases.map((phrase) => (

@@ -27,7 +27,7 @@ type Props = {
 export function AiConsent({ ai, copy }: { ai: ReturnType<typeof useAiFeedback>; copy: AiFeedbackCopy }) {
   const [checked, setChecked] = useState(false);
   return (
-    <div className="grid gap-2 rounded-2xl border-2 border-current/30 p-3" data-ai-consent>
+    <div className="grid gap-2 rounded-2xl ui-tile p-3" data-ai-consent>
       {ai.status?.consentOutdated && <p className="m-0 font-extrabold">{copy.outdated}</p>}
       {ai.withdrawn && <p className="m-0" role="status">{copy.withdrawn}</p>}
       <strong>{copy.consentTitle}</strong>
@@ -94,7 +94,7 @@ export function AiFeedbackPanel({ request, text, textLanguage }: Props) {
           <p className="m-0 leading-relaxed">{result.feedback.summary}</p>
           <ul className="m-0 grid list-none gap-2 p-0">
             {result.feedback.criteria.map((item) => (
-              <li key={item.id} className="grid gap-0.5 rounded-xl border-2 border-current/20 p-2">
+              <li key={item.id} className="grid gap-0.5 rounded-xl ui-tile p-2">
                 <span className="flex flex-wrap justify-between gap-2 font-extrabold"><span>{copy.criteria[item.id] ?? item.id}</span><span>{item.score} / {item.max}</span></span>
                 <span className="text-[0.95rem]">{item.comment}</span>
               </li>
@@ -108,7 +108,7 @@ export function AiFeedbackPanel({ request, text, textLanguage }: Props) {
               <strong>{copy.corrections}</strong>
               <ul className="m-0 grid list-none gap-2 p-0">
                 {result.feedback.corrections.map((item, index) => (
-                  <li key={`${item.original}-${index}`} className="grid gap-0.5 rounded-xl border-2 border-current/20 p-2">
+                  <li key={`${item.original}-${index}`} className="grid gap-0.5 rounded-xl ui-tile p-2">
                     <span><small className="font-extrabold">{copy.original}: </small><del lang={textLanguage}>{item.original}</del></span>
                     <span><small className="font-extrabold">{copy.suggestion}: </small><ins className="font-bold no-underline" lang={textLanguage}>{item.suggestion}</ins></span>
                     <span className="text-sm">{item.explanation}</span>

@@ -1,0 +1,45 @@
+/*
+ * The cut-out container's accent stroke (2026-12-14): the short line the journal cursor carries
+ * inside its left edge, drawn on panels (tiles inside panels do without it, so nested boxes stay
+ * calm). Edge, halo, rim and drop come from the --cutout tokens (tokens.css) in each
+ * container's own rule. Panels that already carry a coloured left edge (the hero, the language
+ * spaces) and the GKS sections drawn flat inside their disclosure are left out.
+ */
+:where(
+  .alert-card, .quote-card, .gks-daily-radar, .gks-pathway, .gks-progressive-stage,
+  .study-start-card, .language-study-hero, .objectives-drawer, .language-card,
+  .checklist-progress, .document-route__heading, .profile-score, .profile-fields, .profile-cycle,
+  .learning-journey, .learning-analysis, .study-support-drawer, .test-track-card, .interview-hero,
+  .interview-learning-bridge, .interview-video, .test-path-header, .question-stage,
+  .interview-chat-loading, .interview-chat, .result-hero, .production-review,
+  .test-exit-modal section, .written-simulator-hero, .written-stage, .written-result,
+  .reset-confirm-dialog, .app-guide-dialog, .section-tour__card, .story-masthead, .culture-entry,
+  .interview-preparation, .learning-restart, .library-dialog, .task-board-dialog,
+  .adaptive-resources, .home-plan-complete, .interview-practice-card, .interview-entry,
+  .written-entry, .coaching-card, .session-takeaway
+) {
+  position: relative;
+}
+:is(
+  .alert-card, .quote-card, .gks-daily-radar, .gks-pathway, .gks-progressive-stage,
+  .study-start-card, .language-study-hero, .objectives-drawer, .language-card,
+  .checklist-progress, .document-route__heading, .profile-score, .profile-fields, .profile-cycle,
+  .learning-journey, .learning-analysis, .study-support-drawer, .test-track-card, .interview-hero,
+  .interview-learning-bridge, .interview-video, .test-path-header, .question-stage,
+  .interview-chat-loading, .interview-chat, .result-hero, .production-review,
+  .test-exit-modal section, .written-simulator-hero, .written-stage, .written-result,
+  .reset-confirm-dialog, .app-guide-dialog, .section-tour__card, .story-masthead, .culture-entry,
+  .interview-preparation, .learning-restart, .library-dialog, .task-board-dialog,
+  .adaptive-resources, .home-plan-complete, .interview-practice-card, .interview-entry,
+  .written-entry, .coaching-card, .session-takeaway
+)::before {
+  content: "";
+  position: absolute;
+  top: 22px;
+  left: 6px;
+  width: 3px;
+  height: min(40%, 56px);
+  border-radius: var(--radius-pill);
+  background: var(--cutout-accent);
+  pointer-events: none;
+}

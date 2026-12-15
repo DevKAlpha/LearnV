@@ -70,12 +70,12 @@
   margin-top: 28px;
   overflow: hidden;
   padding: 20px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--cutout-edge);
   border-radius: 31px;
   background:
     radial-gradient(circle at 90% 7%, rgba(255, 213, 38, 0.72), transparent 33%),
     linear-gradient(145deg, rgba(255,255,255,0.83), rgba(255,238,244,0.58));
-  box-shadow: var(--glass-highlight), 7px 8px 0 var(--ink), 0 22px 44px rgba(42,43,43,0.13);
+  box-shadow: var(--cutout);
 }
 .interview-entry h2 { max-width: 450px; margin: 8px 0; font-family: var(--font-display); font-size: clamp(1.45rem, 6vw, 2rem); letter-spacing: -0.055em; line-height: 0.96; }
 .interview-entry p { margin: 0; color: var(--muted); font-size: var(--text-xs); font-weight: 700; line-height: 1.5; }
@@ -102,12 +102,12 @@
   margin-top: 28px;
   overflow: hidden;
   padding: 18px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--cutout-edge);
   border-radius: 30px;
   background:
     radial-gradient(circle at 92% 4%, rgba(166,99,194,0.2), transparent 34%),
     linear-gradient(145deg, rgba(255,255,255,0.86), rgba(235,213,244,0.62));
-  box-shadow: var(--glass-highlight), 7px 8px 0 var(--ink), 0 20px 38px rgba(76,43,89,0.14);
+  box-shadow: var(--cutout);
 }
 .written-entry h2 { max-width: 510px; margin: 8px 0; font-size: clamp(1.45rem, 6vw, 2rem); }
 .written-entry p { margin: 0; color: var(--muted); font-size: var(--text-xs); font-weight: 700; line-height: 1.55; }

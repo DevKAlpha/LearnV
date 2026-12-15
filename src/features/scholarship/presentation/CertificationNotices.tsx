@@ -56,7 +56,7 @@ export function CertificationNotices(): ReactElement | null {
           const band = topScoreBand(notice.opportunityId);
           const dates = [notice.testDate && copy.test(date(notice.testDate)), notice.resultsDate && copy.results(date(notice.resultsDate))].filter(Boolean);
           return (
-            <li key={notice.id} className="grid gap-1.5 rounded-2xl border-2 border-edge bg-cream p-3" data-certification-notice={notice.id}>
+            <li key={notice.id} className="grid gap-1.5 rounded-2xl ui-tile bg-cream p-3" data-certification-notice={notice.id}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-extrabold uppercase tracking-wider">{copy.kinds[notice.kind]}</span>
                 <span className="text-xs font-extrabold">{copy.daysLeft(notice.daysLeft)}</span>

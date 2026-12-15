@@ -49,7 +49,7 @@ export function SpeechCheck({ language, model, stageId, onResult }: Props) {
   };
 
   return (
-    <section className="grid gap-2.5 rounded-2xl border-2 border-edge bg-paper p-3.5 text-left text-fg" aria-labelledby={`${stageId}-speech-check`}>
+    <section className="grid gap-2.5 rounded-2xl ui-tile bg-paper p-3.5 text-left text-fg" aria-labelledby={`${stageId}-speech-check`}>
       <strong id={`${stageId}-speech-check`}>{copy.title}</strong>
       <p className="m-0 text-[0.95rem]">{copy.intro}</p>
       {!available ? <p className="m-0 text-sm">{copy.unavailable}</p> : (

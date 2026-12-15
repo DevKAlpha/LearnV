@@ -62,6 +62,7 @@
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   :is(.study-language-space, .language-card, .test-track-card):hover {
     transform: translateY(-2px);
+    box-shadow: var(--cutout-lift);
   }
   .test-map-node:hover { transform: none; }
   .test-map-node:not(.test-map-node--locked):hover .test-node-core > .app-icon {

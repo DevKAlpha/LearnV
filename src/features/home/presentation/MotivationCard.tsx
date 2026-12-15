@@ -78,7 +78,7 @@ export function MotivationCard({ journey, planComplete }: { journey: LearningJou
         <small>{weekly.done ? copy.challenges.done : copy.challenges.ends(dateFormat.format(new Date(`${weekly.week.end}T12:00:00Z`)))}</small>
       </div>
       {seasonal && (
-        <div className="grid gap-1 rounded-2xl border-2 border-dashed border-edge p-3" data-seasonal-challenge={seasonal.festival}>
+        <div className="grid gap-1 rounded-2xl ui-tile border-dashed p-3" data-seasonal-challenge={seasonal.festival}>
           <strong>{seasonal.done ? copy.challenges.seasonalDone(festivalName(seasonal.festival)) : copy.challenges.seasonal(festivalName(seasonal.festival), seasonal.target)}</strong>
           <span>{copy.challenges.progress(seasonal.value, seasonal.target)}</span>
         </div>

@@ -44,11 +44,10 @@
 :root .app-shell--storybook .hero-grid {
   gap: 28px;
   padding: 32px;
-  border: 2px solid var(--story-edge);
+  border: 2px solid var(--cutout-edge);
   border-left: 8px solid var(--purple);
   border-radius: 5px 28px 5px 5px;
   background: var(--paper);
-  box-shadow: var(--story-shadow);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -73,15 +72,17 @@
 .app-shell--storybook .story-cover .orbit-chip--left { top: 50px; left: -1px; }
 .app-shell--storybook :is(.study-start-card, .learning-journey, .document-route, .language-study-hero, .test-path-header, .profile-score, .gks-daily-radar) {
   border-radius: 7px 24px 24px 7px;
+}
+.app-shell--storybook .document-route {
   box-shadow: var(--story-shadow);
 }
-.app-shell--storybook :is(.study-language-space, .resource-card, .document-stage, .gks-pathway, .interview-entry, .written-entry) { border-radius: 10px 20px 20px 10px; box-shadow: var(--story-shadow); }
+.app-shell--storybook :is(.study-language-space, .resource-card, .document-stage, .gks-pathway, .interview-entry, .written-entry) { border-radius: 10px 20px 20px 10px; }
 .app-shell--storybook .study-language-space { border-left-width: 5px; }
 .app-shell--storybook .study-language-space--en { border-left-color: var(--orange); }
 .app-shell--storybook .study-language-space--ko { border-left-color: var(--purple); }
 .app-shell--storybook .resource-card { border-top: 3px solid var(--story-edge); }
 .app-shell--storybook .task-card--priority { border-left: 5px solid var(--purple); }
-.app-shell--storybook .test-skill-header { border-radius: 5px 18px 18px 5px; border-left: 4px solid var(--test-accent); box-shadow: var(--story-shadow); }
+.app-shell--storybook .test-skill-header { border-radius: 5px 18px 18px 5px; border-left: 4px solid var(--test-accent); }
 /* Paper surfaces replace the most expensive always-composited glass, not its identity. */
 :root .app-shell--storybook .bottom-nav { border-radius: 15px; background: var(--paper); box-shadow: 0 5px 16px rgba(40,22,32,.12); will-change: auto; }
 :root .app-shell--storybook .bottom-nav::before,
@@ -142,7 +143,7 @@
 .story-cover__footer > div:first-child { min-width: 0; }
 .story-shelf { margin: 32px 0; }
 .story-shelf__grid { display: grid; gap: 20px; margin-top: 18px; }
-.story-volume { --volume-accent: var(--orange); display: grid; grid-template-columns: 42% minmax(0,1fr); min-width: 0; overflow: hidden; border: 2px solid var(--story-edge); border-left: 7px solid var(--volume-accent); border-radius: 3px 18px 3px 3px; color: inherit; background: var(--paper); box-shadow: var(--story-shadow); text-decoration: none; }
+.story-volume { --volume-accent: var(--orange); display: grid; grid-template-columns: 42% minmax(0,1fr); min-width: 0; overflow: hidden; border: 2px solid var(--cutout-edge); border-left: 7px solid var(--volume-accent); border-radius: 3px 18px 3px 3px; color: inherit; background: var(--paper); box-shadow: var(--cutout-sm); text-decoration: none; }
 .story-volume--ko { --volume-accent: var(--purple); }
 .story-volume__art { position: relative; min-height: 200px; border-right: 2px solid var(--story-edge); }
 .story-volume__art .scene-art { height: 100%; object-position: 42% center; }
@@ -154,7 +155,7 @@
 .story-volume__copy > b { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; border-top: 1px solid var(--story-edge); padding-top: 10px; font-size: 12px; }
 .story-volume__copy i { font-size: 20px; font-style: normal; color: color-mix(in srgb, var(--volume-accent) 75%, var(--fg)); }
 :root .app-shell--storybook .story-volume:focus-visible { outline: 3px solid var(--story-ink); outline-offset: 5px; }
-.app-shell--storybook .page .story-masthead { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; align-items: center; padding: 18px; border: 2px solid var(--story-edge); border-radius: 3px 26px 3px 3px; background: var(--paper); box-shadow: var(--story-shadow); }
+.app-shell--storybook .page .story-masthead { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; align-items: center; padding: 18px; border: 2px solid var(--cutout-edge); border-radius: 3px 26px 3px 3px; background: var(--paper); box-shadow: var(--cutout); }
 .story-masthead__copy { position: relative; min-width: 0; text-align: left; }
 .app-shell--storybook .story-masthead h1 { margin-block: 10px; font-size: clamp(1.9rem,4.2vw,2.8rem); padding-right: 0; }
 .story-masthead__art { position: relative; min-width: 0; height: 140px; overflow: hidden; border: 2px solid #493446; border-radius: 3px 22px 3px 22px; background: #dccce0; }
@@ -187,7 +188,7 @@
 .app-shell--storybook .study-practice-labs__grid :is(.written-entry,.interview-entry) > a { margin-top: auto; }
 .app-shell--storybook .page--dossier .document-route { border-radius: 3px; background: var(--paper); }
 .app-shell--storybook .document-stage { border-radius: 3px 14px 3px 3px; }
-.app-shell--storybook .profile-fields { border: 1px solid var(--story-edge); padding: 12px; background: var(--paper); }
+.app-shell--storybook .profile-fields { border: 1.5px solid var(--cutout-edge); padding: 12px; background: var(--paper); }
 /* Remove asymmetric legacy padding: the 72×82 viewBox is centred inside a square. */
 :root .app-shell--storybook :is(.brand-mark,.mobile-brand__mark) { display: grid; place-items: center; padding: 0; }
 :root .app-shell--storybook .brand-mark .brand-tulip { width: 28px; height: 34px; margin: 0; transform: none; }

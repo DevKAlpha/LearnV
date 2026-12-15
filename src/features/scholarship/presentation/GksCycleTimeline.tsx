@@ -42,7 +42,7 @@ export function GksCycleTimeline() {
             const current = milestone.phase === cycle.phase;
             const past = milestone.end < cycle.today && !current;
             return (
-              <li key={milestone.phase} aria-current={current ? "step" : undefined} className={`grid gap-0.5 rounded-2xl border-2 px-3 py-1.5 ${current ? "border-ink bg-accent text-ink" : past ? "border-current/20 opacity-70" : "border-current/30"}`}>
+              <li key={milestone.phase} aria-current={current ? "step" : undefined} className={`grid gap-0.5 rounded-2xl ui-tile px-3 py-1.5 ${current ? "bg-accent text-ink" : past ? "opacity-70" : ""}`}>
                 <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <strong>{copy.phases[milestone.phase].title}{current ? ` · ${copy.here}` : ""}</strong>
                   <small>{format(milestone.start)} – {format(milestone.end)} · {milestone.estimated ? copy.estimated : copy.confirmed}</small>
