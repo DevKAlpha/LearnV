@@ -11,7 +11,7 @@ export function RadarSourceStatus({ checks, checkedAt }: { checks: readonly GksS
   return (
     <ul className="m-0 grid list-none gap-1.5 p-0">
       {checks.map((check) => (
-        <li key={check.id} className="flex flex-wrap items-baseline justify-between gap-x-3 rounded-xl border border-current/25 px-3 py-2">
+        <li key={check.id} className="flex flex-wrap items-baseline justify-between gap-x-3 rounded-xl ui-tile px-3 py-2">
           <span>{sources.find((source) => source.id === check.id)?.title ?? check.id}</span>
           <strong>{check.changed ? copy.changed : check.ok ? copy.ok : copy.failed} · {checkedAt}</strong>
         </li>

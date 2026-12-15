@@ -34,7 +34,7 @@ export function OrderExercise({ record, onDraft, locked, copy, labelId }: Exerci
   return (
     <div className="grid gap-3">
       <p className="m-0 text-sm">{copy.orderHelp}</p>
-      <section className="order-rail grid gap-2 rounded-2xl border-2 border-edge bg-paper p-3" aria-label={copy.orderSentence}>
+      <section className="order-rail grid gap-2 rounded-2xl ui-tile bg-paper p-3" aria-label={copy.orderSentence}>
         <strong className="text-sm">{copy.orderSentence}</strong>
         {placed.length === 0 ? (
           <>

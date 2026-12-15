@@ -49,7 +49,7 @@ export function SocraticTutorPanel({ mode, language, task, draft, steps }: Props
         <p className="m-0 text-[0.95rem] leading-relaxed">{copy.intro}</p>
       </div>
       {step && (
-        <div className="grid gap-2 rounded-2xl border-2 border-dashed border-edge p-3" data-ladder-focus={step.focus} data-ladder-level={step.level}>
+        <div className="grid gap-2 rounded-2xl ui-tile border-dashed p-3" data-ladder-focus={step.focus} data-ladder-level={step.level}>
           <small className="font-extrabold uppercase tracking-wider">{copy.guided} · {copy.levels[step.level]}</small>
           <p className="m-0 font-bold leading-relaxed" aria-live="polite">{step.level === "open" ? copy.ladder[step.focus].open : step.level === "locate" ? copy.ladder[step.focus].locate(step.items ?? []) : copy.ladder[step.focus].rule}</p>
           {level < steps.length - 1
@@ -88,7 +88,7 @@ function AiTutor({ context }: { context: TutorContext }) {
           {tutor.dialogue.length > 0 && (
             <ol className="m-0 grid list-none gap-2 p-0" aria-label={copy.title}>
               {tutor.dialogue.map((entry, index) => (
-                <li key={index} className={`grid gap-1 rounded-2xl border-2 p-2.5 ${entry.role === "tutor" ? "border-edge bg-cream" : "border-current/25 bg-paper"}`} data-tutor-entry={entry.role}>
+                <li key={index} className={`grid gap-1 rounded-2xl ui-tile p-2.5 ${entry.role === "tutor" ? "bg-cream" : "bg-paper"}`} data-tutor-entry={entry.role}>
                   <small className="font-extrabold">{entry.role === "tutor" ? copy.tutor : copy.you}</small>
                   {entry.quote && <span className="text-sm"><small className="font-extrabold">{copy.quote}: </small><q lang={context.language}>{entry.quote}</q></span>}
                   <span>{entry.text}</span>

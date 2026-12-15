@@ -76,7 +76,7 @@ export function MasteryMap({ language }: { language: TestLanguage }) {
       ) : totals.mastered + totals.learning > 0 && <p className="m-0 text-sm">{copy.nothingFades}</p>}
       <div className="grid gap-2">
         {map.map((skill) => (
-          <details key={skill.skill} className="rounded-2xl border-2 border-edge p-3" open={skill.counts.fading > 0} data-mastery-skill={skill.skill}>
+          <details key={skill.skill} className="rounded-2xl ui-tile p-3" open={skill.counts.fading > 0} data-mastery-skill={skill.skill}>
             <summary className="cursor-pointer py-2 font-extrabold">
               {app.analysis.skillLabels[skill.skill]} <small className="font-normal">· {copy.counts(skill.counts)}</small>
             </summary>
