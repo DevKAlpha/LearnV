@@ -7,7 +7,7 @@
 /* Plan: goal and exam mode. */
 .cycle-goals { display: grid; gap: 10px; margin: 18px 0 0; padding: 0; border: 0; }
 .cycle-goals legend { margin-bottom: 10px; font-weight: 900; }
-.cycle-goals__options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.cycle-goals__options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cutout-gap-sm); }
 .cycle-goal {
   position: relative;
   display: grid;

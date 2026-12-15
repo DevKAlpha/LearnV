@@ -9,7 +9,7 @@ export function RadarSourceStatus({ checks, checkedAt }: { checks: readonly GksS
   const { locale } = useI18n();
   const copy = gksProfileCopy[locale].radar;
   return (
-    <ul className="m-0 grid list-none gap-1.5 p-0">
+    <ul className="m-0 grid list-none gap-(--cutout-gap-sm) p-0">
       {checks.map((check) => (
         <li key={check.id} className="flex flex-wrap items-baseline justify-between gap-x-3 rounded-xl ui-tile px-3 py-2">
           <span>{sources.find((source) => source.id === check.id)?.title ?? check.id}</span>

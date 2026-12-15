@@ -71,7 +71,7 @@
    instead of one long column. The masthead, the readiness bar and the credit keep the full width;
    the DOM order, and so keyboard and screen-reader order, does not change. */
 @media (min-width: 1100px) {
-  :root .app-shell.app-shell--storybook .page.profile-page:not(.test-session-page) { display: block; columns: 2; column-gap: clamp(20px, 2vw, 32px); }
+  :root .app-shell.app-shell--storybook .page.profile-page:not(.test-session-page) { display: block; columns: 2; column-gap: var(--section-gap); }
   :root .app-shell.app-shell--storybook .page.profile-page:not(.test-session-page) > * { break-inside: avoid; margin-block: 0 var(--section-gap); }
   /* A full-width block after the columns takes its gap above: margins at a column's end are dropped. */
   :root .app-shell.app-shell--storybook .page.profile-page > .profile-credit { margin-top: var(--section-gap); }

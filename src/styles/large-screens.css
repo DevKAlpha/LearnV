@@ -22,7 +22,7 @@
    stretches to its neighbour and keeps its content at the top. The masthead, the shelf and the rest keep
    the full width. */
 @media (min-width: 1100px) {
-  :root .app-shell.app-shell--storybook .page.page--home { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--section-gap) clamp(20px, 2vw, 36px); }
+  :root .app-shell.app-shell--storybook .page.page--home { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--section-gap); }
   :root .app-shell.app-shell--storybook .page.page--home > * { grid-column: 1 / -1; margin-block: 0; }
   :root .app-shell.app-shell--storybook .page.page--home > :is(.home-today, .ui-panel, [data-home-slot]) { grid-column: auto; align-content: start; }
   :root .app-shell.app-shell--storybook .page.page--home > :is([data-gks-cycle-card], [data-certification-notice-card]) { grid-column: 1 / -1; }
