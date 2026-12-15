@@ -216,19 +216,23 @@ axe comprueba `color-contrast` en las 15 rutas y en los dos temas. Donde axe no 
 ## Elevation & Depth
 
 La profundidad viene de la tinta, no de la luz.
-- Las superficies son planas en reposo, con borde de tinta.
-- Al elevarse, ganan una sombra desplazada dura (copia sólida desplazada, sin desenfoque).
+- Todo recuadro que contiene información está recortado del diario como el puntero (historia 64): borde de tinta, halo claro por fuera, un filo fino alrededor del halo y la sombra de tinta desplazada detrás. No quedan contenedores planos (2026-12-14, a petición del responsable).
+- Al elevarse, la sombra desplazada crece (copia sólida, sin desenfoque).
 - El cristal esmerilado existe, pero solo en el chrome flotante pequeño: navegación inferior, disparadores flotantes y diálogos. Nunca en tarjetas ni en superficies grandes que se desplazan.
 
 ### Shadow Vocabulary
-- **Ink pop** (`box-shadow: 7px 8px 0 #0c0610` de noche, `4px 5px 0 rgba(88, 48, 27, 0.18)` de día): portadas, tarjetas destacadas y el tomo activo.
-- **Story edge** (`box-shadow: 4px 5px 0 color-mix(in srgb, var(--story-ink) 32%, transparent)`): paneles del libro y escenas.
-- **Hover lift** (`box-shadow: 3px 4px 0 var(--ink)` con `translateY(-2px)`): tarjetas de tarea y enlaces de acción, solo con `hover: hover`.
+- **Cut-out** (`var(--cutout)` en paneles, `var(--cutout-sm)` en tarjetas, filas y opciones dentro de ellos; `--cutout-lift` y `--cutout-sm-lift` al pasar el ratón): borde `--cutout-edge` (la tinta en los dos temas), halo `--cutout-halo` (5 px en paneles y 3 px en tarjetas; papel de día, Night Text al 86 % de noche), filo `--cutout-rim` y sombra `--cutout-drop` desplazada 7×8 px (4×5 px en tarjetas). Los tokens viven en `tokens.css` y los valores de noche en el bloque del tema oscuro de `app.css`; ninguna regla de tema repinta el borde ni la sombra de un contenedor.
+- **Trazo de acento**: la línea corta que el puntero lleva junto a su borde izquierdo (3 px, a 6 px del borde y 22 px de la parte de arriba, hasta 56 px de alto), en `--cutout-accent` (marca de día, oro de noche). Solo en paneles, nunca en las tarjetas que contienen (`styles/cutout.css` y `ui-panel`). Los paneles que ya llevan un borde izquierdo de color (portada, espacios de idioma) no lo repiten.
+- **Ink pop** (`box-shadow: 7px 8px 0 #0c0610` de noche, `4px 5px 0 rgba(88, 48, 27, 0.18)` de día): botones y piezas destacadas que no son contenedores.
+- **Story edge** (`box-shadow: 4px 5px 0 color-mix(in srgb, var(--story-ink) 32%, transparent)`): escenas e ilustraciones del libro.
+- **Hover lift** (`translateY(-2px)` con la variante `-lift` del recorte en contenedores, o `box-shadow: 3px 4px 0 var(--ink)` en enlaces de acción): solo con `hover: hover`.
 - **Sticker** (`box-shadow: 2px 2px 0 var(--ink)`): pegatinas y fichas pequeñas.
 - **Floating glass** (`backdrop-filter: blur(24px) saturate(1.35)`; noche 16px, día 12px): solo en el chrome flotante.
 
 ### Named Rules
 **The Ink Shadows Lead Rule.** La profundidad se dibuja con sombras desplazadas y bordes de tinta. El desenfoque queda reservado a piezas pequeñas y fijas; si una superficie se desplaza o es grande, lleva un relleno sólido o translúcido sin blur.
+
+**The Cut-out Rule.** Un recuadro con información (panel, tarjeta, fila de tarea, ficha, opción de respuesta) es un recorte: `ui-panel` o `ui-tile` en componentes de utilidades, `var(--cutout)` o `var(--cutout-sm)` en las hojas heredadas. Los controles (botones, chips, campos), las pegatinas y las burbujas de diálogo no se recortan. El borde discontinuo conserva su significado (bloqueado, vacío, superficie de ejercicio) y se recorta igual. Los estados se marcan con el relleno, el discontinuo o un anillo de foco, no quitando el recorte.
 
 **The Press Rule.** Todo lo pulsable se hunde al tocarlo (`scale(0.97)`) y se eleva al pasar el ratón solo en dispositivos con `hover`.
 
@@ -239,7 +243,7 @@ Formas grandes, redondas y algo artesanas:
 - Píldoras completas para chips, contadores y botones secundarios.
 - Las pegatinas tienen un radio irregular (`999px 700px 999px 800px`) y giran −1,5°, como pegadas a mano.
 - Los paneles del libro alternan esquinas (`3px 22px 3px 3px`), como páginas.
-- Los bordes son de tinta de 1–2 px. De noche, el borde fuerte es Night Text translúcido.
+- Los bordes son de tinta de 1–2 px. En los contenedores la tinta se mantiene de noche y la separa del fondo el halo claro del recorte; en los controles, el borde fuerte de noche es Night Text translúcido.
 
 ## Components
 
@@ -256,8 +260,9 @@ Formas grandes, redondas y algo artesanas:
 ### Cards / Containers
 - **Corner Style:** 21–24 px.
 - **Background:** Journal Page o Ink-Plum Card.
-- **Shadow Strategy:** plana en reposo y Hover lift en tarjetas interactivas (ver Elevation).
-- **Border:** tinta de 1,5–2 px.
+- **Shadow Strategy:** recortada (Cut-out) en reposo: `--cutout` en paneles y `--cutout-sm` en lo que va dentro; las interactivas suben a la variante `-lift` (ver Elevation).
+- **Border:** tinta de 1,5–2 px (`--cutout-edge`), continua o discontinua según el significado.
+- **Accent:** trazo corto junto al borde izquierdo, solo en paneles.
 - **Internal Padding:** `clamp(16px, 4vw, 28px)` en paneles y 6–12 px en filas de tarea.
 
 ### Inputs / Fields
@@ -282,7 +287,7 @@ Cada ítem de práctica lleva su tipo (icono y nombre) como primer chip, teñido
 
 ### Do:
 - **Do** usar los alias semánticos (`--color-*`, `--fg`, `--edge`) y las utilidades `text-fg` y `border-edge` para que ambos temas funcionen sin overrides.
-- **Do** dibujar la profundidad con bordes de tinta y sombras desplazadas (Ink pop, Story edge, Hover lift).
+- **Do** dibujar la profundidad con bordes de tinta y sombras desplazadas (Cut-out, Ink pop, Story edge, Hover lift).
 - **Do** mantener las ilustraciones como SVG planos, originales y con contorno de tinta, con `viewBox`, sin texto, imágenes ni filtros, con un máximo de 12 KB por archivo. Las seis escenas de ruta suman menos de 36 KB y las tres de hito, menos de 10,5 KB (presupuestos subidos el 2026-12-06 para el pase de calidad).
 - **Do** dar profundidad a las ilustraciones sin colores nuevos: sombra plana con la tinta de la propia escena a baja opacidad (10–20 %), brillos en blanco o en el color más claro de la escena, sombras de contacto bajo los objetos y detalle secundario con trazos más finos (2026-12-06).
 - **Do** usar un único sistema de iconos (`AppIcon`: rejilla de 24, trazo 1,9, sin overrides de trazo por componente) para la interfaz. Las flechas, checks y cruces dentro de texto usan `AppIcon` con `app-icon--glyph` (caja de 1,15 em y trazo 2,4, el peso de Manrope en negrita). Un ornamento tipográfico (✦, ◆, ⌁) solo va dentro de un elemento con `aria-hidden` (`icon-glyphs.test.ts`).
@@ -290,7 +295,7 @@ Cada ítem de práctica lleva su tipo (icono y nombre) como primer chip, teñido
 - **Do** respetar el movimiento reducido con alternativas que conserven el cambio de estado: cada transición que mueve algo lleva justo detrás su gemela en `@media (prefers-reduced-motion: reduce)`, solo con color, opacidad y sombra (`reduced-motion.test.ts`).
 - **Do** poner los `:hover` dentro de `@media (hover: hover)` (`hover-guard.test.ts`).
 - **Do** poner el movimiento decorativo de una pantalla en su propia hoja, entera dentro de `RICH_MOTION_QUERY`, con animaciones finitas (como máximo 1.600 ms y tres repeticiones) solo de `transform`, `opacity` y `clip-path`. La opacidad solo se aplica a capas decorativas, el estado previo depende de un atributo que pone JavaScript y nunca se usa `will-change` (`learning-path-motion.css`, `learning-path-motion.test.ts`, 2026-12-09).
-- **Do** construir botones, chips, paneles y campos con `ui-btn`, `ui-chip`, `ui-panel` y `ui-field` (`styles/tailwind-primitives.css`), con tamaño y color en cada uso.
+- **Do** construir botones, chips, paneles, tarjetas internas y campos con `ui-btn`, `ui-chip`, `ui-panel`, `ui-tile` y `ui-field` (`styles/tailwind-primitives.css`), con tamaño y color en cada uso. `ui-tile` pone solo el recorte; el radio, el relleno y el padding van en la llamada.
 - **Do** dar 44 px a todo control con `pointer: coarse` (`touch.css` o `pointer-coarse:`) y 24 px con cualquier puntero a los enlaces que van solos en su línea; la matriz de dispositivos lo exige (`DEVICES` estricto por defecto).
 - **Do** respetar la safe area en todo lo fijo: `max(relleno, env(safe-area-inset-*))` (patrón `--layer-pad` en las capas modales).
 - **Do** dejar que pantallas pequeñas, en horizontal, de tablet y grandes ganen espacio sin cambiar de concepto (`small-screens.css`, `large-screens.css`); el chrome en px no escala.
