@@ -88,15 +88,17 @@
   .written-entry, .written-simulator-hero, .written-stage, .written-result,
   .interview-learning-bridge, .material-language-picker, .source-list a, .cycle-status
 ) {
-  border-color: var(--glass-border);
   background: linear-gradient(145deg, rgba(255, 253, 248, 0.92), rgba(255, 245, 225, 0.72));
-  box-shadow: var(--glass-highlight), var(--light-glass-shadow);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
+:root[data-theme="light"] :is(.material-language-picker, .source-list a, .cycle-status) {
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--light-glass-shadow);
+}
+
 :root[data-theme="light"] .hero-grid {
-  border-color: rgba(150, 95, 49, 0.36);
   border-left-color: rgba(150, 95, 49, 0.55);
   background: linear-gradient(135deg, #fffefa, #fff5dc);
 }
@@ -119,14 +121,21 @@
   .resource-task, .language-study-jump-nav, .interview-practice-card textarea,
   .interview-practice-card details
 ) {
-  border-color: var(--glass-border);
   background: rgba(255, 253, 248, 0.8);
+}
+
+:root[data-theme="light"] :is(
+  .test-path-score, .test-stat-row span, .session-topbar > a, .question-meta span,
+  .writing-response textarea, .production-review blockquote,
+  .written-stage--writing textarea, .written-result__breakdown span,
+  .language-study-jump-nav, .interview-practice-card textarea
+) {
+  border-color: var(--glass-border);
   box-shadow: var(--glass-highlight);
 }
 
 :root[data-theme="light"] .task-card--priority {
   background: linear-gradient(135deg, #fffdf8, #fff0cc);
-  box-shadow: var(--glass-highlight), var(--light-glass-shadow);
 }
 :root[data-theme="light"] :is(.task-content .task-content__priority, .section-tour__meta) {
   color: var(--cobalt);
@@ -147,23 +156,17 @@
 :root[data-theme="light"] .learning-recommendation > div > span { color: #ffe2a1; }
 
 :root[data-theme="light"] .gks-daily-radar {
-  border-color: rgba(166, 84, 48, 0.36);
   background: linear-gradient(135deg, #ffe7db, #fff5dc 68%, #fffdf8);
-  box-shadow: var(--glass-highlight), var(--light-glass-shadow);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
 :root[data-theme="light"] :is(.alert-card, .profile-score, .profile-score--result) {
-  border-color: rgba(166, 84, 48, 0.36);
   background: linear-gradient(135deg, #ffe6cc, #fff2c4);
-  box-shadow: var(--glass-highlight), var(--light-glass-shadow);
 }
 
 :root[data-theme="light"] :is(.study-feature, .study-start-card, .interview-hero) {
-  border-color: rgba(166, 84, 48, 0.35);
   background: linear-gradient(135deg, #fff2bc, #ffe1b8 58%, #ffd4c4);
-  box-shadow: var(--glass-highlight), var(--light-glass-shadow);
   color: var(--ink);
 }
 
@@ -186,8 +189,6 @@
 :root[data-theme="light"] :is(
   .study-language-space, .language-study-hero, .test-track-card, .language-card
 ) {
-  border-color: rgba(150, 95, 49, 0.36);
-  box-shadow: var(--glass-highlight), var(--light-glass-shadow);
   color: var(--ink);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -261,9 +262,7 @@
 
 
 :root[data-theme="light"] :is(.interview-chat, .app-guide-dialog, .reset-confirm-dialog, .section-tour__card) {
-  border-color: rgba(150, 95, 49, 0.35);
   background: linear-gradient(145deg, rgba(255, 253, 248, 0.97), rgba(255, 244, 223, 0.96));
-  box-shadow: var(--glass-highlight), 0 22px 54px rgba(102, 62, 28, 0.2);
   -webkit-backdrop-filter: var(--theme-glass-filter);
   backdrop-filter: var(--theme-glass-filter);
 }
@@ -274,8 +273,14 @@
   .interview-chat__action-plan li, .interview-chat__formula li, .interview-chat__notice,
   .interview-chat__composer textarea, .interview-learning-bridge, .interview-chat__study-bridge
 ) {
-  border-color: var(--glass-border);
   background: rgba(255, 253, 248, 0.8);
+}
+:root[data-theme="light"] :is(
+  .interview-chat__header, .interview-chat__language, .interview-chat__status,
+  .interview-chat__composer, .interview-chat__message, .interview-chat__notice,
+  .interview-chat__composer textarea
+) {
+  border-color: var(--glass-border);
 }
 :root[data-theme="light"] .interview-chat__message--candidate { background: #fff0cc; }
 :root[data-theme="light"] .interview-chat__message--coach { background: #ffe7db; }

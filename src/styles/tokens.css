@@ -67,3 +67,26 @@
   --color-danger: var(--hot-pink);
   --color-success: var(--green);
 }
+
+/*
+ * The cut-out container (2026-12-14, owner request): every box that holds information is drawn
+ * like the journal cursor (story 64), as if cut out of the page with scissors:
+ * - an ink edge (`--cutout-edge`);
+ * - a light halo outside it, the margin of a die-cut sticker (`--cutout-halo`);
+ * - a hairline rim around the halo (`--cutout-rim`);
+ * - the journal's offset ink shadow behind it all (`--cutout-drop`);
+ * - on panels, the cursor's short accent stroke inside the left edge (cutout.css).
+ * Panels use `--cutout`; cards inside them, rows and options use `--cutout-sm`; the `-lift`
+ * variants are the hover state. The night values live in the dark theme block (app.css).
+ */
+:root {
+  --cutout-edge: var(--ink);
+  --cutout-halo: var(--paper);
+  --cutout-rim: color-mix(in srgb, var(--ink) 26%, transparent);
+  --cutout-drop: color-mix(in srgb, var(--ink) 22%, transparent);
+  --cutout-accent: var(--color-brand);
+  --cutout: 0 0 0 5px var(--cutout-halo), 0 0 0 6.5px var(--cutout-rim), 7px 8px 0 6.5px var(--cutout-drop);
+  --cutout-lift: 0 0 0 5px var(--cutout-halo), 0 0 0 6.5px var(--cutout-rim), 9px 11px 0 6.5px var(--cutout-drop);
+  --cutout-sm: 0 0 0 3px var(--cutout-halo), 0 0 0 4px var(--cutout-rim), 4px 5px 0 4px var(--cutout-drop);
+  --cutout-sm-lift: 0 0 0 3px var(--cutout-halo), 0 0 0 4px var(--cutout-rim), 6px 8px 0 4px var(--cutout-drop);
+}

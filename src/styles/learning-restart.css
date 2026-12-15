@@ -1,5 +1,5 @@
 /* Story 57: bounded, route-loaded refresher. Reuse the tulip palette and SVGs. */
-.learning-restart { --restart-accent: var(--purple); display: flex; flex-direction: column; min-width: 0; padding: 16px; border: 2px solid var(--story-edge); border-radius: 30px; background: linear-gradient(145deg,color-mix(in srgb,var(--restart-accent) 16%,var(--paper)),var(--paper)); color: var(--story-ink); box-shadow: var(--story-shadow); }
+.learning-restart { --restart-accent: var(--purple); display: flex; flex-direction: column; min-width: 0; padding: 16px; border: 2px solid var(--cutout-edge); border-radius: 30px; background: linear-gradient(145deg,color-mix(in srgb,var(--restart-accent) 16%,var(--paper)),var(--paper)); color: var(--story-ink); box-shadow: var(--cutout); }
 .learning-restart--ko { --restart-accent: var(--green); }
 .learning-restart.is-open { grid-column: 1 / -1; }
 .learning-restart__cover { display: grid; grid-template-columns: minmax(0,1fr) 96px; align-items: center; gap: 12px; min-height: 110px; }
@@ -26,14 +26,14 @@
 .learning-restart .learning-restart__scope { margin: 16px 0 0; color: var(--muted); font-size: .8rem; }
 .learning-restart__body { margin-top: 24px; padding-top: 24px; border-top: 2px solid var(--story-edge); }
 .learning-restart__body > .learning-restart__scope:first-child { margin: 0 0 18px; }
-.learning-restart__method { padding: 18px; border: 1px solid var(--story-edge); background: color-mix(in srgb,var(--restart-accent) 6%,var(--paper)); }
+.learning-restart__method { padding: 18px; border: 1.5px solid var(--cutout-edge); background: color-mix(in srgb,var(--restart-accent) 6%,var(--paper)); box-shadow: var(--cutout-sm); }
 .learning-restart__method ol { padding-left: 22px; margin: 0; }
 .learning-restart__method li { padding-left: 5px; margin: 10px 0; line-height: 1.65; }
 .learning-restart__lessons { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 24px 0; }
 .learning-restart__lessons button { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 12px; background: var(--paper); color: var(--story-ink); border: 1px solid var(--story-edge); border-radius: 4px; font: inherit; font-size: .8rem; text-align: left; cursor: pointer; }
 .learning-restart__lessons [aria-current="step"] { border: 2px solid var(--story-ink); background: color-mix(in srgb,var(--restart-accent) 12%,var(--paper)); }
 .learning-restart__lessons b { flex-shrink: 0; font-size: 1.1rem; }
-.learning-restart__exercise { padding: 22px; border: 1px solid var(--story-edge); border-radius: 4px; }
+.learning-restart__exercise { padding: 22px; border: 1.5px solid var(--cutout-edge); border-radius: 4px; box-shadow: var(--cutout-sm); }
 .learning-restart__exercise h3 { margin-top: 10px; }
 .learning-restart figure { margin: 20px 0; padding: 16px; border-left: 4px solid var(--restart-accent); background: color-mix(in srgb,var(--restart-accent) 8%,var(--paper)); }
 .learning-restart figcaption { margin-bottom: 8px; font-size: .75rem; font-weight: 850; }
@@ -43,10 +43,10 @@
 .learning-restart fieldset label { display: flex; align-items: start; gap: 12px; padding: 12px; margin: 8px 0; border: 1px solid var(--story-edge); border-radius: 5px; cursor: pointer; line-height: 1.6; }
 .learning-restart fieldset .is-selected { border-color: var(--story-ink); background: color-mix(in srgb,var(--restart-accent) 10%,var(--paper)); }
 .learning-restart input[type="radio"] { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 4px; accent-color: var(--restart-accent); }
-.learning-restart__feedback { margin: 18px 0; padding: 16px; border: 1px solid var(--story-edge); border-left: 5px solid var(--orange); }
+.learning-restart__feedback { margin: 18px 0; padding: 16px; border: 1.5px solid var(--cutout-edge); border-left: 5px solid var(--orange); box-shadow: var(--cutout-sm); }
 .learning-restart__feedback.is-correct { border-left-color: var(--green); }
 .learning-restart__feedback h4 { margin: 18px 0 0; }
-.learning-restart__finish { margin-top: 24px; padding: 22px; border: 2px solid var(--story-edge); background: color-mix(in srgb,var(--green) 9%,var(--paper)); }
+.learning-restart__finish { margin-top: 24px; padding: 22px; border: 2px solid var(--cutout-edge); background: color-mix(in srgb,var(--green) 9%,var(--paper)); box-shadow: var(--cutout-sm); }
 :root .app-shell--storybook .learning-restart :is(button,select,a,input):focus-visible { outline: 3px solid var(--story-ink); outline-offset: 4px; }
 .learning-restart h3[tabindex="-1"] { scroll-margin-top: 180px; }
 .learning-restart h3[tabindex="-1"]:focus { outline: 2px solid var(--story-edge); outline-offset: 5px; }

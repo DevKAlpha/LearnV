@@ -28,10 +28,10 @@
   grid-template-columns: 48px 1fr;
   gap: 12px;
   padding: 15px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--cutout-edge);
   border-radius: 20px;
   background: rgba(255, 253, 248, 0.7);
-  box-shadow: var(--glass-highlight), 0 12px 24px rgba(52, 45, 34, 0.07);
+  box-shadow: var(--cutout-sm);
   -webkit-backdrop-filter: blur(16px) saturate(1.3);
   backdrop-filter: blur(16px) saturate(1.3);
   width: 100%;
@@ -90,11 +90,9 @@
   margin-top: 8px;
 }
 html[data-theme="dark"] .document-card {
-  border-color: rgba(255,255,255,0.24);
   background:
     radial-gradient(circle at 92% 0%, rgba(109,142,187,0.12), transparent 38%),
     linear-gradient(145deg, rgba(36,49,67,0.94), rgba(23,32,45,0.94));
-  box-shadow: var(--glass-highlight), 0 12px 24px rgba(0,0,0,0.2);
   color: #fff;
 }
 html[data-theme="dark"] .document-card p {
@@ -129,4 +127,3 @@ html[data-theme="dark"] .document-tags span {
 
 /* Each container of the document path carries its own shadow; the route that groups them has none. */
 .app-shell--storybook .page--dossier .document-route { background: transparent; box-shadow: none; }
-:root .app-shell--storybook .page--dossier :is(.document-route__heading, .document-stage) { box-shadow: var(--glass-highlight), var(--story-shadow); }
