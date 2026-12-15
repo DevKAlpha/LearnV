@@ -1,7 +1,8 @@
 /* Shared reading rhythm. Section spacing belongs to the page, not its last card. */
 :root .app-shell--storybook .page:not(.test-session-page) {
-  --section-gap: clamp(1rem, 2.2vw, 1.5rem);
-  --card-gap: 0.75rem;
+  /* Cut-out containers need room for their halo and drop (tokens.css). */
+  --section-gap: var(--cutout-gap);
+  --card-gap: var(--cutout-gap-sm);
   display: flex;
   flex-direction: column;
   gap: var(--section-gap);
@@ -80,12 +81,12 @@
 /* Content-sized columns also respond to a larger preferred font, not just pixels. */
 :root .app-shell--storybook :is(.study-language-spaces__grid, .study-practice-labs__grid, .test-track-grid) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  gap: 1.5rem;
+  gap: var(--cutout-gap);
 }
 
 :root .app-shell--storybook .learning-journey__stats {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-  gap: .75rem;
+  gap: var(--cutout-gap-sm);
 }
 
 :root .app-shell--storybook .section-heading {

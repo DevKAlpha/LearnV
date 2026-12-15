@@ -57,7 +57,7 @@
 :root .app-shell--storybook .language-study-jump-nav > :is(a,button) + :is(a,button)::before { position: absolute; inset-inline-start: -10px; top: 20%; bottom: 20%; width: 1px; background: var(--story-edge); content: ""; pointer-events: none; }
 :root .app-shell--storybook #language-tests > .test-hub { margin-top: 0; }
 :root .app-shell--storybook .language-study-page :is(#language-tests,#language-materials) { scroll-margin-top: 180px; }
-:root .app-shell--storybook .language-study-page .test-track-grid { gap: 24px; align-items: stretch; }
+:root .app-shell--storybook .language-study-page .test-track-grid { gap: var(--cutout-gap); align-items: stretch; }
 @media (max-width: 719px) {
   .learning-restart { padding: 14px; }
   .learning-restart__cover { grid-template-columns: minmax(0,1fr) 76px; gap: 10px; min-height: 96px; }

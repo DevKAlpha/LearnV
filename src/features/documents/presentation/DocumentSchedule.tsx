@@ -40,12 +40,12 @@ export function DocumentSchedule({ completed, labels }: Props) {
   };
 
   return (
-    <section className="ui-panel my-3 gap-3 p-[clamp(14px,3vw,22px)] text-left" aria-labelledby="document-schedule-title">
+    <section className="ui-panel my-3 gap-3 p-(--cutout-inset) text-left" aria-labelledby="document-schedule-title">
       <div className="grid gap-1">
         <h2 id="document-schedule-title" className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{copy.deadlineTitle(cycle.entryYear)}</h2>
         <p className="m-0 text-[0.95rem] leading-relaxed">{copy.deadlineText(format(cycle.submissionDeadline))}</p>
       </div>
-      <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
+      <ul className="m-0 grid list-none gap-(--cutout-gap-sm) p-0 sm:grid-cols-2">
         {pending.map(({ document, start }) => {
           const onBoard = board.board.tasks.some((task) => task.id === `gks-doc-${document.id}-${cycle.entryYear}`);
           return (

@@ -22,8 +22,8 @@ function Word({ card, label, listen, speak, available }: { card: ReviewCard; lab
   return (
     <div className="grid content-start gap-1 rounded-2xl ui-tile bg-cream p-3">
       <small className="text-xs font-extrabold uppercase tracking-wider">{label}</small>
-      <div className="flex items-center justify-between gap-2">
-        <strong className="text-2xl leading-tight" lang={card.language}>{card.prompt}</strong>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <strong className="min-w-0 text-2xl leading-tight" lang={card.language}>{card.prompt}</strong>
         {available && <button type="button" className={listenButton} aria-label={listen} title={listen} onClick={() => speak(card.audio ?? card.prompt)}><span className="text-xl" aria-hidden="true"><AppIcon name="listening" /></span></button>}
       </div>
       <p className="m-0 text-[0.95rem]">{meaning}</p>
@@ -44,7 +44,7 @@ export function WordOfDayCard() {
   if (!ko || !en) return null;
 
   return (
-    <section className="ui-panel my-3 gap-3 p-[clamp(14px,3vw,22px)] text-left" aria-labelledby="word-of-day-title" data-word-of-day>
+    <section className="ui-panel my-3 gap-3 p-(--cutout-inset) text-left" aria-labelledby="word-of-day-title" data-word-of-day>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="grid gap-1">
           <span className="eyebrow">{copy.kicker}</span>
@@ -52,7 +52,7 @@ export function WordOfDayCard() {
         </div>
         <Link className="inline-flex min-h-6 items-center pointer-coarse:min-h-11 gap-1 font-extrabold text-fg underline underline-offset-4" to="/study/review">{copy.practice} <AppIcon name="arrow-right" className="app-icon--glyph" /></Link>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-(--cutout-gap-sm) sm:grid-cols-2">
         <Word card={ko} label={copy.korean} listen={copy.listen(ko.prompt)} speak={korean.speak} available={korean.available} />
         <Word card={en} label={copy.english} listen={copy.listen(en.prompt)} speak={english.speak} available={english.available} />
       </div>

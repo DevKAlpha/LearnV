@@ -18,7 +18,7 @@ export function StickerCollection({ longestStreak }: { longestStreak: number }) 
   const dateFormat = new Intl.DateTimeFormat({ es: "es-ES", en: "en-GB", ko: "ko-KR" }[locale], { dateStyle: "medium" });
 
   return (
-    <section className="ui-panel my-3 gap-3 p-[clamp(14px,3vw,22px)] text-left" aria-labelledby="stickers-title" data-sticker-collection>
+    <section className="ui-panel my-3 gap-3 p-(--cutout-inset) text-left" aria-labelledby="stickers-title" data-sticker-collection>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="grid gap-1">
           <span className="eyebrow">{copy.kicker}</span>

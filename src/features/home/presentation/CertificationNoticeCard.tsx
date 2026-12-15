@@ -17,7 +17,7 @@ export function CertificationNoticeCard() {
   if (isLoading) return <div hidden data-visual-pending="true" />;
   if (notices.length === 0) return null;
   return (
-    <section className="ui-panel my-3 gap-2 p-[clamp(14px,3vw,20px)] text-left" aria-labelledby="certification-notice-card-title" data-certification-notice-card>
+    <section className="ui-panel my-3 gap-2 p-(--cutout-inset) text-left" aria-labelledby="certification-notice-card-title" data-certification-notice-card>
       <span className="eyebrow">{copy.kicker}</span>
       <h2 id="certification-notice-card-title" className="m-0 text-[clamp(1.2rem,3.4vw,1.5rem)] leading-tight">{copy.homeTitle(notices.length)}</h2>
       <ul className="m-0 grid list-none gap-1 p-0">

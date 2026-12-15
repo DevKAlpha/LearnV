@@ -36,7 +36,7 @@ export function CertificationNotices(): ReactElement | null {
   return (
     <section
       id="certification-notices"
-      className="ui-panel my-3 gap-3 p-[clamp(14px,3vw,22px)] text-left"
+      className="ui-panel my-3 gap-3 p-(--cutout-inset) text-left"
       aria-labelledby="certification-notices-title"
       data-certification-notices
       data-visual-pending={state.isLoading ? "true" : undefined}
@@ -49,7 +49,7 @@ export function CertificationNotices(): ReactElement | null {
 
       {!state.isLoading && state.notices.length === 0 && <p className="m-0 text-[0.95rem]">{copy.empty}</p>}
 
-      {state.notices.length > 0 && <ul className="m-0 grid list-none gap-2 p-0">
+      {state.notices.length > 0 && <ul className="mx-0 mt-0 mb-2 grid list-none gap-(--cutout-gap-sm) p-0">
         {state.notices.map((notice) => {
           const opportunity = state.opportunities.get(notice.opportunityId);
           const name = opportunity?.name ?? notice.opportunityId;
