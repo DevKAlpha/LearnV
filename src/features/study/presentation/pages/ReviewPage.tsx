@@ -113,7 +113,7 @@ function CardView({ card, cardState, copy, locale, onDone, onRemove }: { card: R
         <>
           <h2 id={`${inputId}-title`} className="m-0 text-xl">{meaning}</h2>
           <p className="m-0 text-sm">{copy.orderHint}</p>
-          <p className="m-0 min-h-12 rounded-2xl border-2 border-dashed border-edge px-3 py-2.5 text-lg" lang={lang} aria-live="polite">
+          <p className="m-0 min-h-12 rounded-2xl ui-tile border-dashed px-3 py-2.5 text-lg" lang={lang} aria-live="polite">
             {picked.map((index) => card.tokens![index]).join(" ")}
           </p>
           <div className="flex flex-wrap gap-2" lang={lang}>
@@ -138,7 +138,7 @@ function CardView({ card, cardState, copy, locale, onDone, onRemove }: { card: R
           <h2 id={`${inputId}-title`} className="m-0 text-xl" lang={promptLang}>{card.prompt}</h2>
           <div className="grid gap-2" role="radiogroup" aria-labelledby={`${inputId}-title`}>
             {card.options?.map((option, index) => (
-              <label key={index} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border-2 px-3 py-2 ${choice === index ? "border-ink bg-accent-soft text-ink" : "border-current/30"}`}>
+              <label key={index} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl ui-tile px-3 py-2 ${choice === index ? "bg-accent-soft text-ink" : ""}`}>
                 <input type="radio" name={card.id} checked={choice === index} disabled={choice !== null} onChange={() => choose(index)} />
                 <span lang={lang}>{option}</span>
               </label>
@@ -167,7 +167,7 @@ function CardView({ card, cardState, copy, locale, onDone, onRemove }: { card: R
 
       {!finished && hints.length > 0 && (
         <div className="grid gap-2" aria-live="polite">
-          {hints.slice(0, hintsShown).map((hint, index) => <p key={index} className="m-0 rounded-2xl border-2 border-edge bg-paper p-3"><strong>{copy.hintTitle}:</strong> {local(hint)}</p>)}
+          {hints.slice(0, hintsShown).map((hint, index) => <p key={index} className="m-0 rounded-2xl ui-tile bg-paper p-3"><strong>{copy.hintTitle}:</strong> {local(hint)}</p>)}
           {hintsShown < hints.length && <button type="button" className={`${secondary} w-fit`} onClick={() => setHintsShown((value) => value + 1)}>{copy.askHint(hints.length - hintsShown)}</button>}
         </div>
       )}
@@ -288,7 +288,7 @@ export function ReviewPage() {
           </fieldset>
           <dl className="m-0 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {[[summary.due, copy.due], [summary.fresh, copy.fresh], [summary.reviewedToday, copy.reviewedToday], [summary.learned, copy.learned]].map(([value, label]) => (
-              <div key={label} className="grid rounded-2xl border-2 border-current/30 p-3">
+              <div key={label} className="grid rounded-2xl ui-tile p-3">
                 <dt className="order-2 text-sm">{label}</dt>
                 <dd className="m-0 text-3xl font-black">{value}</dd>
               </div>

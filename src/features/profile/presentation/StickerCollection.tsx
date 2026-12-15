@@ -34,7 +34,7 @@ export function StickerCollection({ longestStreak }: { longestStreak: number }) 
             const sticker = copy.items[id];
             const date = held.get(id);
             return (
-              <li key={id} className="grid content-start justify-items-center gap-1 rounded-2xl border-2 border-edge bg-cream p-2.5 text-center" data-sticker={id} data-held="true">
+              <li key={id} className="grid content-start justify-items-center gap-1 rounded-2xl ui-tile bg-cream p-2.5 text-center" data-sticker={id} data-held="true">
                 <img src={stickerArt(id)} alt="" aria-hidden="true" width={64} height={64} decoding="async" loading="lazy" className="size-16 -rotate-6 drop-shadow-[2px_3px_0_var(--edge)]" />
                 <strong className="text-sm leading-tight">{sticker.name}</strong>
                 <small className="text-xs leading-snug">{date ? copy.earnedOn(dateFormat.format(new Date(date))) : sticker.hint}</small>
@@ -44,7 +44,7 @@ export function StickerCollection({ longestStreak }: { longestStreak: number }) 
         </ul>
       )}
       {held.size < stickerIds.length && (
-        <details className="rounded-2xl border-2 border-dashed border-current/40">
+        <details className="rounded-2xl ui-tile border-dashed">
           <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-extrabold">{copy.toFind(stickerIds.length - held.size)}</summary>
           <ul className="m-0 grid list-none gap-x-4 gap-y-1.5 px-3 pb-3 sm:grid-cols-2">
             {stickerIds.filter((id) => !held.has(id)).map((id) => (

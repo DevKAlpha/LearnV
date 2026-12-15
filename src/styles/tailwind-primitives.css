@@ -5,7 +5,10 @@
  *
  * - ui-btn: pill button, 44px touch target, keyboard ring, not-allowed cursor when disabled.
  * - ui-chip: pill label around a radio or checkbox; the ring follows the focused input.
- * - ui-panel: paper card with the ink edge.
+ * - ui-panel: paper card cut out of the page like the journal cursor: ink edge, light halo,
+ *   offset ink shadow (the --cutout tokens in tokens.css).
+ * - ui-tile: the smaller cut-out for a card, row or option inside a panel; the call site keeps
+ *   its own radius, fill and padding.
  * - ui-field: text input or select at touch height.
  *
  * Imported by tailwind.css and tailwind-study.css; a utility is only emitted where it is used.
@@ -19,7 +22,27 @@
 }
 
 @utility ui-panel {
-  @apply grid rounded-3xl border-2 border-edge bg-paper text-fg;
+  @apply relative grid rounded-3xl border-2 bg-paper text-fg;
+  border-color: var(--cutout-edge);
+  box-shadow: var(--cutout);
+  /* The cursor's accent stroke, as on the legacy panels (cutout.css). */
+  &::before {
+    content: "";
+    position: absolute;
+    top: 22px;
+    left: 6px;
+    width: 3px;
+    height: min(40%, 56px);
+    border-radius: var(--radius-pill);
+    background: var(--cutout-accent);
+    pointer-events: none;
+  }
+}
+
+@utility ui-tile {
+  @apply border-2;
+  border-color: var(--cutout-edge);
+  box-shadow: var(--cutout-sm);
 }
 
 @utility ui-field {

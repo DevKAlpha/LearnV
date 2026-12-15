@@ -81,7 +81,7 @@ function Runner({ language, banks, copy, onSkill, onDone }: { language: TestLang
       <h2 id="placement-question" className="m-0 text-xl" lang={promptLang ?? undefined}>{helpText(item.prompt, locale)}</h2>
       <div className="grid gap-2" role="radiogroup" aria-labelledby="placement-question">
         {item.options.map((option, index) => (
-          <label key={`${item.id}-${index}`} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border-2 px-3 py-2 ${picked === index ? "border-ink bg-accent-soft text-ink" : "border-current/30"}`}>
+          <label key={`${item.id}-${index}`} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl ui-tile px-3 py-2 ${picked === index ? "bg-accent-soft text-ink" : ""}`}>
             <input type="radio" name={item.id} checked={picked === index} onChange={() => setPicked(index)} />
             <span lang={language}>{option.text}</span>
           </label>
@@ -142,7 +142,7 @@ export function PlacementPage() {
             <h2 id="placement-result" className="m-0 text-xl">{copy.resultTitle}</h2>
             <ul className="m-0 grid list-none gap-2 p-0">
               {PLACEMENT_SKILLS.map((skill) => (
-                <li key={skill} className="rounded-2xl border-2 border-current/30 px-3 py-2"><strong>{copy.skills[skill]}:</strong> {copy.unlocked(placed[skill] ?? 0)}</li>
+                <li key={skill} className="rounded-2xl ui-tile px-3 py-2"><strong>{copy.skills[skill]}:</strong> {copy.unlocked(placed[skill] ?? 0)}</li>
               ))}
             </ul>
             <small>{copy.note}</small>

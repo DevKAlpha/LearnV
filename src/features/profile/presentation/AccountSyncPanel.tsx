@@ -49,7 +49,7 @@ export function AccountSyncPanel({ locale }: { locale: Locale }) {
         <p className="m-0 text-[0.95rem] leading-relaxed">{copy.intro}</p>
       </div>
 
-      <details className="rounded-2xl border-2 border-current/25 p-3">
+      <details className="rounded-2xl ui-tile p-3">
         <summary className="min-h-11 cursor-pointer content-center font-extrabold">{copy.privacyTitle}</summary>
         <ul className="m-0 mt-2 grid gap-1 pl-5 text-sm leading-relaxed">
           {copy.privacy.map((line) => <li key={line}>{line}</li>)}
@@ -69,7 +69,7 @@ export function AccountSyncPanel({ locale }: { locale: Locale }) {
             <input type="checkbox" className="mt-1 size-5 shrink-0" checked={meta.includeDrafts} disabled={busy !== null} onChange={(event) => void account.setIncludeDrafts(event.target.checked)} aria-describedby={`${ids}-drafts`} />
             <span className="grid gap-0.5"><strong>{copy.drafts}</strong><small id={`${ids}-drafts`} className="text-sm">{copy.draftsHint}</small></span>
           </label>
-          <form className="grid gap-2 rounded-2xl border-2 border-current/25 p-3" onSubmit={(event) => void remove(event)}>
+          <form className="grid gap-2 rounded-2xl ui-tile p-3" onSubmit={(event) => void remove(event)}>
             <h3 className="m-0 text-base">{copy.deleteTitle}</h3>
             <p className="m-0 text-sm leading-relaxed">{copy.deleteHint}</p>
             <label className="grid gap-1 font-extrabold">

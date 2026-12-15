@@ -49,7 +49,7 @@ export function DocumentSchedule({ completed, labels }: Props) {
         {pending.map(({ document, start }) => {
           const onBoard = board.board.tasks.some((task) => task.id === `gks-doc-${document.id}-${cycle.entryYear}`);
           return (
-            <li key={document.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-current/25 px-3 py-2">
+            <li key={document.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl ui-tile px-3 py-2">
               <span className="grid min-w-0 flex-[1_1_9rem] leading-snug">
                 <strong>{labels[document.id] ?? document.id}</strong>
                 <small>{copy.startBy(format(start))}</small>

@@ -27,7 +27,7 @@ export function MilestoneVolumes({ longestStreak }: { longestStreak: number }) {
           if (!reached.has(id)) {
             return (
               // A locked volume is a promise, not a picture yet: a padlock beside what opens it.
-              <li key={id} className="flex items-start gap-3 rounded-2xl border-2 border-dashed border-edge bg-cream p-3 text-left text-fg" data-volume={id} data-locked="true">
+              <li key={id} className="flex items-start gap-3 rounded-2xl ui-tile border-dashed bg-cream p-3 text-left text-fg" data-volume={id} data-locked="true">
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl border-2 border-dashed border-current/40 text-xl" aria-hidden="true"><AppIcon name="lock" /></span>
                 <span className="grid min-w-0 gap-0.5">
                   <small className="text-xs font-extrabold uppercase tracking-wider">{label} · {copy.locked}</small>

@@ -20,7 +20,7 @@ function Word({ card, label, listen, speak, available }: { card: ReviewCard; lab
   const meaning = locale === "es" ? card.meaning.es : card.meaning.en;
   const note = locale === "es" ? card.note.es : card.note.en;
   return (
-    <div className="grid content-start gap-1 rounded-2xl border-2 border-edge bg-cream p-3">
+    <div className="grid content-start gap-1 rounded-2xl ui-tile bg-cream p-3">
       <small className="text-xs font-extrabold uppercase tracking-wider">{label}</small>
       <div className="flex items-center justify-between gap-2">
         <strong className="text-2xl leading-tight" lang={card.language}>{card.prompt}</strong>
