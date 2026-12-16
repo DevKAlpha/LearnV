@@ -39,6 +39,10 @@ describe("culture stickers", () => {
       const svg = readFileSync(new URL(`${id}.svg`, dir), "utf8");
       expect(svg.length, id).toBeLessThan(2_500);
       expect(svg, id).not.toMatch(/<text|<image|<script|href=|@import/u);
+      // Only the round artwork, edge to edge: the page cuts it out like a card (ink edge, halo, rim
+      // and drop from the cut-out tokens), so the file carries no medal ring or glossy highlight.
+      expect(svg, id).toMatch(/viewBox="11 11 74 74"/u);
+      expect(svg, id).not.toMatch(/r="44"|opacity="\.7"/u);
     }
     expect(files.size).toBe(stickerIds.length);
   });
