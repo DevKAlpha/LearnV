@@ -87,7 +87,6 @@ type DailyHabitCopy = {
     studyTitle: string;
     studyDescription: string;
     gksDescription: (estimated: boolean) => string;
-    gksButton: string;
   };
   board: {
     today: string;
@@ -194,7 +193,6 @@ export const dailyHabitCopy: Record<Locale, DailyHabitCopy> = {
       studyTitle: "LearnV · plan de hoy",
       studyDescription: "Repaso, una etapa nueva y el paso de la beca que toca.",
       gksDescription: (estimated) => estimated ? "Fecha estimada a partir de ciclos anteriores: confírmala en la guía oficial." : "Fecha confirmada en la guía oficial.",
-      gksButton: "Añadir estas fechas al calendario",
     },
     board: {
       today: "Hoy",
@@ -299,7 +297,6 @@ export const dailyHabitCopy: Record<Locale, DailyHabitCopy> = {
       studyTitle: "LearnV · today's plan",
       studyDescription: "Review, one new stage and the scholarship step that fits now.",
       gksDescription: (estimated) => estimated ? "Estimated from previous cycles: confirm it in the official guideline." : "Confirmed in the official guideline.",
-      gksButton: "Add these dates to your calendar",
     },
     board: {
       today: "Today",
@@ -404,7 +401,6 @@ export const dailyHabitCopy: Record<Locale, DailyHabitCopy> = {
       studyTitle: "LearnV · 오늘의 계획",
       studyDescription: "복습, 새 단계 하나, 지금 필요한 장학금 준비.",
       gksDescription: (estimated) => estimated ? "이전 일정을 바탕으로 한 예상 날짜입니다. 공식 요강에서 확인하세요." : "공식 요강에서 확인된 날짜입니다.",
-      gksButton: "이 일정을 캘린더에 추가",
     },
     board: {
       today: "오늘",

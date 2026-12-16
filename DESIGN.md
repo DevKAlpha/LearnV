@@ -279,7 +279,13 @@ Formas grandes, redondas y algo artesanas:
 - **Folio de capítulo** («01 · Capítulo · Inicio») bajo el chrome en todas las páginas, salvo las sesiones de práctica.
 
 ### Sticker (signature)
-Pegatina de etiqueta en mayúsculas sobre miel, melocotón, lila o verde, con borde de tinta de 1,5 px, sombra de 2 px, radio irregular y giro de −1,5°. Marca secciones, estados y premios; también existe como colección de pegatinas culturales en Perfil.
+Pegatina de etiqueta en mayúsculas sobre miel, melocotón, lila o verde, con borde de tinta de 1,5 px, sombra de 2 px, radio irregular y giro de −1,5°. Marca secciones, estados y premios.
+
+**Pegatinas culturales (insignias de Perfil):** cada una es un disco ilustrado troquelado como las tarjetas y el puntero:
+- borde de tinta de 2,5 px y el recorte de panel (`--cutout`): halo, filo y sombra desplazada, que siguen el tema;
+- el SVG (`public/illustrations/stickers/`) lleva solo el disco de borde a borde, sin aro de medalla ni brillo; el marco lo dibuja la página, así que se ve nítido a cualquier tamaño;
+- 76–92 px, con un giro alterno de −3° y 2°, como pegadas a mano;
+- sin caja alrededor: van sueltas sobre el panel, con el nombre y la fecha debajo.
 
 ### Story Volume (signature)
 Tarjeta de tomo con una escena ilustrada arriba (8:5), el número de tomo y el título. Los tomos bloqueados aparecen con borde discontinuo, candado y la pista para abrirlos.

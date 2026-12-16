@@ -1,10 +1,6 @@
 import "@/styles/tailwind-study.css";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { useApplicantProfile, useGksCycle } from "@/application/controllers/useApplicantProfile";
-import { useCalendarExport } from "@/application/controllers/useCalendarExport";
-import { localDateKey } from "@/domain/models/learning-journey";
-import { dailyHabitCopy } from "@/infrastructure/i18n/daily-habit-copy";
-import { downloadText } from "@/shared/ui/download-text";
 import { gksProfileCopy } from "@/infrastructure/i18n/gks-profile-copy";
 import { GksCycleCard } from "@/shared/ui/GksCycleCard";
 
@@ -16,8 +12,6 @@ export function GksCycleTimeline() {
   const copy = gksProfileCopy[locale].cycle;
   const cycle = useGksCycle();
   const { update } = useApplicantProfile();
-  const buildCalendar = useCalendarExport(locale);
-  const addToCalendar = () => downloadText(buildCalendar({ gks: true, board: false, study: false }), `learnv-gks-${cycle.entryYear}-${localDateKey(new Date())}.ics`, "text/calendar");
   const format = (date: string) => new Intl.DateTimeFormat(dateLocales[locale], { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
 
   return (
@@ -53,7 +47,6 @@ export function GksCycleTimeline() {
           })}
         </ol>
         <small>{copy.estimateNote}</small>
-        <button type="button" className="ui-btn w-fit border-edge bg-paper px-4 text-fg" onClick={addToCalendar}>{dailyHabitCopy[locale].reminders.gksButton} (.ics)</button>
       </div>
     </section>
   );

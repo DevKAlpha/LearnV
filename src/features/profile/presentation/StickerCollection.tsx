@@ -6,7 +6,9 @@ import { immersionCopy } from "@/infrastructure/i18n/immersion-copy";
 
 /**
  * The face of each sticker: a die-cut drawing in the style of the app's illustrations, tied to what
- * it celebrates (public/illustrations/stickers/<id>.svg), never a system emoji.
+ * it celebrates (public/illustrations/stickers/<id>.svg), never a system emoji. The file is only the
+ * round artwork; the page cuts it out like every card and the journal cursor (ink edge, light halo,
+ * rim and offset drop from the cut-out tokens), so it follows the theme and stays sharp at any size.
  */
 const stickerArt = (id: StickerId) => `${import.meta.env.BASE_URL}illustrations/stickers/${id}.svg`;
 
@@ -29,15 +31,20 @@ export function StickerCollection({ longestStreak }: { longestStreak: number }) 
       <p className="m-0 text-[0.95rem] leading-relaxed">{copy.intro}</p>
       {/* Held stickers show as stickers; the ones still to find fold into a short list of how to earn them. */}
       {held.size > 0 && (
-        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2 p-0">
-          {stickerIds.filter((id) => held.has(id)).map((id) => {
+        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(128px,1fr))] gap-x-(--cutout-gap-sm) gap-y-(--cutout-gap) px-0 pt-2 pb-0">
+          {stickerIds.filter((id) => held.has(id)).map((id, index) => {
             const sticker = copy.items[id];
             const date = held.get(id);
             return (
-              <li key={id} className="grid content-start justify-items-center gap-1 rounded-2xl ui-tile bg-cream p-2.5 text-center" data-sticker={id} data-held="true">
-                <img src={stickerArt(id)} alt="" aria-hidden="true" width={64} height={64} decoding="async" loading="lazy" className="size-16 -rotate-6 drop-shadow-[2px_3px_0_var(--edge)]" />
-                <strong className="text-sm leading-tight">{sticker.name}</strong>
-                <small className="text-xs leading-snug">{date ? copy.earnedOn(dateFormat.format(new Date(date))) : sticker.hint}</small>
+              <li key={id} className="grid content-start justify-items-center gap-(--cutout-gap-sm) text-center" data-sticker={id} data-held="true">
+                {/* Stuck on by hand: each one leans a little, alternating sides. */}
+                <span className={`grid size-[clamp(76px,21vw,92px)] place-items-center overflow-hidden rounded-full border-[2.5px] border-solid bg-cream [border-color:var(--cutout-edge)] [box-shadow:var(--cutout)] ${index % 2 ? "rotate-2" : "-rotate-3"}`}>
+                  <img src={stickerArt(id)} alt="" aria-hidden="true" width={92} height={92} decoding="async" loading="lazy" className="block size-full" />
+                </span>
+                <span className="grid gap-0.5">
+                  <strong className="text-sm leading-tight">{sticker.name}</strong>
+                  <span className="text-xs leading-snug">{date ? copy.earnedOn(dateFormat.format(new Date(date))) : sticker.hint}</span>
+                </span>
               </li>
             );
           })}
