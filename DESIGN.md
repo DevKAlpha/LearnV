@@ -145,6 +145,7 @@ La Fase 9 pule este sistema y no lo sustituye. Los colores, Manrope, el concepto
 - Escenas SVG planas, originales y con contorno de tinta. Sin bitmaps, sin fotos, sin filtros.
 - Titulares Manrope muy pesados (900–950) con tracking negativo y etiquetas en versalitas espaciadas.
 - Pegatinas, folios de capítulo y tomos numerados como gramática del diario.
+- Un cuento coreano encuadernado: desde 900 px el marco de la app es un libro cosido a mano (2026-12-17, ver Storybook Binding).
 
 ## Colors
 
@@ -225,6 +226,7 @@ La profundidad viene de la tinta, no de la luz.
 - **Trazo de acento**: la línea corta que el puntero lleva junto a su borde izquierdo (3 px, a 6 px del borde y 22 px de la parte de arriba, hasta 56 px de alto), en `--cutout-accent` (marca de día, oro de noche). Solo en paneles, nunca en las tarjetas que contienen (`styles/cutout.css` y `ui-panel`). Los paneles que ya llevan un borde izquierdo de color (portada, espacios de idioma) no lo repiten.
 - **Ink pop** (`box-shadow: 7px 8px 0 #0c0610` de noche, `4px 5px 0 rgba(88, 48, 27, 0.18)` de día): botones y piezas destacadas que no son contenedores.
 - **Story edge** (`box-shadow: 4px 5px 0 color-mix(in srgb, var(--story-ink) 32%, transparent)`): escenas e ilustraciones del libro.
+- **Cantos de página** (solo el marco de la app, desde 900 px): dos hojas asoman por el canto y el pie, desplazadas 3 y 6,5 px, con el halo y el filo del recorte, y detrás la sombra de tinta a 11×12 px (`storybook.css`).
 - **Hover lift** (`translateY(-2px)` con la variante `-lift` del recorte en contenedores, o `box-shadow: 3px 4px 0 var(--ink)` en enlaces de acción): solo con `hover: hover`.
 - **Sticker** (`box-shadow: 2px 2px 0 var(--ink)`): pegatinas y fichas pequeñas.
 - **Floating glass** (`backdrop-filter: blur(24px) saturate(1.35)`; noche 16px, día 12px): solo en el chrome flotante.
@@ -276,7 +278,7 @@ Formas grandes, redondas y algo artesanas:
 ### Navigation
 - **Móvil:** barra inferior flotante (radio de 26 px, cristal, iconos con etiqueta y elemento activo relleno), por encima de la safe area.
 - **Escritorio** (desde 900 px): chrome superior con la marca del tulipán, enlaces con etiqueta y selector de idioma y tema.
-- **Folio de capítulo** («01 · Capítulo · Inicio») bajo el chrome en todas las páginas, salvo las sesiones de práctica.
+- **Folio de capítulo** («01 · Capítulo · Inicio») bajo el chrome en todas las páginas, salvo las sesiones de práctica. El número es un sello rojo y al final de la línea se posa la urraca (ver Storybook Binding).
 
 ### Sticker (signature)
 Pegatina de etiqueta en mayúsculas sobre miel, melocotón, lila o verde, con borde de tinta de 1,5 px, sombra de 2 px, radio irregular y giro de −1,5°. Marca secciones, estados y premios.
@@ -289,6 +291,14 @@ Pegatina de etiqueta en mayúsculas sobre miel, melocotón, lila o verde, con bo
 
 ### Story Volume (signature)
 Tarjeta de tomo con una escena ilustrada arriba (8:5), el número de tomo y el título. Los tomos bloqueados aparecen con borde discontinuo, candado y la pista para abrirlos.
+
+### Storybook Binding (signature)
+La app se lee como un cuento coreano encuadernado (2026-12-17, a petición del responsable). Son tres detalles, sin imágenes de fondo ni scripts:
+- **Encuadernación 오침안정법** (desde 900 px): el hilo baja por el lomo izquierdo del marco, a 14 px del borde, y en cada puntada (cada 150 px) rodea el canto y asoma 4,5 px por fuera. El agujero es de tinta en los dos temas. Solo gradientes, en `.app-shell--storybook::before`, por debajo del chrome fijo.
+- **Sello 인장**: el número de capítulo del folio es un sello rojo con una línea tallada por dentro y un giro de −4°, como estampado a mano.
+- **Urraca 까치**: en los cuentos coreanos trae buenas noticias. Se posa al final de la línea del capítulo, en todas las páginas con folio (`public/illustrations/storybook/magpie.svg`: SVG plano de tinta con halo de papel, que se ve en los dos temas). Es decorativa (`alt=""`, `aria-hidden`, prioridad baja). En pantallas de menos de 360 px es más pequeña, para que el capítulo más largo quepa en una línea.
+
+Colores: `--book-thread` y `--book-seal` (`tokens.css`). De día, los dos son terracota (`--brand-deep`). De noche, el hilo es oro de farol y el sello orquídea profunda (bloque oscuro de `app.css`). El texto del sello es claro en los dos temas (≥ 6,9:1). En colores forzados desaparecen la costura y la urraca. Nada de esto se anima.
 
 ### Activity Kinds (practice items)
 Cada ítem de práctica lleva su tipo (icono y nombre) como primer chip, teñido con el color de su destreza: lectura miel, gramática rosa, vocabulario verde, escritura naranja, escucha azul y pronunciación lila (`--kind-tint`, solo con variables del tema). Se trabaja sobre una superficie propia con borde discontinuo, separada del panel de ayuda; al resolverlo, el borde pasa a verde continuo y aparece un sello ✓. Cada tipo tiene su forma: la frase de «encuentra el error» como una línea de palabras, el hueco dentro de su frase, un hueco por bloque al ordenar, tarjetas numeradas para emparejar, ✓ y ✗ en las opciones (nunca solo color), dos fichas grandes en el par mínimo y burbujas en el diálogo. El temblor tras un fallo, el sello y el asentado de bloques solo se animan sin movimiento reducido (`src/styles/exercise-kinds.css`).

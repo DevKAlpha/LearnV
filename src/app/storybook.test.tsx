@@ -115,3 +115,42 @@ it("collapses decorative frames in forced colours without hiding progress or act
   expect(forced).toContain(".study-start-card { padding-inline-end: 24px; }");
   expect(forced).not.toMatch(/progress-orbit|primary-button|nav-item|profile-score|__copy/);
 });
+describe("the storybook binding (2026-12-17)", () => {
+  const css = readFileSync(new URL("../styles/storybook.css", import.meta.url), "utf8");
+
+  it("perches the magpie on every chapter rule as quiet, low-priority decoration under the deployment prefix", () => {
+    vi.stubEnv("BASE_URL", "/LearnV/");
+    try {
+      scenario.locale = "es"; scenario.qa = false;
+      const html = renderToStaticMarkup(<StoryFolio pathname="/gks" />);
+      expect(html).toContain('src="/LearnV/illustrations/storybook/magpie.svg"');
+      expect(html).toMatch(/<img class="story-folio__magpie"[^>]*alt=""[^>]*aria-hidden="true"/);
+      expect(html).toContain('fetchPriority="low"');
+      expect(html).not.toMatch(/tabindex=|role=|title=/i);
+    } finally { vi.unstubAllEnvs(); }
+  });
+
+  it("keeps the magpie a small, local, ink-outlined vector", () => {
+    const svg = readFileSync(new URL("../../public/illustrations/storybook/magpie.svg", import.meta.url), "utf8");
+    expect(svg.length).toBeLessThan(2_000);
+    expect(svg).toMatch(/viewBox="0 0 72 42"/);
+    expect(svg).not.toMatch(/<(?:image|filter|script|animate|text|foreignObject)\b|href=|data:|@import/);
+    expect(svg).toMatch(/stroke="#[234][0-9a-f]{5}"/);
+  });
+
+  it("binds the shell only where it is drawn as a book, with theme tokens and no image", () => {
+    const start = css.indexOf("@media (min-width: 900px) {");
+    const desktop = css.slice(start, css.indexOf("@media", start + 1));
+    const binding = desktop.match(/\.app-shell--storybook::before\s*\{([^}]+)\}/)?.[1];
+    expect(binding).toContain("var(--book-thread)");
+    expect(binding).toContain("pointer-events: none");
+    expect(css.match(/\.app-shell--storybook::before\s*\{\s*content: ""/g)).toHaveLength(1);
+    expect(css).toMatch(/\.story-folio__chapter b \{[^}]*background: var\(--book-seal\); color: var\(--book-seal-ink\)/);
+  });
+
+  it("drops the binding and the magpie in forced colours", () => {
+    const forced = css.slice(css.lastIndexOf("@media (forced-colors: active)"));
+    expect(forced).toContain(".app-shell--storybook::before { content: none; }");
+    expect(forced).toContain(".story-folio__magpie,");
+  });
+});
