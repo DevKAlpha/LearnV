@@ -102,3 +102,19 @@
   --cutout-gap-sm: 20px;
   --cutout-inset: clamp(18px, 4vw, 24px);
 }
+
+/*
+ * The storybook binding (2026-12-17, owner request): the app reads like a Korean tale.
+ * - From 900px the shell is a thread-bound book (오침안정법): the thread runs down the spine
+ *   and wraps round its edge at each stitch, and two page edges show at the fore-edge and
+ *   the foot (storybook.css).
+ * - The chapter number is a red seal (인장), the stamp that signs Korean books and paintings
+ *   (storybook.css).
+ * Terracotta by day; at night the thread turns lantern gold and the seal deep orchid (dark theme
+ * block, app.css). The seal's ink is light in both themes.
+ */
+:root {
+  --book-thread: var(--brand-deep);
+  --book-seal: var(--brand-deep);
+  --book-seal-ink: var(--paper);
+}

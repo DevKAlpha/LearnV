@@ -10,13 +10,14 @@
 }
 :root[data-theme="dark"] .app-shell--storybook { --story-ink: #fff8f2; }
 .story-folio {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   width: min(calc(100% - 40px), 1052px);
   margin: 16px auto 0;
-  padding: 0 0 12px;
+  padding: 0 58px 12px 0;
   border-bottom: 1px solid var(--story-edge);
   color: var(--muted);
   font-size: 12px;
@@ -24,9 +25,17 @@
   letter-spacing: .06em;
 }
 .story-folio__chapter { display: flex; align-items: center; gap: 10px; }
-.story-folio__chapter b { padding: 6px 8px; border: 1px solid var(--story-edge); background: var(--paper); color: var(--story-ink); font-variant-numeric: tabular-nums; }
+/* The chapter number is a red seal (인장, tokens.css): a carved frame line inside, stamped slightly askew. */
+.story-folio__chapter b { padding: 6px 8px; border: 1px solid var(--book-seal); border-radius: 3px; background: var(--book-seal); color: var(--book-seal-ink); box-shadow: inset 0 0 0 1px var(--book-seal), inset 0 0 0 2px color-mix(in srgb, var(--book-seal-ink) 60%, transparent); font-weight: 900; font-variant-numeric: tabular-nums; rotate: -4deg; }
 .story-folio__edition { display: flex; align-items: center; gap: 14px; }
 .story-folio__edition i { color: var(--purple); font-style: normal; }
+/* 까치, the magpie that brings good news in Korean tales, perched at the end of the chapter rule. */
+.story-folio__magpie { position: absolute; right: 4px; bottom: -2px; width: 44px; height: auto; pointer-events: none; }
+/* Folded phones: a smaller magpie leaves the longest chapter name (Documentos) on one line. */
+@media (max-width: 359px) {
+  .story-folio { padding-right: 40px; }
+  .story-folio__magpie { width: 34px; }
+}
 .app-shell--storybook .page { background: transparent; }
 .app-shell--storybook .page :is(.hero-copy h2, .page-header h1, .profile-hero h1) {
   font-family: var(--font-display);
@@ -93,7 +102,33 @@
 @keyframes story-page-enter { from { opacity: .94; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 @media (min-width: 720px) { .app-shell--storybook .hero-grid { grid-template-columns: 1.1fr .9fr; align-items: center; } }
 @media (min-width: 900px) {
-  .app-shell--storybook { border-color: var(--story-edge); border-radius: 10px 26px 26px 10px; box-shadow: 4px 0 0 var(--paper), 5px 0 0 var(--story-edge), 9px 0 0 var(--paper), 10px 0 0 var(--story-edge), 0 14px 36px rgba(40,22,32,.1); }
+  /* The shell is the storybook (tokens.css): two page edges at the fore-edge and the foot, cut out like the cards, then the ink drop. */
+  .app-shell--storybook {
+    border-color: var(--story-edge);
+    border-radius: 10px 26px 26px 10px;
+    box-shadow:
+      3px 3px 0 -1.5px var(--cutout-halo), 3px 3px 0 0 var(--cutout-rim),
+      6.5px 6.5px 0 -1.5px var(--cutout-halo), 6.5px 6.5px 0 0 var(--cutout-rim),
+      11px 12px 0 0 var(--cutout-drop);
+  }
+  /*
+   * The binding (오침안정법): the thread runs down the spine and wraps round its edge at a stitch every
+   * 150px; the hole is ink in both themes. Drawn with gradients only, under the sticky chrome.
+   */
+  .app-shell--storybook::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(-1 * var(--desktop-shell-border) - 8px);
+    width: 34px;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 25px 75px, var(--ink) 0 1.8px, var(--book-thread) 2.3px 4px, transparent 4.5px) 0 55px / 34px 150px repeat-y,
+      radial-gradient(circle at 5px 75px, var(--book-thread) 1.3px, transparent 1.9px) 0 55px / 34px 150px repeat-y,
+      linear-gradient(transparent 73.4px, var(--book-thread) 73.4px 76.6px, transparent 76.6px) 5px 55px / 20px 150px repeat-y,
+      linear-gradient(90deg, transparent 23.7px, var(--book-thread) 23.7px 26.3px, transparent 26.3px) 0 0 / 34px 100% no-repeat;
+  }
   :root .app-shell--storybook .app-chrome { grid-template-columns: minmax(110px, auto) minmax(0, 1fr) auto; gap: 12px; padding-inline: 20px; border-radius: 8px 24px 0 0; background: var(--paper); box-shadow: 0 4px 12px rgba(40,22,32,.05); }
   .app-shell--storybook .desktop-brand span { max-width: 130px; font-size: 12px; }
   .app-shell--storybook .desktop-brand .brand-mark { width: 44px; height: 44px; flex-basis: 44px; }
@@ -242,6 +277,8 @@
 }
 @media (forced-colors: active) {
   .app-shell--storybook { background-image: none; }
+  .app-shell--storybook::before { content: none; }
+  .story-folio__magpie,
   .scene-art, .story-panels, .story-masthead__art, .study-volume-art, .story-lab-art,
   .study-start-illustration, .story-volume__art, .language-culture__scene { display: none; }
   :root .app-shell--storybook .hero-grid,

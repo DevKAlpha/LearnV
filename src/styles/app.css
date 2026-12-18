@@ -80,6 +80,9 @@
   --cutout-rim: color-mix(in srgb, black 55%, transparent);
   --cutout-drop: color-mix(in srgb, var(--cream) 45%, black);
   --cutout-accent: var(--yellow);
+  /* The storybook binding at night (tokens.css): a lantern-gold thread, a deep orchid seal. */
+  --book-thread: var(--yellow);
+  --book-seal-ink: var(--fg);
   --fg: #fff8f2;
   --edge: rgba(246, 225, 251, 0.42);
   --green-fill: var(--green);
