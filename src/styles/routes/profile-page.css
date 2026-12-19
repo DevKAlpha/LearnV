@@ -76,4 +76,6 @@
   /* A full-width block after the columns takes its gap above: margins at a column's end are dropped. */
   :root .app-shell.app-shell--storybook .page.profile-page > .profile-credit { margin-top: var(--section-gap); }
   :root .app-shell.app-shell--storybook .page.profile-page > :is(.profile-hero, .profile-score, .profile-credit) { column-span: all; }
+  /* The page number (storybook.css) closes the page under both columns. */
+  :root .app-shell.app-shell--storybook .page.profile-page:not(.test-session-page)::after { column-span: all; margin-top: var(--section-gap); }
 }

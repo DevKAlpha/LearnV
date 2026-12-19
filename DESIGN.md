@@ -278,7 +278,7 @@ Formas grandes, redondas y algo artesanas:
 ### Navigation
 - **Móvil:** barra inferior flotante (radio de 26 px, cristal, iconos con etiqueta y elemento activo relleno), por encima de la safe area.
 - **Escritorio** (desde 900 px): chrome superior con la marca del tulipán, enlaces con etiqueta y selector de idioma y tema.
-- **Folio de capítulo** («01 · Capítulo · Inicio») bajo el chrome en todas las páginas, salvo las sesiones de práctica. El número es un sello rojo y al final de la línea se posa la urraca (ver Storybook Binding).
+- **Folio de capítulo** («01 · Capítulo · Inicio») bajo el chrome en todas las páginas, salvo las sesiones de práctica. El número es un sello rojo, al final de la línea se posa la urraca y el mismo número cierra la página al pie (ver Storybook Binding).
 
 ### Sticker (signature)
 Pegatina de etiqueta en mayúsculas sobre miel, melocotón, lila o verde, con borde de tinta de 1,5 px, sombra de 2 px, radio irregular y giro de −1,5°. Marca secciones, estados y premios.
@@ -293,10 +293,11 @@ Pegatina de etiqueta en mayúsculas sobre miel, melocotón, lila o verde, con bo
 Tarjeta de tomo con una escena ilustrada arriba (8:5), el número de tomo y el título. Los tomos bloqueados aparecen con borde discontinuo, candado y la pista para abrirlos.
 
 ### Storybook Binding (signature)
-La app se lee como un cuento coreano encuadernado (2026-12-17, a petición del responsable). Son tres detalles, sin imágenes de fondo ni scripts:
+La app se lee como un cuento coreano encuadernado (2026-12-17, a petición del responsable). Son cuatro detalles, sin imágenes de fondo ni scripts:
 - **Encuadernación 오침안정법** (desde 900 px): el hilo baja por el lomo izquierdo del marco, a 14 px del borde, y en cada puntada (cada 150 px) rodea el canto y asoma 4,5 px por fuera. El agujero es de tinta en los dos temas. Solo gradientes, en `.app-shell--storybook::before`, por debajo del chrome fijo.
 - **Sello 인장**: el número de capítulo del folio es un sello rojo con una línea tallada por dentro y un giro de −4°, como estampado a mano.
 - **Urraca 까치**: en los cuentos coreanos trae buenas noticias. Se posa al final de la línea del capítulo, en todas las páginas con folio (`public/illustrations/storybook/magpie.svg`: SVG plano de tinta con halo de papel, que se ve en los dos temas). Es decorativa (`alt=""`, `aria-hidden`, prioridad baja). En pantallas de menos de 360 px es más pequeña, para que el capítulo más largo quepa en una línea.
+- **Número de página** (2026-12-18): cada página termina con su número centrado entre dos rayas cortas («— 05 —»), como un libro impreso. Repite el número del folio (el mismo capítulo en dos cifras), en gris tenue de 12 px. `App` lo pasa en `--story-page` y lo pinta `.page::after`, así que no hay número donde no hay folio ni en las sesiones de práctica. Es decorativo para lectores de pantalla y no se imprime. En Perfil, con dos columnas, cierra la página por debajo de ambas.
 
 Colores: `--book-thread` y `--book-seal` (`tokens.css`). De día, los dos son terracota (`--brand-deep`). De noche, el hilo es oro de farol y el sello orquídea profunda (bloque oscuro de `app.css`). El texto del sello es claro en los dos temas (≥ 6,9:1). En colores forzados desaparecen la costura y la urraca. Nada de esto se anima.
 

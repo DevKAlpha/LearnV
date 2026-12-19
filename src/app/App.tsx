@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, type CSSProperties } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useGksProgress } from "@/application/controllers/useGksProgress";
 import { useLearningErrorDiagnostics } from "@/application/controllers/useLearningErrorDiagnostics";
@@ -21,6 +21,7 @@ import { InterviewChatbotLauncher } from "@/features/interview-chatbot/presentat
 import { isLearningQa } from "@/infrastructure/config/app-scope";
 import { QaPreviewNotice } from "@/app/layout/QaPreviewNotice";
 import { StoryFolio } from "@/shared/ui/StoryFolio";
+import { storyChapter, storyNumber } from "@/shared/ui/story-chapter";
 import { LibraryQuickAccess } from "@/app/layout/LibraryQuickAccess";
 import { SeasonalTheme } from "@/app/layout/SeasonalTheme";
 import { TaskBoardQuickAccess } from "@/app/layout/TaskBoardQuickAccess";
@@ -33,6 +34,11 @@ import "@/styles/learning-floating-tools.css";
 const SectionTour = lazy(() => import("@/app/layout/SectionTour").then((module) => ({ default: module.SectionTour })));
 // Reminder, favicon, prefetching and the secret word: never worth breaking the app for, so a failed load renders nothing.
 const IdleEnhancements = lazy(() => import("@/app/layout/IdleEnhancements").then((module) => ({ default: module.IdleEnhancements })).catch(() => ({ default: () => null })));
+
+function pageNumberStyle(pathname: string): CSSProperties | undefined {
+  const chapter = storyChapter(pathname);
+  return chapter === null ? undefined : { "--story-page": `"${storyNumber(chapter)}"` } as CSSProperties;
+}
 
 export function App() {
   const progress = useGksProgress();
@@ -94,7 +100,8 @@ export function App() {
         )}
       </header>
 
-      <main id="main-content" className="main-content">
+      {/* The page number printed at the foot of the page (storybook.css): the folio's chapter again. */}
+      <main id="main-content" className="main-content" style={pageNumberStyle(location.pathname)}>
         {isLearningQa && <QaPreviewNotice />}
         <StoryFolio pathname={location.pathname} />
         <VisualReadinessGate
