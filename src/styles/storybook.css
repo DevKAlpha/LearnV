@@ -31,6 +31,26 @@
 .story-folio__edition i { color: var(--purple); font-style: normal; }
 /* 까치, the magpie that brings good news in Korean tales, perched at the end of the chapter rule. */
 .story-folio__magpie { position: absolute; right: 4px; bottom: -2px; width: 44px; height: auto; pointer-events: none; }
+/*
+ * The page number at the foot of the page, like a printed book (2026-12-18): the folio's chapter
+ * again, between two short rules. App sets --story-page only where the folio shows, so practice
+ * sessions get none. Decorative for screen readers (the folio already names the chapter).
+ */
+:root .app-shell--storybook .page:not(.test-session-page)::after {
+  content: var(--story-page) / "";
+  display: block;
+  grid-column: 1 / -1;
+  width: fit-content;
+  margin: 0 auto;
+  padding-inline: calc(40px + .12em) 40px;
+  background: linear-gradient(var(--story-edge), var(--story-edge)) left center / 28px 1px no-repeat, linear-gradient(var(--story-edge), var(--story-edge)) right center / 28px 1px no-repeat;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: .12em;
+  font-variant-numeric: tabular-nums;
+}
 /* Folded phones: a smaller magpie leaves the longest chapter name (Documentos) on one line. */
 @media (max-width: 359px) {
   .story-folio { padding-right: 40px; }
