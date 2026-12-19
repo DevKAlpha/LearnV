@@ -13,6 +13,8 @@
     .section-tour, .section-tour-invite, .celebration-toast, .celebration-confetti, .route-loader, #learnv-bootstrap-loader,
     .theme-toggle, .language-switcher, .app-guide-trigger, .immersion-toggle, .qa-preview-notice) { display: none !important; }
 
+  /* The storybook page number (storybook.css): paper has its own. */
+  .page::after { content: none !important; }
   .app-shell { width: auto !important; min-height: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
   .page { max-width: none !important; margin: 0 !important; padding: 0 !important; }
 

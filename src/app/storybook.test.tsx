@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { StoryFolio } from "@/shared/ui/StoryFolio";
+import { storyChapter, storyNumber } from "@/shared/ui/story-chapter";
 import { SceneArt, sceneNames } from "@/shared/ui/SceneArt";
 import { translations } from "@/infrastructure/i18n/translations";
 import { storybookCopy } from "@/infrastructure/i18n/storybook-copy";
@@ -152,5 +153,24 @@ describe("the storybook binding (2026-12-17)", () => {
     const forced = css.slice(css.lastIndexOf("@media (forced-colors: active)"));
     expect(forced).toContain(".app-shell--storybook::before { content: none; }");
     expect(forced).toContain(".story-folio__magpie,");
+  });
+});
+describe("the page number at the foot of the page (2026-12-18)", () => {
+  it("repeats the folio's chapter and steps back where the folio does", () => {
+    scenario.qa = false;
+    expect([["/", 1], ["/gks", 2], ["/study/english", 3], ["/checklist", 4], ["/profile", 5]].map(([path]) => storyChapter(path as string))).toEqual([1, 2, 3, 4, 5]);
+    for (const pathname of ["/tests/en", "/tests/ko/ko-reading-01", "/study/written-simulator"]) expect(storyChapter(pathname)).toBeNull();
+    scenario.qa = true;
+    expect(storyChapter("/study")).toBe(2);
+    expect(storyNumber(4)).toBe("04");
+  });
+
+  it("prints it decoratively, never in practice sessions or on paper, and under both profile columns", () => {
+    const css = readFileSync(new URL("../styles/storybook.css", import.meta.url), "utf8");
+    const rule = css.match(/\.page:not\(\.test-session-page\)::after\s*\{([^}]+)\}/)?.[1];
+    expect(rule).toContain('content: var(--story-page) / "";');
+    expect(rule).toContain("grid-column: 1 / -1");
+    expect(readFileSync(new URL("../styles/print.css", import.meta.url), "utf8")).toContain(".page::after { content: none !important; }");
+    expect(readFileSync(new URL("../styles/routes/profile-page.css", import.meta.url), "utf8")).toMatch(/\.profile-page:not\(\.test-session-page\)::after \{ column-span: all;/);
   });
 });
