@@ -137,8 +137,7 @@ Grabar también las sílabas coreanas con consonante final, aunque el total de c
   - que existe cada sílaba.
 - **e2e:**
   - Una prueba nueva toca la palabra del día, una frase del calendario y, en Hangul, «ㅏ», «밖» y «음악». Las tres piden su clip («밖» pide el de «박») y la voz del dispositivo no habla.
-  - Smoke, persistencia y dispositivos: 235/235 en los proyectos de Chromium con 2 procesos. Con los 6 procesos por defecto, este equipo da fallos sueltos que cambian en cada pasada y pasan al repetirlos.
-  - Los proyectos de iPhone e iPad necesitan WebKit, que no está instalado en este equipo.
+  - Smoke, persistencia y dispositivos: 320/320 con 2 procesos (235 en los proyectos de Chromium y 85 en los de iPhone e iPad, con WebKit). Con los 6 procesos por defecto, este equipo da fallos sueltos que cambian en cada pasada y pasan al repetirlos.
 - **Arranque:** JavaScript 389.019 B (127.774 B comprimido) y CSS 198.100 B, dentro del presupuesto.
 
 ## Grabar o regenerar las voces
