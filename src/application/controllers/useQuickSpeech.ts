@@ -13,13 +13,14 @@ import { useVoiceManifest } from "./useVoiceManifest";
  * shares the learner's voice settings with the full audio player; failures are silent because
  * the text is always visible next to the button.
  *
- * With `recorded` (practice sessions, story 67) a text that has a recorded neural clip plays it,
- * unless the learner picked a device voice; other texts use the device voice. `prepare` fetches a
+ * A text with a recorded neural clip plays it (story 67): any fixed text of the app read aloud and
+ * every Korean syllable on its own, unless the learner picked a device voice. Other texts use the
+ * device voice, which also takes over when a clip fails. `prepare` fetches a
  * clip ahead of the tap, so it starts at once.
  */
-export function useQuickSpeech(language: TestLanguage, recorded = false) {
+export function useQuickSpeech(language: TestLanguage) {
   const controls = useLearningVoice(language);
-  const manifest = useVoiceManifest(language, recorded);
+  const manifest = useVoiceManifest(language);
   const player = useRef<LessonVoice | null>(null);
   useEffect(() => {
     const engine = controls.supported ? window.speechSynthesis : null;

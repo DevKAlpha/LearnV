@@ -1014,6 +1014,43 @@ test.describe("recorded neural voices (story 67)", () => {
     expect(errors).toEqual([]);
   });
 
+  test("the word of the day, the festival phrases and the Hangul page read with the recorded voices too", async ({ page }) => {
+    const clips: string[] = [];
+    await page.route("**/audio/voices/*/*.mp3", (route) => { clips.push(new URL(route.request().url()).pathname); return route.fulfill({ contentType: "audio/wav", body: silentWav() }); });
+    const speaks = () => page.evaluate(() => (window as unknown as { __speaks: number }).__speaks);
+    // The real manifests: a button tapped before its manifest arrives would use the device voice.
+    const manifests = (...languages: string[]) => Promise.all(languages.map((language) => page.waitForResponse((response) => response.url().endsWith(`/audio/voices/${language}/manifest.json`))));
+    await page.clock.setFixedTime(new Date("2026-11-19T10:00:00"));
+    await countDeviceSpeech(page);
+    await prepare(page);
+    const homeManifests = manifests("ko", "en");
+    await openReady(page, "/");
+    await homeManifests;
+    const words = page.locator("[data-word-of-day]");
+    const english = (await words.locator('strong[lang="en"]').textContent()) ?? "";
+    await words.getByRole("button", { name: `Escuchar «${english}»` }).click();
+    await expect.poll(() => clips.some((path) => path.endsWith(`/en-gb/${voiceClipKey(english)}.mp3`))).toBe(true);
+    const korean = (await words.locator('strong[lang="ko"]').textContent()) ?? "";
+    await words.getByRole("button", { name: `Escuchar «${korean}»` }).click();
+    await expect.poll(() => clips.filter((path) => path.includes("/ko-kr/")).length).toBe(1);
+    const calendar = page.locator('[data-culture-calendar="suneung"]');
+    await calendar.getByText("Mini-lección: tres expresiones").click();
+    await calendar.getByRole("button", { name: "Escuchar «수능 대박 나세요»" }).click();
+    await expect.poll(() => clips.some((path) => path.endsWith(`/ko-kr/${voiceClipKey("수능 대박 나세요")}.mp3`))).toBe(true);
+
+    const hangulManifest = manifests("ko");
+    await openReady(page, "/study/hangul");
+    await hangulManifest;
+    // A syllable on its own plays the syllable set, by its sound: 밖 is read from the clip of 박.
+    await page.getByRole("button", { name: /^ㅏ\s*아/ }).click();
+    await expect.poll(() => clips.some((path) => path.endsWith(`/ko-kr/${voiceClipKey("아")}.mp3`))).toBe(true);
+    await page.getByRole("button", { name: /^밖 \[박\]/ }).click();
+    await expect.poll(() => clips.some((path) => path.endsWith(`/ko-kr/${voiceClipKey("박")}.mp3`))).toBe(true);
+    await page.getByRole("button", { name: /^음악/ }).click();
+    await expect.poll(() => clips.some((path) => path.endsWith(`/ko-kr/${voiceClipKey("음악")}.mp3`))).toBe(true);
+    expect(await speaks()).toBe(0);
+  });
+
   test("without recorded voices the device voice reads the text", async ({ page }) => {
     await page.route("**/audio/voices/en/manifest.json", (route) => route.fulfill({ status: 404, body: "" }));
     await countDeviceSpeech(page);
