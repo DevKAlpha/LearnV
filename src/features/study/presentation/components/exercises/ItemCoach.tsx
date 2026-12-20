@@ -54,7 +54,7 @@ function Steps({ method, kind }: { method: ExerciseMethodCopy; kind: ExerciseIte
 export function ItemCoach({ record, locale, copy, onWhy, missed = null }: Props) {
   const { item, progress, last } = record;
   const method = exerciseMethodCopy[locale];
-  const speech = useQuickSpeech(item.language, true);
+  const speech = useQuickSpeech(item.language);
   const rung = currentRung(item, progress);
   const outcome = itemOutcome(item, progress);
   const revealed = isRevealed(progress);
