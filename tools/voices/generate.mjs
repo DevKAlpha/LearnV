@@ -134,11 +134,23 @@ async function supertonicEngine() {
   };
 }
 
+/** The shortest plausible reading of a text: 120 ms a Korean syllable, never under 300 ms. */
+const shortest = (text) => Math.max(300, 120 * (text.match(/[\uac00-\ud7a3]/gu)?.length ?? 0));
+
 async function runEngine(engine, jobsFile) {
   const synthesize = engine === "kokoro" ? await kokoroEngine() : await supertonicEngine();
+  // Supertonic starts from random noise: now and then a short text comes out clipped, a click
+  // instead of a syllable (2026-12-20). Such a take is read again, keeping the longest of five.
+  const takes = engine === "supertonic" ? 5 : 1;
   for (const job of JSON.parse(readFileSync(jobsFile, "utf8"))) {
-    const { parts, rate } = await synthesize(job.text, job.voice);
-    const samples = finish(parts, rate);
+    let samples = null;
+    let rate = 0;
+    for (let take = 0; take < takes; take++) {
+      const reading = await synthesize(job.text, job.voice);
+      const candidate = finish(reading.parts, reading.rate);
+      if (!samples || candidate.length > samples.length) { samples = candidate; rate = reading.rate; }
+      if ((samples.length / rate) * 1000 >= shortest(job.text)) break;
+    }
     const mp3 = await encode(samples, rate);
     await mkdir(`${voicesDir}/${job.accent}`, { recursive: true });
     await writeFile(clipPath(job.accent, job.key), mp3);
