@@ -70,6 +70,21 @@ export function hasFinal(char: string) {
   return finalSound(char) !== null;
 }
 
+/**
+ * A syllable as it sounds on its own: a final becomes the representative letter of its sound
+ * (밖 → 박, 닭 → 닥, 좋 → 졷). Null for anything but one syllable.
+ */
+export function soundingSyllable(char: string): string | null {
+  const parts = decompose(char);
+  return parts && compose(parts.initial, parts.vowel, finalSound(char) ?? "");
+}
+
+/** Every way a syllable can sound on its own: each initial and vowel, with no final or one of the seven final sounds (3,192). */
+export function soundingSyllables(): string[] {
+  const finals = ["", ...Object.values(FINAL_SOUND)];
+  return INITIALS.flatMap((initial) => VOWELS.flatMap((vowel) => finals.map((final) => compose(initial, vowel, final)!)));
+}
+
 /** 2-set (두벌식) layout: QWERTY key → jamo. Shift variants give the tense consonants. */
 export const KEYBOARD_ROWS: readonly (readonly [key: string, jamo: string, shifted?: string][])[] = [
   [["q", "ㅂ", "ㅃ"], ["w", "ㅈ", "ㅉ"], ["e", "ㄷ", "ㄸ"], ["r", "ㄱ", "ㄲ"], ["t", "ㅅ", "ㅆ"], ["y", "ㅛ"], ["u", "ㅕ"], ["i", "ㅑ"], ["o", "ㅐ", "ㅒ"], ["p", "ㅔ", "ㅖ"]],

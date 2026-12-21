@@ -16,6 +16,8 @@
 // sentences, trimmed of silence, peak-normalised and saved as mono mp3 at 48 kbps in
 // public/audio/voices/<accent>/<key>.mp3. The manifest of each language,
 // public/audio/voices/<language>/manifest.json, lists the clips, their voice and their length.
+// Korean syllables on their own (syllableTexts, 3,192) are recorded the same way but stay out of
+// the manifest, so it stays small; the app finds them by key.
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
@@ -33,7 +35,11 @@ const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
 const option = (name) => args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 
-/** The voices of each accent, chosen by listening (2026-12-12); a Korean text alternates between two by its key. */
+/**
+ * The voices of each accent, chosen by listening (2026-12-12). A Korean text alternates between
+ * two by its key, unless it pins one (voice-texts.ts): Korean syllables and the Hangul drills keep
+ * to the first.
+ */
 const VOICES = {
   "en-gb": [{ id: "kokoro-bf_emma", engine: "kokoro", model: "bf_emma", name: "Emma", gender: "female" }],
   "en-us": [{ id: "kokoro-am_michael", engine: "kokoro", model: "am_michael", name: "Michael", gender: "male" }],
@@ -46,6 +52,7 @@ const LANGUAGE_ACCENTS = { en: ["en-gb", "en-us"], ko: ["ko-kr"] };
 const KBPS = 48;
 const MAX_CLIP_BYTES = 320 * 1024; // about 53 s at 48 kbps; the longest passages run about 45 s
 const voiceFor = (accent, key) => VOICES[accent][parseInt(key.slice(-4), 36) % VOICES[accent].length];
+const voiceOf = (accent, entry) => VOICES[accent].find((voice) => voice.id === entry.voice) ?? voiceFor(accent, entry.key);
 
 // ---------------------------------------------------------------- engine (child process)
 
@@ -183,7 +190,7 @@ function runChild(engine, jobs, onClip) {
 async function drive() {
   const { runnerImport } = await import("vite");
   const config = { root, configFile: false, logLevel: "silent", resolve: { alias: { "@": `${root}src` } } };
-  const { voiceTexts } = (await runnerImport("/src/infrastructure/data/voice-texts.ts", config)).module;
+  const { voiceTexts, syllableTexts } = (await runnerImport("/src/infrastructure/data/voice-texts.ts", config)).module;
   const dryRun = flag("dry-run");
   const prune = flag("prune");
   const only = option("only");
@@ -193,6 +200,10 @@ async function drive() {
   const wanted = {};
   const jobs = { kokoro: [], supertonic: [] };
   const report = [];
+  // Korean syllables on their own: recorded like any text, but kept out of the manifest (the app finds them by key).
+  const syllables = syllableTexts();
+  const syllableKeys = new Set(syllables.map((entry) => entry.key));
+  const outside = new Set();
   for (const [language, accents] of Object.entries(LANGUAGE_ACCENTS)) {
     const texts = voiceTexts(language);
     manifests[language] = readManifest(language);
@@ -200,10 +211,20 @@ async function drive() {
       wanted[accent] = new Set(texts.map((entry) => entry.key));
       if (only && only !== accent) continue;
       const clips = (manifests[language].clips[accent] ??= {});
-      const missing = texts.filter((entry) => !clips[entry.key] || !existsSync(clipPath(accent, entry.key)));
+      // A clip whose pinned voice changed is recorded again.
+      const missing = texts.filter((entry) => !clips[entry.key] || !existsSync(clipPath(accent, entry.key)) || clips[entry.key].v !== voiceOf(accent, entry).id);
       report.push(`${accent}: ${texts.length} texts, ${texts.reduce((total, entry) => total + entry.text.length, 0)} characters; ${missing.length} to record`);
       for (const entry of missing.slice(0, limit)) {
-        const voice = voiceFor(accent, entry.key);
+        const voice = voiceOf(accent, entry);
+        jobs[voice.engine].push({ key: entry.key, text: entry.text, accent, voice });
+      }
+      if (accent !== "ko-kr") continue;
+      // A syllable the manifest still lists from before was read by whichever voice its key picked.
+      const missingSyllables = syllables.filter((entry) => !existsSync(clipPath(accent, entry.key)) || (clips[entry.key] && clips[entry.key].v !== entry.voice));
+      report.push(`${accent} syllables: ${syllables.length} outside the manifest; ${missingSyllables.length} to record`);
+      for (const entry of missingSyllables.slice(0, limit)) {
+        const voice = voiceOf(accent, entry);
+        outside.add(entry.key);
         jobs[voice.engine].push({ key: entry.key, text: entry.text, accent, voice });
       }
     }
@@ -221,7 +242,8 @@ async function drive() {
     await runChild(engine, jobs[engine], async (clip) => {
       const language = languageOf(clip.accent);
       const voice = VOICES[clip.accent].find((entry) => entry.id === clip.voice);
-      manifests[language].clips[clip.accent][clip.key] = { v: clip.voice, ms: clip.ms };
+      if (outside.has(clip.key)) delete manifests[language].clips[clip.accent][clip.key];
+      else manifests[language].clips[clip.accent][clip.key] = { v: clip.voice, ms: clip.ms };
       manifests[language].voices[clip.voice] = { name: voice.name, accent: clip.accent, gender: voice.gender };
       if (clip.bytes > MAX_CLIP_BYTES) console.warn(`  large clip (${Math.round(clip.bytes / 1024)} KB): ${clip.accent}/${clip.key}`);
       created++;
@@ -239,7 +261,8 @@ async function drive() {
         const clips = manifest.clips[accent] ?? {};
         for (const key of Object.keys(clips)) if (!wanted[accent].has(key)) delete clips[key];
         const files = existsSync(`${voicesDir}/${accent}`) ? await readdir(`${voicesDir}/${accent}`) : [];
-        for (const file of files) if (file.endsWith(".mp3") && !wanted[accent].has(file.slice(0, -4))) await rm(`${voicesDir}/${accent}/${file}`);
+        const keep = (key) => wanted[accent].has(key) || (accent === "ko-kr" && syllableKeys.has(key));
+        for (const file of files) if (file.endsWith(".mp3") && !keep(file.slice(0, -4))) await rm(`${voicesDir}/${accent}/${file}`);
       }
     }
     const used = new Set(Object.values(manifest.clips).flatMap((clips) => Object.values(clips).map((clip) => clip.v)));
