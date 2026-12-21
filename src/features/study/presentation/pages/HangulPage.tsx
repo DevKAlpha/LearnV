@@ -4,8 +4,9 @@ import { Link } from "react-router-dom";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { trackLearning } from "@/application/controllers/learningJourneyEvents";
 import { useQuickSpeech } from "@/application/controllers/useQuickSpeech";
-import { compose, FINALS, INITIALS, readingQuiz, romanize, VOWELS, type FinalSound } from "@/domain/models/hangul";
+import { compose, FINALS, INITIALS, readingQuiz, romanize, VOWELS } from "@/domain/models/hangul";
 import { seededRandom } from "@/domain/models/random";
+import { BATCHIM, LIAISON, VOWEL_PAIRS } from "@/infrastructure/data/hangul-drills";
 import { hangulCopy } from "@/infrastructure/i18n/hangul-copy";
 import { PageEmblem } from "@/shared/ui/PageEmblem";
 import { AppIcon } from "@/shared/ui/AppIcon";
@@ -18,16 +19,6 @@ const COMPOUND_VOWELS = ["ㅐ", "ㅒ", "ㅔ", "ㅖ", "ㅘ", "ㅙ", "ㅚ", "ㅝ",
 const PLAIN = ["ㄱ", "ㄴ", "ㄷ", "ㄹ", "ㅁ", "ㅂ", "ㅅ", "ㅇ", "ㅈ", "ㅎ"];
 const ASPIRATED = ["ㅋ", "ㅌ", "ㅍ", "ㅊ"];
 const TENSE = ["ㄲ", "ㄸ", "ㅃ", "ㅆ", "ㅉ"];
-const BATCHIM: { sound: FinalSound; rr: string; letters: string; examples: [string, string?][] }[] = [
-  { sound: "ㄱ", rr: "k", letters: "ㄱ ㄲ ㅋ ㄳ ㄺ", examples: [["학"], ["밖", "박"], ["부엌", "부억"], ["닭", "닥"]] },
-  { sound: "ㄴ", rr: "n", letters: "ㄴ ㄵ ㄶ", examples: [["산"], ["앉다", "안따"], ["많다", "만타"]] },
-  { sound: "ㄷ", rr: "t", letters: "ㄷ ㅅ ㅆ ㅈ ㅊ ㅌ ㅎ", examples: [["옷", "옫"], ["낮", "낟"], ["꽃", "꼳"], ["밭", "받"]] },
-  { sound: "ㄹ", rr: "l", letters: "ㄹ ㄼ ㄽ ㄾ ㅀ", examples: [["물"], ["여덟", "여덜"]] },
-  { sound: "ㅁ", rr: "m", letters: "ㅁ ㄻ", examples: [["밤"], ["삶", "삼"]] },
-  { sound: "ㅂ", rr: "p", letters: "ㅂ ㅍ ㅄ ㄿ", examples: [["밥"], ["앞", "압"], ["값", "갑"]] },
-  { sound: "ㅇ", rr: "ng", letters: "ㅇ", examples: [["방"], ["학생"]] },
-];
-const LIAISON: [string, string][] = [["음악", "으막"], ["한국어", "한구거"], ["옷이", "오시"], ["읽어요", "일거요"]];
 const QUIZ_POOL = [..."가나다라마바사아자차카타파하고노도로모보소오조구누두루무부수우주학생한국글밥물산강집책문길꽃옷밤빵떡쌀커피김치"];
 const QUIZ_LENGTH = 8;
 
@@ -84,12 +75,7 @@ function BlockBuilder({ copy, speak }: { copy: Copy; speak: (text: string) => vo
   );
 }
 
-/**
- * Vowel minimal pairs (Phase 10.5): the vowels Spanish speakers merge. Real words or syllables
- * that differ only in ㅓ/ㅗ, ㅓ/ㅡ or ㅡ/ㅜ. Consonant triads stay out until native recordings.
- */
-const VOWEL_PAIRS: readonly (readonly [string, string])[] = [["어", "오"], ["어", "으"], ["으", "우"], ["거기", "고기"], ["글", "굴"], ["서다", "소다"]];
-
+/** Vowel minimal pairs (VOWEL_PAIRS): hear one word of a pair and pick it. */
 function VowelPairs({ copy, speak }: { copy: Copy; speak: (text: string) => void }) {
   const [round, setRound] = useState(() => Math.floor(Math.random() * 1_000_000));
   const targets = useMemo(() => { const random = seededRandom(round); return VOWEL_PAIRS.map(() => (random() < 0.5 ? 0 : 1)); }, [round]);

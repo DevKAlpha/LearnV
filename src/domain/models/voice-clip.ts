@@ -1,3 +1,4 @@
+import { soundingSyllable } from "./hangul";
 import type { TestLanguage } from "./language-test";
 import { spokenText } from "./learning-voice";
 
@@ -51,13 +52,29 @@ export function recordedAccentFor(language: TestLanguage, accent: string): Voice
   return wanted === "en-us" ? "en-us" : null;
 }
 
+/**
+ * The one voice that reads Korean syllables on their own and the Hangul drills
+ * (tools/voices/generate.mjs). A single voice, so it never hints which of two answers is playing.
+ */
+export const STEADY_KOREAN_VOICE = "supertonic-F2";
+
+/**
+ * A Korean text that is a single syllable: the syllable whose clip reads it. Every way a syllable
+ * can sound on its own is recorded (soundingSyllables), outside the manifest so it stays small.
+ */
+export function syllableClipText(text: string): string | null {
+  const value = voiceClipText(text);
+  return [...value].length === 1 ? soundingSyllable(value) : null;
+}
+
 /** The recorded clip of a text in an accent, with its path under the site root and its voice. */
 export function findVoiceClip(manifest: VoiceManifest | null, accent: VoiceAccent | null, text: string): { path: string; voice: RecordedVoiceInfo | null; key: string } | null {
   if (!manifest || !accent || !text.trim()) return null;
-  const key = voiceClipKey(text);
+  const syllable = accent === "ko-kr" ? syllableClipText(text) : null;
+  const key = voiceClipKey(syllable ?? text);
   const clip = manifest.clips[accent]?.[key];
-  if (!clip) return null;
-  return { path: `audio/voices/${accent}/${key}.mp3`, voice: manifest.voices[clip.v] ?? null, key };
+  if (!clip && !syllable) return null;
+  return { path: `audio/voices/${accent}/${key}.mp3`, voice: manifest.voices[clip?.v ?? STEADY_KOREAN_VOICE] ?? null, key };
 }
 
 const ACCENTS = new Set<string>(["en-gb", "en-us", "ko-kr"]);
