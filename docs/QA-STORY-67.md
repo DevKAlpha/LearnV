@@ -95,9 +95,50 @@ Revisión: 10 de diciembre de 2026.
 - **Test de cobertura:** `src/app/voice-clips.test.ts` comprueba, en cuanto hay clips:
   - que cada texto tiene clip en cada acento;
   - que no hay clips huérfanos;
-  - que cada clip ocupa menos de 320 KB (unos 53 s a 48 kbps; las lecturas más largas rondan los 45 s) y el total menos de 35 MB.
+  - que cada clip ocupa menos de 320 KB (unos 53 s a 48 kbps; las lecturas más largas rondan los 45 s) y el total menos de 40 MB (35 MB hasta el 20 de diciembre).
 
   Mientras los manifiestos estén vacíos, esa parte se omite.
+
+## Ampliación: voces grabadas en el resto de la app (20 de diciembre de 2026)
+
+### Petición
+
+Los audios de demostración fuera de la práctica seguían sonando con la voz del dispositivo. Debían usar las mismas voces neuronales grabadas.
+
+### Decisión del responsable
+
+Grabar también las sílabas coreanas con consonante final, aunque el total de clips pase de 35 MB.
+
+### Qué cambia
+
+- **Ahora suenan con voz grabada:**
+  - la palabra del día, en coreano e inglés;
+  - las tres frases de cada fiesta del calendario cultural;
+  - las tarjetas de Repaso;
+  - en Hangul: las letras, el constructor de sílabas, los ejemplos de consonante final y de enlace, y los pares mínimos de vocales.
+- **Pronunciación rápida:** `useQuickSpeech` usa siempre los clips grabados; antes solo lo hacía en las sesiones de práctica. Si el alumno eligió una voz del dispositivo, o falta o falla el clip, lee la del dispositivo.
+- **Sílabas sueltas:**
+  - **Qué se graba:** las 3.192 formas en que puede sonar una sílaba aislada (19 iniciales × 21 vocales × sin final o con uno de los 7 sonidos finales). Cubren las 11.172 sílabas: «밖» suena con el clip de «박», «닭» con el de «닥» y «좋» con el de «졷», porque aisladas se pronuncian igual (`soundingSyllable`).
+  - **Fuera del manifiesto:** la app las encuentra por su clave (`findVoiceClip`). Así el manifiesto coreano sigue en 5 KB comprimido; con las sílabas dentro rondaría los 40 KB, y la portada lo descarga.
+  - **Sin duplicados:** una sílaba suelta ya no se graba como texto del manifiesto.
+- **Una voz fija:** Haeun (`STEADY_KOREAN_VOICE`) lee las sílabas y los ejercicios de Hangul. En los pares mínimos, si cada palabra tuviera su propia voz, el alumno acabaría reconociendo la respuesta por la voz. El generador vuelve a grabar un clip cuando cambia la voz fijada para él.
+- **Datos:** los ejemplos de consonante final, de enlace y los pares mínimos pasan de `HangulPage.tsx` a `src/infrastructure/data/hangul-drills.ts`, para que el generador los lea.
+- **Generador:** reúne también el mazo de Repaso, las frases del calendario y los ejercicios de Hangul (`voiceTexts`), además de las sílabas (`syllableTexts`).
+
+### Validación
+
+- **Grabación** en el equipo nuevo:
+  - 3.342 clips en 126 min: 76 coreanos y 3.188 sílabas con Supertonic (unos 2,3 s por clip en este equipo, frente a 0,7 s en el anterior) y 86 ingleses con Kokoro.
+  - 7 clips coreanos se grabaron de nuevo con Haeun y uno quedó huérfano y se borró (`--prune`).
+  - Total: 31,3 MB, de ellos 8,4 MB de sílabas (2,7 KB de media y 5,6 KB como máximo).
+- **Pruebas:** 1.790 en 166 archivos, incluida la cobertura de clips. Comprueban:
+  - que cada texto de esas pantallas tiene clip o es una sílaba;
+  - que los pares mínimos usan la voz fija;
+  - que existe cada sílaba.
+- **e2e:**
+  - Una prueba nueva toca la palabra del día, una frase del calendario y, en Hangul, «ㅏ», «밖» y «음악». Las tres piden su clip («밖» pide el de «박») y la voz del dispositivo no habla.
+  - Smoke, persistencia y dispositivos: 320/320 con 2 procesos (235 en los proyectos de Chromium y 85 en los de iPhone e iPad, con WebKit). Con los 6 procesos por defecto, este equipo da fallos sueltos que cambian en cada pasada y pasan al repetirlos.
+- **Arranque:** JavaScript 389.019 B (127.774 B comprimido) y CSS 198.100 B, dentro del presupuesto.
 
 ## Grabar o regenerar las voces
 
@@ -105,13 +146,14 @@ Recuento actual (`npm run voices -- --dry-run` en `tools/voices`):
 
 | Acento | Textos | Caracteres |
 | --- | --- | --- |
-| en-GB | 378 | 19.938 |
-| en-US | 378 | 19.938 |
-| ko-KR | 361 | 7.414 |
+| en-GB | 421 | 20.926 |
+| en-US | 421 | 20.926 |
+| ko-KR | 426 | 7.858 |
+| ko-KR, sílabas (fuera del manifiesto) | 3.192 | 3.192 |
 
 1. En `tools/voices`, instalar una vez: `npm install`. La primera ejecución descarga los modelos de Hugging Face.
 2. Probar con `npm run voices -- --limit=3` y escuchar los clips.
-3. Grabar lo que falta con `npm run voices`. Es incremental: si se corta, se vuelve a lanzar. El coreano tarda unos minutos y el inglés, alrededor de una hora en CPU.
+3. Grabar lo que falta con `npm run voices`. Es incremental: si se corta, se vuelve a lanzar. En CPU, el coreano va de unos minutos a dos horas si hay que grabar todas las sílabas; el inglés tarda alrededor de una hora.
 4. Después de cambiar contenido, regenerar con `npm run voices -- --prune`. El test de cobertura falla hasta que se haga.
 5. Hacer commit de `public/audio/voices/**`.
 

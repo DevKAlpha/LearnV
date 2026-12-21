@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compose, decompose, eraseJamo, finalSound, hasFinal, readingQuiz, romanize, typeJamo } from "./hangul";
+import { compose, decompose, eraseJamo, finalSound, hasFinal, readingQuiz, romanize, soundingSyllable, soundingSyllables, typeJamo } from "./hangul";
 import { seededRandom } from "./random";
 
 describe("Hangul blocks", () => {
@@ -26,6 +26,22 @@ describe("Hangul blocks", () => {
     expect(finalSound("앞")).toBe("ㅂ");
     expect(finalSound("닭")).toBe("ㄱ");
     expect(hasFinal("가")).toBe(false);
+  });
+
+  it("says a syllable on its own by the sound of its final", () => {
+    expect(soundingSyllable("밖")).toBe("박");
+    expect(soundingSyllable("닭")).toBe("닥");
+    expect(soundingSyllable("옷")).toBe("옫");
+    expect(soundingSyllable("좋")).toBe("졷");
+    expect(soundingSyllable("여")).toBe("여");
+    expect(soundingSyllable("한")).toBe("한");
+    expect(soundingSyllable("한국")).toBeNull();
+    expect(soundingSyllable("a")).toBeNull();
+    const all = soundingSyllables();
+    expect(all).toHaveLength(19 * 21 * 8);
+    expect(new Set(all).size).toBe(all.length);
+    expect(all.every((syllable) => soundingSyllable(syllable) === syllable)).toBe(true);
+    expect(all).toEqual(expect.arrayContaining(["가", "박", "닥", "옫", "방"]));
   });
 
   it("builds reproducible quizzes with one correct reading", () => {
