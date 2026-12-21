@@ -60,6 +60,9 @@ describe("recorded voices (story 67)", () => {
         expect(missing, `${accent}: run npm run voices in tools/voices`).toEqual([]);
         const wrongVoice = texts.filter((entry) => entry.voice && clips[entry.key]?.v !== entry.voice).map((entry) => entry.source);
         expect(wrongVoice, `${accent}: run npm run voices in tools/voices`).toEqual([]);
+        // A clipped take (a click instead of a word) is too short for its text: 100 ms a Korean syllable, 250 ms at least.
+        const clipped = texts.filter((entry) => (clips[entry.key]?.ms ?? Infinity) < Math.max(250, 100 * (entry.text.match(/[\uac00-\ud7a3]/gu)?.length ?? 0))).map((entry) => `${entry.source} (${entry.key})`);
+        expect(clipped, `${accent}: delete these clips and run npm run voices in tools/voices`).toEqual([]);
         for (const [key, clip] of Object.entries(clips)) {
           const file = join(voices, accent, `${key}.mp3`);
           expect(existsSync(file), file).toBe(true);
@@ -74,7 +77,8 @@ describe("recorded voices (story 67)", () => {
         expect(orphans, `${accent}: run npm run voices in tools/voices --prune`).toEqual([]);
       }
     }
-    // The syllable set: a file for each, a second or two at most, read by a voice the manifest names.
+    // The syllable set: a file for each, from a quarter of a second (shorter is a clipped take) to a
+    // second or two, read by a voice the manifest names.
     const korean = manifestOf("ko");
     if (!isVoiceManifest(korean)) throw new Error("ko");
     expect(korean.voices[STEADY_KOREAN_VOICE], STEADY_KOREAN_VOICE).toBeTruthy();
@@ -84,6 +88,7 @@ describe("recorded voices (story 67)", () => {
       expect(existsSync(file), `${file}: run npm run voices in tools/voices`).toBe(true);
       const size = statSync(file).size;
       expect(size, file).toBeLessThan(16 * 1024);
+      expect(size, `${file}: a clipped take, delete it and run npm run voices in tools/voices`).toBeGreaterThanOrEqual(1500);
       if (!listed[key]) total += size;
     }
     expect(total).toBeLessThan(40 * 1024 * 1024);
