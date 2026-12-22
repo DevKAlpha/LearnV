@@ -1,29 +1,68 @@
 /*
- * Seasonal theme: a thin decorative ribbon during Korean festivals. Loaded only while a
- * festival is active and the learner keeps the seasonal theme on. It never changes text
- * colours, so contrast stays the one the themes were tested with.
+ * Seasonal theme (2026-12-22): on a Korean festival day the chapter folio carries a silk ribbon
+ * (띠) with the festival's name, in its colours, cut like a swallowtail banner and laid slightly
+ * askew, as the chapter seal is. Loaded only while a festival is active and the learner keeps the
+ * seasonal theme on; until then storybook.css keeps the ribbon hidden. Its text is the seal's light
+ * ink on dark silk (≥ 4.5:1) in both themes (season.test.ts). It never moves.
  */
 .season-ribbon {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: var(--z-floating);
-  height: 6px;
-  pointer-events: none;
-  background: repeating-linear-gradient(90deg, var(--season-a) 0 28px, var(--season-b) 28px 56px, var(--season-c) 56px 84px, var(--season-d) 84px 112px);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  margin-left: 4px;
+  padding: 0 16px 0 10px;
+  background: var(--season-silk);
+  box-shadow: inset 0 2px 0 var(--season-edge), inset 0 -2px 0 var(--season-edge-low, var(--season-edge));
+  color: var(--book-seal-ink);
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%);
+  rotate: 1.5deg;
+}
+.season-ribbon [lang="ko"] { font-weight: 900; letter-spacing: .04em; }
+.season-ribbon__name { font-weight: 700; letter-spacing: .02em; }
+/* On phones the Korean name alone; the cultural calendar on Home says what the day is. */
+@media (max-width: 719px) {
+  .season-ribbon__name { display: none; }
+}
+/* Below 360 px the chapter line has no room left before the magpie; the day still shows on Home. */
+@media (max-width: 359px) {
+  .season-ribbon { display: none; }
 }
 
 /* 색동 (saekdong): the rainbow stripes of children's hanbok on New Year and Children's Day. */
 .season-ribbon--seollal,
-.season-ribbon--childrens-day { --season-a: #d8394c; --season-b: #f4c430; --season-c: #2f8f5b; --season-d: #2f6db5; }
-/* Harvest moon and autumn rice fields. */
-.season-ribbon--chuseok { --season-a: #f2b134; --season-b: #fff1be; --season-c: #b4552f; --season-d: #6f7c3a; }
-/* Ink and hanji paper for the alphabet. */
-.season-ribbon--hangeul-day { --season-a: #241a24; --season-b: #f6ead4; --season-c: #8342a5; --season-d: #f6ead4; }
+.season-ribbon--childrens-day {
+  --season-silk: #b8283c;
+  --season-edge: #f4c430;
+  --season-edge-low: #2f6db5;
+}
+/* Harvest moon over autumn rice fields. */
+.season-ribbon--chuseok {
+  --season-silk: #9a4526;
+  --season-edge: #f2b134;
+}
+/* 쪽빛 indigo ink for the alphabet; plain ink would vanish into the dark page. */
+.season-ribbon--hangeul-day {
+  --season-silk: #34508f;
+  --season-edge: #8342a5;
+}
 /* 태극기 colours. */
-.season-ribbon--samiljeol { --season-a: #cd2e3a; --season-b: #ffffff; --season-c: #0047a0; --season-d: #ffffff; }
-.season-ribbon--suneung { --season-a: #7c409b; --season-b: #f2d36b; --season-c: #7c409b; --season-d: #fffaf6; }
-.season-ribbon--pepero-day { --season-a: #6b3e26; --season-b: #f5d7a1; --season-c: #6b3e26; --season-d: #f8b8c8; }
+.season-ribbon--samiljeol {
+  --season-silk: #0047a0;
+  --season-edge: #cd2e3a;
+}
+.season-ribbon--suneung {
+  --season-silk: #7c409b;
+  --season-edge: #f2d36b;
+}
+.season-ribbon--pepero-day {
+  --season-silk: #6b3e26;
+  --season-edge: #f8b8c8;
+}
 /* Red bean porridge on the longest night. */
-.season-ribbon--dongji { --season-a: #8b2d2d; --season-b: #1f2a44; --season-c: #e9eef5; --season-d: #1f2a44; }
+.season-ribbon--dongji {
+  --season-silk: #8b2d2d;
+  --season-edge: #1f2a44;
+}
