@@ -31,6 +31,8 @@
 .story-folio__edition i { color: var(--purple); font-style: normal; }
 /* 까치, the magpie that brings good news in Korean tales, perched at the end of the chapter rule. */
 .story-folio__magpie { position: absolute; right: 4px; bottom: -2px; width: 44px; height: auto; pointer-events: none; }
+/* The festival ribbon stays hidden until its styles arrive (season.css, only on festival days). */
+.season-ribbon { display: none; }
 /*
  * The page number at the foot of the page, like a printed book (2026-12-18): the folio's chapter
  * again, between two short rules. App sets --story-page only where the folio shows, so practice
