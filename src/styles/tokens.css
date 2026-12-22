@@ -118,3 +118,13 @@
   --book-seal: var(--brand-deep);
   --book-seal-ink: var(--paper);
 }
+/*
+ * Two-tone header icons (duo-icons.css, 2026-12-22): the journal cursor's palette. By day a honey
+ * fill with brand details; at night (dark block, app.css) a lilac fill with gold details. The halo
+ * is the seal's light ink, light in both themes.
+ */
+:root {
+  --icon-fill: var(--yellow);
+  --icon-accent: var(--color-brand);
+  --icon-halo: var(--book-seal-ink);
+}

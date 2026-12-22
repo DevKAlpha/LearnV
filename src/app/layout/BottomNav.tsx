@@ -84,7 +84,7 @@ export function BottomNav() {
             <span className="nav-active-pill" />
           )}
           <span className="nav-item__motion">
-            <span className="nav-symbol" aria-hidden="true"><AppIcon name={item.icon} /></span>
+            <span className="nav-symbol" aria-hidden="true"><AppIcon name={item.icon} duo /></span>
             <span className="nav-label">{item.label}</span>
           </span>
         </NavLink>
