@@ -16,7 +16,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
       onClick={toggleTheme}
     >
       <span key={theme} aria-hidden="true" className="theme-toggle__symbol">
-        <AppIcon name={isDark ? "sun" : "moon"} />
+        <AppIcon name={isDark ? "sun" : "moon"} duo />
       </span>
       {!compact && <small>{isDark ? copy.app.lightTheme : copy.app.darkTheme}</small>}
     </button>
