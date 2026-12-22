@@ -6,9 +6,11 @@ import { storyChapter, storyNumber } from "@/shared/ui/story-chapter";
 import { SceneArt, sceneNames } from "@/shared/ui/SceneArt";
 import { translations } from "@/infrastructure/i18n/translations";
 import { storybookCopy } from "@/infrastructure/i18n/storybook-copy";
+import type { FestivalId } from "@/domain/models/cultural-calendar";
 
-const scenario = vi.hoisted(() => ({ locale: "es" as "es" | "en" | "ko", qa: false }));
+const scenario = vi.hoisted(() => ({ locale: "es" as "es" | "en" | "ko", qa: false, festival: null as FestivalId | null }));
 vi.mock("@/application/i18n/I18nContext", () => ({ useI18n: () => ({ locale: scenario.locale, copy: translations[scenario.locale] }) }));
+vi.mock("@/application/controllers/useActiveFestival", () => ({ useActiveFestival: () => scenario.festival }));
 vi.mock("@/application/qa/qa-learning-scope", () => ({ get isLearningQa() { return scenario.qa; } }));
 
 describe.each(["es", "en", "ko"] as const)("editorial chapters in %s", (locale) => {
@@ -172,5 +174,29 @@ describe("the page number at the foot of the page (2026-12-18)", () => {
     expect(rule).toContain("grid-column: 1 / -1");
     expect(readFileSync(new URL("../styles/print.css", import.meta.url), "utf8")).toContain(".page::after { content: none !important; }");
     expect(readFileSync(new URL("../styles/routes/profile-page.css", import.meta.url), "utf8")).toMatch(/\.profile-page:not\(\.test-session-page\)::after \{ column-span: all;/);
+  });
+});
+describe("the festival ribbon in the folio (2026-12-22)", () => {
+  it("names the festival after the chapter, in Korean and in the interface language", () => {
+    scenario.qa = false; scenario.festival = "dongji";
+    try {
+      scenario.locale = "es";
+      const html = renderToStaticMarkup(<StoryFolio pathname="/" />);
+      expect(html).toMatch(/<span class="story-folio__chapter">.*<span class="season-ribbon season-ribbon--dongji" data-testid="season-ribbon"><span lang="ko">동지<\/span><span class="season-ribbon__name">· Solsticio de invierno<\/span><\/span><\/span>/);
+      expect(html).not.toMatch(/season-ribbon[^>]*aria-hidden/);
+      scenario.locale = "en";
+      expect(renderToStaticMarkup(<StoryFolio pathname="/profile" />)).toContain("· Winter solstice");
+      scenario.locale = "ko";
+      const korean = renderToStaticMarkup(<StoryFolio pathname="/gks" />);
+      expect(korean).toContain("<span lang=\"ko\">동지</span></span>");
+      expect(korean).not.toContain("season-ribbon__name");
+    } finally { scenario.festival = null; scenario.locale = "es"; }
+  });
+
+  it("adds nothing on ordinary days, with the seasonal theme off, or where there is no folio", () => {
+    scenario.qa = false; scenario.festival = null;
+    expect(renderToStaticMarkup(<StoryFolio pathname="/" />)).not.toContain("season-ribbon");
+    scenario.festival = "suneung";
+    try { expect(renderToStaticMarkup(<StoryFolio pathname="/tests/en" />)).toBe(""); } finally { scenario.festival = null; }
   });
 });
