@@ -1,5 +1,6 @@
 import type { FestivalId } from "@/domain/models/cultural-calendar";
 import type { Locale } from "@/domain/models/i18n";
+import { festivalNames } from "./festival-names";
 
 type Text = Record<Locale, string>;
 export type FestivalPhrase = { ko: string; meaning: Text };
@@ -10,8 +11,7 @@ const t = (es: string, en: string, ko: string): Text => ({ es, en, ko });
 /** One mini-lesson per festival: what it is and three expressions to say or recognise that day. */
 export const festivalLessons: Record<FestivalId, FestivalLesson> = {
   seollal: {
-    hangul: "설날",
-    name: t("Año Nuevo lunar", "Lunar New Year", "설날"),
+    ...festivalNames.seollal,
     about: t(
       "La fiesta familiar más importante: tres días de vacaciones, reverencia de año nuevo a los mayores y sopa de pasteles de arroz.",
       "The biggest family holiday: three days off, a New Year bow to the elders and rice cake soup.",
@@ -24,8 +24,7 @@ export const festivalLessons: Record<FestivalId, FestivalLesson> = {
     ],
   },
   samiljeol: {
-    hangul: "삼일절",
-    name: t("Día del Movimiento del 1 de Marzo", "March 1st Movement Day", "삼일절"),
+    ...festivalNames.samiljeol,
     about: t(
       "Recuerda la declaración de independencia de 1919 frente al dominio colonial japonés. Es festivo nacional.",
       "It remembers the 1919 declaration of independence against Japanese colonial rule. It is a national holiday.",
@@ -38,8 +37,7 @@ export const festivalLessons: Record<FestivalId, FestivalLesson> = {
     ],
   },
   "childrens-day": {
-    hangul: "어린이날",
-    name: t("Día de los Niños", "Children's Day", "어린이날"),
+    ...festivalNames["childrens-day"],
     about: t(
       "Se celebra desde 1923 y es festivo desde 1975: parques llenos, regalos y excursiones. Mayo es el «mes de la familia».",
       "Celebrated since 1923 and a public holiday since 1975: crowded parks, gifts and day trips. May is “family month”.",
@@ -52,8 +50,7 @@ export const festivalLessons: Record<FestivalId, FestivalLesson> = {
     ],
   },
   chuseok: {
-    hangul: "추석",
-    name: t("Chuseok, fiesta de la cosecha", "Chuseok, the harvest festival", "추석"),
+    ...festivalNames.chuseok,
     about: t(
       "También llamado 한가위. Las familias viajan a su ciudad natal, visitan las tumbas de sus antepasados y preparan songpyeon.",
       "Also called 한가위. Families travel home, visit their ancestors' graves and make songpyeon.",
@@ -66,8 +63,7 @@ export const festivalLessons: Record<FestivalId, FestivalLesson> = {
     ],
   },
   "hangeul-day": {
-    hangul: "한글날",
-    name: t("Día del Hangul", "Hangeul Day", "한글날"),
+    ...festivalNames["hangeul-day"],
     about: t(
       "Celebra la proclamación del alfabeto coreano por el rey Sejong en 1446, en el documento Hunminjeongeum.",
       "It celebrates King Sejong's proclamation of the Korean alphabet in 1446, in the Hunminjeongeum.",
@@ -80,8 +76,7 @@ export const festivalLessons: Record<FestivalId, FestivalLesson> = {
     ],
   },
   "pepero-day": {
-    hangul: "빼빼로 데이",
-    name: t("Día del Pepero", "Pepero Day", "빼빼로 데이"),
+    ...festivalNames["pepero-day"],
     about: t(
       "No es festivo: el 11/11 parece cuatro palitos, así que amigos y parejas se regalan galletas alargadas.",
       "Not a holiday: 11/11 looks like four sticks, so friends and couples swap stick biscuits.",
@@ -94,8 +89,7 @@ export const festivalLessons: Record<FestivalId, FestivalLesson> = {
     ],
   },
   suneung: {
-    hangul: "수능",
-    name: t("Selectividad coreana (Suneung)", "Korean college entrance exam (Suneung)", "수능"),
+    ...festivalNames.suneung,
     about: t(
       "El examen de acceso a la universidad. Ese día la oficina abre más tarde y los aviones no despegan durante la prueba de comprensión oral.",
       "The university entrance exam. Offices open later that day and planes stay grounded during the listening test.",
@@ -108,8 +102,7 @@ export const festivalLessons: Record<FestivalId, FestivalLesson> = {
     ],
   },
   dongji: {
-    hangul: "동지",
-    name: t("Solsticio de invierno", "Winter solstice", "동지"),
+    ...festivalNames.dongji,
     about: t(
       "La noche más larga del año. Se toma sopa de judías rojas, que según la tradición aleja la mala suerte.",
       "The longest night of the year. People eat red bean porridge, which tradition says keeps bad luck away.",
