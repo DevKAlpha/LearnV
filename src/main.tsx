@@ -14,6 +14,7 @@ import "@/styles/qa-preview.css";
 import "@/styles/language-culture.css";
 import "@/styles/language-motion.css";
 import "@/styles/storybook.css";
+import "@/styles/duo-icons.css";
 import "@/styles/content-layout.css";
 import "@/styles/small-screens.css";
 import "@/styles/touch.css";
