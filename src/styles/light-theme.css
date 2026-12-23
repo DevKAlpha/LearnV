@@ -68,11 +68,7 @@
   box-shadow: var(--glass-highlight), 0 4px 10px rgba(153, 89, 24, 0.12);
 }
 
-:root[data-theme="light"] .language-option--active {
-  background: var(--yellow);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 3px 6px rgba(153, 89, 24, 0.16);
-  color: var(--ink);
-}
+/* The chosen language is the sliding sticker (app.css, .language-switcher__seal) in both themes. */
 
 :root[data-theme="light"] :is(
   .hero-grid, .cycle-card, .fact-card, .program-card, .source-center,
