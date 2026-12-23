@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Locale } from "@/domain/models/i18n";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { Link } from "react-router-dom";
@@ -13,6 +14,7 @@ const options: Array<{ value: Locale; label: string; short: string }> = [
 
 export function LanguageSwitcher() {
   const { locale, setLocale, copy } = useI18n();
+  const active = Math.max(0, options.findIndex((option) => option.value === locale));
 
   return (
     <div className="app-toolbar">
@@ -21,7 +23,9 @@ export function LanguageSwitcher() {
         <strong>LearnV</strong>
       </Link>
       <div className="app-toolbar__controls">
-        <div className="language-switcher" role="group" aria-label={copy.app.languageLabel}>
+        <div className="language-switcher" role="group" aria-label={copy.app.languageLabel} style={{ "--lang-index": active } as CSSProperties}>
+          {/* One sticker for the group, in the journal cursor's style: it slides to the chosen language. */}
+          <span className="language-switcher__seal" aria-hidden="true" />
           {options.map((option) => (
             <button
               key={option.value}
@@ -31,9 +35,6 @@ export function LanguageSwitcher() {
               aria-label={`${option.short} ${option.label}`}
               onClick={() => setLocale(option.value)}
             >
-              {locale === option.value && (
-                <span className="language-option__active" />
-              )}
               <span>{option.short}</span>
               <small>{option.label}</small>
             </button>
