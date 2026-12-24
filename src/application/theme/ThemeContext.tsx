@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 
 export type Theme = "light" | "dark";
 
@@ -44,7 +44,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => media.removeEventListener?.("change", onChange);
   }, []);
 
-  useEffect(() => {
+  // Layout effect: the theme lands in the same commit as the render, so a view transition that
+  // flushes the update synchronously (shared/ui/theme-reveal) captures the new colours.
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
     // index.html ships one theme-color per prefers-color-scheme query, so browser chrome follows
