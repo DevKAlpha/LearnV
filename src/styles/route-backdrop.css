@@ -1,0 +1,63 @@
+/*
+ * The page backdrop, «Correo de la ruta» (2026-12-25, RouteBackdrop.tsx). A fixed layer behind the
+ * book: the body becomes its own stacking context so the layer sits above the page colour and below
+ * everything else. Each margin is a container as wide as the space the book leaves
+ * (--desktop-shell-width comes from .app-shell), so the pieces keep their place and shrink a little
+ * on narrower screens; whatever reaches past the margin slides under the book. Colours come from
+ * the tokens only: lines in --backdrop-ink, fills a --backdrop-tint of each palette colour.
+ */
+body { isolation: isolate; }
+
+.route-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--backdrop-ink);
+}
+@media (min-width: 900px) {
+  .route-backdrop { display: block; }
+}
+@media print, (forced-colors: active) {
+  .route-backdrop { display: none; }
+}
+
+.route-backdrop__side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc((100% - var(--desktop-shell-width, 86vw)) / 2);
+  container-type: inline-size;
+}
+.route-backdrop__side--spain { left: 0; }
+.route-backdrop__side--korea { right: 0; }
+.route-backdrop svg { position: absolute; display: block; overflow: visible; }
+
+.backdrop-tint--pink { fill: color-mix(in srgb, var(--pink) var(--backdrop-tint), transparent); }
+/* Yellow and green go brown over the night page at the plain tint, so they are lifted there. */
+.backdrop-tint--yellow { fill: color-mix(in srgb, var(--yellow) calc(var(--backdrop-tint) * var(--backdrop-lift)), transparent); }
+.backdrop-tint--green { fill: color-mix(in srgb, var(--green) calc(var(--backdrop-tint) * var(--backdrop-lift)), transparent); }
+.backdrop-tint--orange { fill: color-mix(in srgb, var(--orange) var(--backdrop-tint), transparent); }
+.backdrop-tint--hot-pink { fill: color-mix(in srgb, var(--hot-pink) var(--backdrop-tint), transparent); }
+.backdrop-tint--cobalt { fill: color-mix(in srgb, var(--cobalt) var(--backdrop-tint), transparent); }
+/* The Aa stamp: sage by day, beside the warm 한 and Ñ; purple at night, where sage goes grey. */
+.backdrop-tint--english { fill: color-mix(in srgb, var(--backdrop-english) var(--backdrop-tint), transparent); }
+.backdrop-thread { stroke: color-mix(in srgb, var(--pink) calc(var(--backdrop-tint) * 2), transparent); }
+
+/* Departure, on the left: airmail edge, 한 stamp and postmark, the route from Spain, the Ñ stamp. */
+.backdrop-airmail { width: max(150px, 130cqi); }
+.backdrop-airmail--spain { top: 3vh; left: -12px; rotate: -9deg; }
+.backdrop-stamp--han { top: 11vh; left: 14cqi; width: clamp(54px, 46cqi, 104px); rotate: -7deg; }
+.backdrop-postmark { width: clamp(96px, 80cqi, 200px); }
+.backdrop-postmark--spain { top: 28vh; left: 40cqi; rotate: -8deg; }
+.backdrop-route--spain { bottom: 5vh; left: 0; width: calc(100% + 32px); max-height: 56vh; }
+.backdrop-stamp--enye { top: 60vh; left: 46cqi; width: clamp(50px, 40cqi, 92px); rotate: 6deg; }
+
+/* Arrival, on the right: the norigae, the route landing in Korea, the Aa stamp, postmark, airmail. */
+.backdrop-norigae { top: 0; right: 18cqi; height: clamp(170px, 32vh, 324px); }
+.backdrop-route--korea { top: 36vh; left: -32px; width: calc(78% + 32px); }
+.backdrop-stamp--aa { top: 55vh; left: 32cqi; width: clamp(54px, 46cqi, 104px); rotate: 8deg; }
+.backdrop-postmark--korea { top: 76vh; left: 10cqi; rotate: 6deg; }
+.backdrop-airmail--korea { bottom: 4vh; right: -12px; rotate: -12deg; }
