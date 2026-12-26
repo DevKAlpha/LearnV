@@ -86,6 +86,10 @@
   /* The header icons at night (duo-icons.css): lilac fill, gold details. */
   --icon-fill: var(--pink);
   --icon-accent: var(--yellow);
+  --backdrop-ink: color-mix(in srgb, var(--book-seal-ink) 20%, transparent);
+  --backdrop-tint: 26%;
+  --backdrop-lift: 1.6;
+  --backdrop-english: var(--purple);
   --fg: #fff8f2;
   --edge: rgba(246, 225, 251, 0.42);
   --green-fill: var(--green);
