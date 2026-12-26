@@ -128,3 +128,15 @@
   --icon-accent: var(--color-brand);
   --icon-halo: var(--book-seal-ink);
 }
+/*
+ * Page backdrop (route-backdrop.css, 2026-12-25): the stamps, postmarks and route around the book.
+ * Its lines are a faint ink and its fills a tint of each palette colour; at night (dark block, app.css)
+ * the ink turns to the seal's light ink and the tint drops so the dark page stays quiet, while
+ * yellow and green are lifted (they go brown otherwise) and the Aa stamp turns from sage to purple.
+ */
+:root {
+  --backdrop-ink: color-mix(in srgb, var(--ink) 28%, transparent);
+  --backdrop-tint: 36%;
+  --backdrop-lift: 1;
+  --backdrop-english: var(--green);
+}

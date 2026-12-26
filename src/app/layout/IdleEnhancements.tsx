@@ -3,6 +3,7 @@ import { useLocalStore } from "@/application/controllers/useLocalStore";
 import { isLearningQa } from "@/application/qa/qa-learning-scope";
 import { certificationNoticeStore } from "@/infrastructure/data/certification-notice-store";
 import { DynamicFavicon } from "@/app/layout/DynamicFavicon";
+import { RouteBackdrop } from "@/app/layout/RouteBackdrop";
 import { SecretWords } from "@/app/layout/SecretWords";
 import { RoutePrefetcher } from "@/app/routing/RoutePrefetcher";
 
@@ -17,7 +18,8 @@ const CertificationNoticeAlerts = lazy(() => import("@/app/layout/CertificationN
  * (journal-cursor.ts). The daily study reminder (Phase 10.6) no longer runs: its settings left the
  * profile (2026-12-04), and a notification nobody can turn off would be worse than none.
  * Certification notices (story 80) do notify, but only after the person turns them on from the
- * scholarship page, where they can also turn them off.
+ * scholarship page, where they can also turn them off. The page backdrop around the book (stamps
+ * and the route from Spain to Korea, 2026-12-25) is pure decoration, so it waits here too.
  */
 export function IdleEnhancements({ readiness }: { readiness: number }): ReactElement | null {
   const notices = useLocalStore(certificationNoticeStore);
@@ -31,6 +33,7 @@ export function IdleEnhancements({ readiness }: { readiness: number }): ReactEle
       <RoutePrefetcher />
       <DynamicFavicon readiness={readiness} />
       <SecretWords />
+      <RouteBackdrop />
       {!isLearningQa && notices.system && <Suspense fallback={null}><CertificationNoticeAlerts /></Suspense>}
     </>
   );
