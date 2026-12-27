@@ -320,6 +320,41 @@ Los márgenes que deja el libro en escritorio cuentan el viaje, «Correo de la r
 - **Dónde se ve:** solo desde 900 px, en una capa fija detrás del libro (el `body` aísla su apilamiento). Cada margen es un contenedor del ancho que deja el libro, así que las piezas se encogen un poco en pantallas estrechas y lo que sobra se esconde bajo el libro. No aparece al imprimir ni con colores forzados, y es invisible para los lectores de pantalla.
 - **Carga:** llega con los extras diferidos (`IdleEnhancements`), después de la primera pintura, y no pesa en el arranque. Lo vigila `route-backdrop.test.tsx`.
 
+### Illustration Grammar (2026-12-26)
+Todas las ilustraciones usan el mismo lenguaje de dibujo, en todas las carpetas de `public/illustrations` y en los componentes que dibujan arte en línea. Lo vigila `illustration-grammar.test.ts`, junto con el test de paleta y el de cada carpeta.
+- **Contorno:**
+  - las siluetas llevan un borde de tinta oscura (menos del 35 % de luminosidad) de 2–3 px a su tamaño nativo: 2,5 en los sets y en `reader`, 3 en las escenas grandes de 640 y 2 en las pequeñas de 320;
+  - solo la urraca, que mide 72 × 42, baja a 1,6;
+  - el detalle interior va más fino, de 1,2 a 2;
+  - las líneas secundarias (reflejos, costuras, renglones) van más finas todavía y a menor opacidad.
+- **Trazo:** puntas y uniones redondeadas (`stroke-linejoin="round"` en cada archivo) y coordenadas con dos decimales como mucho.
+- **Luz desde arriba a la izquierda:**
+  - la sombra propia cae abajo a la derecha, con la tinta de la escena al 10–20 %;
+  - bajo cada objeto apoyado hay una sombra de contacto: una elipse plana de tinta al 12–15 %;
+  - el brillo va arriba a la izquierda, en blanco o en el color más claro de la escena;
+  - sin filtros ni desenfoques.
+- **Motivos culturales neutros:**
+  - Corea: hanok y tejas, 노리개 y 매듭, farolillos de papel, hangul trazado, la urraca y los montes;
+  - España: la Ñ, el azulejo geométrico, el abanico y el naranjo;
+  - Inglaterra: ladrillo, ventana de guillotina, buzón, taza de té y autobús de dos pisos;
+  - las letras se trazan como formas, nunca con `<text>`: «토픽» en el cartel de `topik-bridge`, «C1» en la bandera de `c1-summit`;
+  - `seoul` es un callejón entre dos hanok de frente (2026-12-26): tejado de teja verde con las puntas levantadas, extremos de las vigas bajo el alero, ventanas de celosía, muretes de piedra y farolillos 청사초롱 en un cable. Conserva lo que nombran sus ejercicios de describir (`missions.ts`);
+  - quedan fuera de la decoración los rayos del Sol Naciente, el 卍 y cualquier emblema militar o de odio, aunque esté estilizado.
+- **Arte en línea en los dos temas:** en los componentes que dibujan SVG, cada silueta lleva la tinta fija de la escena y su propio relleno, como las escenas del libro. Solo las líneas sueltas (el suelo, un tallo, los destellos) usan `currentColor`, que la hoja del componente pone en `--fg`. Así nada desaparece sobre el papel oscuro. `InterviewScene` sigue esta regla desde el 2026-12-26, con un hanok en lugar de la casa genérica.
+- **Peso:** cada carpeta tiene un tope en bytes, medido después de `pnpm art:optimize`. Un redibujo solo lo sube si el dibujo lo justifica, y el commit explica por qué.
+- **Herramientas:**
+  - `pnpm art:optimize` pasa SVGO (`svgo.config.mjs`) por las seis carpetas y solo guarda el resultado si pesa menos;
+  - `pnpm art:sheet` dibuja todas las ilustraciones en una hoja PNG, sobre el papel de los dos temas;
+  - con `--ref <rama>` pone cada ilustración junto a su versión en esa rama, con la diferencia en bytes y en píxeles;
+  - con `--only <carpetas>` dibuja solo esas carpetas, separadas por comas (por ejemplo, `--only storybook,companion`).
+
+**Protagonista (hoja de personaje).** Es la misma estudiante en todas las escenas, y la referencia es `storybook/reader.svg`. Desde el 2026-12-26, `journey.svg` usa la misma cabeza, escalada, con el uniforme: se despide con la mano, con la maleta en la otra y el pasaporte en el bolsillo.
+- **Pelo:** liso y largo, por debajo de los hombros, ciruela casi negro (`#392b42` delante, `#483348` en la masa de atrás). Lleva raya a un lado, un mechón en punta que cae sobre la frente hacia la izquierda y dos brillos curvos en la coronilla.
+- **Cara:** redonda, con piel melocotón (`#f7d1b8`), sombra bajo el flequillo (`#efbba8`) y en el cuello (`#d6978e`), y rubor ovalado a los lados.
+- **Ojos:** abiertos y almendrados, con iris violeta, pupila de tinta (`#241c30`) y un brillo blanco. Cejas rectas, nariz en «L» y una sonrisa pequeña. Solo cierra los ojos si la escena lo pide.
+- **Uniforme:** chaqueta ciruela (`#8d668e`), cuello de camisa lila (`#e9d1df`) y corbata ciruela oscura (`#534357`).
+- **Proporción:** de pie mide unas tres cabezas.
+
 ### Activity Kinds (practice items)
 Cada ítem de práctica lleva su tipo (icono y nombre) como primer chip, teñido con el color de su destreza: lectura miel, gramática rosa, vocabulario verde, escritura naranja, escucha azul y pronunciación lila (`--kind-tint`, solo con variables del tema). Se trabaja sobre una superficie propia con borde discontinuo, separada del panel de ayuda; al resolverlo, el borde pasa a verde continuo y aparece un sello ✓. Cada tipo tiene su forma: la frase de «encuentra el error» como una línea de palabras, el hueco dentro de su frase, un hueco por bloque al ordenar, tarjetas numeradas para emparejar, ✓ y ✗ en las opciones (nunca solo color), dos fichas grandes en el par mínimo y burbujas en el diálogo. El temblor tras un fallo, el sello y el asentado de bloques solo se animan sin movimiento reducido (`src/styles/exercise-kinds.css`).
 ## Do's and Don'ts
@@ -327,7 +362,7 @@ Cada ítem de práctica lleva su tipo (icono y nombre) como primer chip, teñido
 ### Do:
 - **Do** usar los alias semánticos (`--color-*`, `--fg`, `--edge`) y las utilidades `text-fg` y `border-edge` para que ambos temas funcionen sin overrides.
 - **Do** dibujar la profundidad con bordes de tinta y sombras desplazadas (Cut-out, Ink pop, Story edge, Hover lift).
-- **Do** mantener las ilustraciones como SVG planos, originales y con contorno de tinta, con `viewBox`, sin texto, imágenes ni filtros, con un máximo de 12 KB por archivo. Las seis escenas de ruta suman menos de 36 KB y las tres de hito, menos de 10,5 KB (presupuestos subidos el 2026-12-06 para el pase de calidad).
+- **Do** mantener las ilustraciones como SVG planos, originales y con contorno de tinta, con `viewBox`, sin texto, imágenes ni filtros, con un máximo de 12 KB por archivo. Las seis escenas de ruta suman menos de 40 KB y las tres de hito, menos de 10,5 KB. Los presupuestos se subieron el 2026-12-06 para el pase de calidad, y el de las escenas de ruta otra vez el 2026-12-26 para la gramática de ilustración. La gramática común (contorno, luz, motivos y protagonista) está en Illustration Grammar.
 - **Do** dar profundidad a las ilustraciones sin colores nuevos: sombra plana con la tinta de la propia escena a baja opacidad (10–20 %), brillos en blanco o en el color más claro de la escena, sombras de contacto bajo los objetos y detalle secundario con trazos más finos (2026-12-06).
 - **Do** usar un único sistema de iconos (`AppIcon`: rejilla de 24, trazo 1,9, sin overrides de trazo por componente) para la interfaz. El menú y los botones de tema y ayuda usan su dibujo a dos tintas (`duo`, ver Header Icons). Las flechas, checks y cruces dentro de texto usan `AppIcon` con `app-icon--glyph` (caja de 1,15 em y trazo 2,4, el peso de Manrope en negrita). Un ornamento tipográfico (✦, ◆, ⌁) solo va dentro de un elemento con `aria-hidden` (`icon-glyphs.test.ts`).
 - **Do** sacar todo tulipán de `src/shared/ui/brand-tulip.ts`: `BrandMark`, el loader, `favicon.svg`, `DynamicFavicon` y los PNG de la PWA (`node scripts/brand-icons.mjs`).
