@@ -42,6 +42,8 @@ export function AppGuideDialog({ onClose, returnFocusRef }: { onClose: () => voi
     <div className="app-guide-layer">
       <button className="app-guide-backdrop" type="button" aria-label={copy.guide.close} onClick={onClose} />
       <section ref={dialogRef} className="app-guide-dialog" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`}>
+        {/* The content scrolls inside the frame, so the bar keeps clear of the border and its corners. */}
+        <div className="app-guide-dialog__scroll">
         <header>
           <div>
             <span className="eyebrow">LearnV · Guide</span>
@@ -73,6 +75,7 @@ export function AppGuideDialog({ onClose, returnFocusRef }: { onClose: () => voi
         </nav>
         </details>
         <p className="app-guide-local-note"><span aria-hidden="true"><AppIcon name="check" className="app-icon--glyph" /></span>{copy.guide.localNote}</p>
+        </div>
       </section>
     </div>,
     document.body,

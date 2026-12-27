@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { currentCycle } from "@/infrastructure/data/gks-2026";
 import { ProgressOrbit } from "@/shared/ui/ProgressOrbit";
 import { useI18n } from "@/application/i18n/I18nContext";
-import { LanguageGoals } from "@/features/home/presentation/LanguageGoals";
 import { getReminderStage } from "@/domain/models/learning-reminder";
 import type { LearningJourneyController } from "@/application/controllers/useLearningJourney";
 import { LearningJourneyPanel } from "@/shared/ui/LearningJourneyPanel";
@@ -128,8 +127,6 @@ export function HomePage({ score, progress, toggleTask, learning }: Props) {
         </div>
         <span className="alert-card__arrow" aria-hidden="true"><AppIcon name="external" className="app-icon--glyph" /></span>
       </Link>}
-
-      <LanguageGoals />
 
       <section className="quote-card" aria-live="polite">
         <div className="flower-face" aria-hidden="true"><span>☺</span></div>
