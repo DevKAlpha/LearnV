@@ -337,7 +337,8 @@ Todas las ilustraciones usan el mismo lenguaje de dibujo, en todas las carpetas 
   - Corea: hanok y tejas, 노리개 y 매듭, farolillos de papel, hangul trazado, la urraca y los montes;
   - España: la Ñ, el azulejo geométrico, el abanico y el naranjo;
   - Inglaterra: ladrillo, ventana de guillotina, buzón, taza de té y autobús de dos pisos;
-  - las letras se trazan como formas, nunca con `<text>`;
+  - las letras se trazan como formas, nunca con `<text>`: «토픽» en el cartel de `topik-bridge`, «C1» en la bandera de `c1-summit`;
+  - `seoul` es un callejón entre dos hanok de frente (2026-12-26): tejado de teja verde con las puntas levantadas, extremos de las vigas bajo el alero, ventanas de celosía, muretes de piedra y farolillos 청사초롱 en un cable. Conserva lo que nombran sus ejercicios de describir (`missions.ts`);
   - quedan fuera de la decoración los rayos del Sol Naciente, el 卍 y cualquier emblema militar o de odio, aunque esté estilizado.
 - **Peso:** cada carpeta tiene un tope en bytes, medido después de `pnpm art:optimize`. Un redibujo solo lo sube si el dibujo lo justifica, y el commit explica por qué.
 - **Herramientas:**

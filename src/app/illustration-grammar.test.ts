@@ -12,8 +12,10 @@ const source = (file: string) => readFileSync(new URL(file, root), "utf8");
 // Ratchet: bytes per folder after `pnpm art:optimize` (2026-12-26; the companion comes from
 // scripts/companion-art.mjs as it is). A redraw may raise a folder only
 // when the drawing earns it, and the commit says why. Storybook: 48,747 to 50,462 B on 2026-12-26
-// for the protagonist of journey, drawn from reader's character sheet (+1,715 B).
-const FOLDER_BYTES = { companion: 11_701, "learning-path": 20_252, "path-header": 4_431, "path-motifs": 6_772, stickers: 11_616, storybook: 50_462 } as const;
+// for the protagonist of journey, drawn from reader's character sheet (+1,715 B); then to 52,964 B
+// for seoul redrawn as a hanok alley, 토픽 and C1 traced on their signs, london's pillar box and the
+// hanok roof of cultural-bridge (+2,502 B).
+const FOLDER_BYTES = { companion: 11_701, "learning-path": 20_252, "path-header": 4_431, "path-motifs": 6_772, stickers: 11_616, storybook: 52_964 } as const;
 
 // Silhouette contour at native size, in px: 2,5 is the standard, 3 the large 640 scenes, 2 the
 // small 320 scenes. Only the magpie, an ornament of 72 × 42, goes finer.
