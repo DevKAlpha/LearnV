@@ -340,6 +340,7 @@ Todas las ilustraciones usan el mismo lenguaje de dibujo, en todas las carpetas 
   - las letras se trazan como formas, nunca con `<text>`: «토픽» en el cartel de `topik-bridge`, «C1» en la bandera de `c1-summit`;
   - `seoul` es un callejón entre dos hanok de frente (2026-12-26): tejado de teja verde con las puntas levantadas, extremos de las vigas bajo el alero, ventanas de celosía, muretes de piedra y farolillos 청사초롱 en un cable. Conserva lo que nombran sus ejercicios de describir (`missions.ts`);
   - quedan fuera de la decoración los rayos del Sol Naciente, el 卍 y cualquier emblema militar o de odio, aunque esté estilizado.
+- **Arte en línea en los dos temas:** en los componentes que dibujan SVG, cada silueta lleva la tinta fija de la escena y su propio relleno, como las escenas del libro. Solo las líneas sueltas (el suelo, un tallo, los destellos) usan `currentColor`, que la hoja del componente pone en `--fg`. Así nada desaparece sobre el papel oscuro. `InterviewScene` sigue esta regla desde el 2026-12-26, con un hanok en lugar de la casa genérica.
 - **Peso:** cada carpeta tiene un tope en bytes, medido después de `pnpm art:optimize`. Un redibujo solo lo sube si el dibujo lo justifica, y el commit explica por qué.
 - **Herramientas:**
   - `pnpm art:optimize` pasa SVGO (`svgo.config.mjs`) por las seis carpetas y solo guarda el resultado si pesa menos;
