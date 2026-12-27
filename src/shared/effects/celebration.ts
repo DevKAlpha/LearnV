@@ -7,6 +7,7 @@ import { immersionCopy } from "@/infrastructure/i18n/immersion-copy";
 const STATUS_ID = "learnv-celebration-status";
 const TOAST_MS = 4200;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
+let fillTimer: ReturnType<typeof setTimeout> | undefined;
 
 export function celebrationMessage(kind: CelebrationKind, locale: Locale, sticker?: StickerId): string {
   const copy = immersionCopy[locale];
@@ -27,15 +28,19 @@ function showToast(text: string) {
     document.body.append(region);
   }
   const target = region;
+  // The deferred fill builds with the region's own document, never the global one: a timer that
+  // outlives its page (a test environment torn down within the 60 ms) has nothing left to look up.
+  const page = target.ownerDocument;
   target.replaceChildren();
   target.classList.add("is-visible");
   // Filled on the next tick: a live region announces content added after it is in the page.
-  setTimeout(() => {
-    const mark = document.createElement("span");
+  clearTimeout(fillTimer);
+  fillTimer = setTimeout(() => {
+    const mark = page.createElement("span");
     mark.className = "celebration-toast__mark";
     mark.setAttribute("aria-hidden", "true");
     mark.textContent = "🌷";
-    const label = document.createElement("span");
+    const label = page.createElement("span");
     label.textContent = text;
     target.replaceChildren(mark, label);
   }, 60);

@@ -184,7 +184,11 @@ for (const theme of ["light", "dark"] as const) {
       await expect(action).toBeDisabled();
       // Always try the first option still open: a miss opens the next rung, never the answer.
       while (!(await action.textContent())?.match(/Continue|Go to apply/)) {
-        await page.locator(".answer-option:not(.answer-option--locked) input").first().check({ force: true });
+        // Click the visible option, not the hidden input with force: the click then waits until the
+        // item has stopped moving (a forced click could land beside it while the page still animates).
+        const option = page.locator(".answer-option:not(.answer-option--locked)").first();
+        await option.click();
+        await expect(option.locator("input")).toBeChecked();
         await action.click();
         if (await page.locator(".cycle-rung").isVisible()) {
           rungs += 1;
