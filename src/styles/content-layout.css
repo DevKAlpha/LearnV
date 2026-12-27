@@ -121,7 +121,7 @@
   aspect-ratio: 1;
 }
 
-:root .app-guide-dialog > header > button { font-size: 26px; line-height: 1; }
+:root .app-guide-dialog__scroll > header > button { font-size: 26px; line-height: 1; }
 
 @media (max-width: 719px) {
   :root .app-shell--storybook .gks-daily-radar__topline { flex-wrap: wrap; gap: .75rem; }

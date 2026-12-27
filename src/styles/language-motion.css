@@ -1,6 +1,6 @@
 /* Story 53: bounded, CSS-only motion. Content and exercise controls stay usable. */
 @media (hover: hover) {
-  :is(.study-language-space, .language-card, .test-track-card, .test-map-node, .test-skill-header):hover {
+  :is(.study-language-space, .test-track-card, .test-map-node, .test-skill-header):hover {
   filter: none;
 }
 }
@@ -14,21 +14,21 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.study-language-space, .language-card, .test-track-card, .test-map-node, .test-skill-header) {
+  :is(.study-language-space, .test-track-card, .test-map-node, .test-skill-header) {
     transition: transform 220ms cubic-bezier(.22,1,.36,1);
   }
-  :is(.study-language-space > a, .language-card__action, .test-track-card__footer a,
+  :is(.study-language-space > a, .test-track-card__footer a,
       .language-study-jump-nav > button, .language-study-jump-nav > a,
       .test-skill-tabs > button, .test-path-expand) {
     transition: transform 160ms cubic-bezier(.22,1,.36,1);
   }
-  :is(.study-language-space > a, .language-card__action, .test-track-card__footer a) > span {
+  :is(.study-language-space > a, .test-track-card__footer a) > span {
     transition: transform 220ms cubic-bezier(.22,1,.36,1);
   }
-  :is(.study-language-space > a, .language-card__action, .test-track-card__footer a):focus-visible > span {
+  :is(.study-language-space > a, .test-track-card__footer a):focus-visible > span {
     transform: translateX(3px);
   }
-  :is(.study-language-space > a, .language-card__action, .test-track-card__footer a,
+  :is(.study-language-space > a, .test-track-card__footer a,
       .language-study-jump-nav > button, .language-study-jump-nav > a,
       .test-skill-tabs > button, .test-path-expand):active {
     transform: translateY(1px);
@@ -39,10 +39,10 @@
   :is(.culture-art__book, .culture-art__conversation, .culture-art__hangul) {
     transition: transform 280ms cubic-bezier(.22,1,.36,1);
   }
-  :is(.study-language-space, .language-card, .test-track-card):focus-within .culture-art__book {
+  :is(.study-language-space, .test-track-card):focus-within .culture-art__book {
     transform: translateY(-2px) rotate(-2deg);
   }
-  :is(.study-language-space, .language-card, .test-track-card):focus-within
+  :is(.study-language-space, .test-track-card):focus-within
     :is(.culture-art__conversation, .culture-art__hangul) {
     transform: translateY(-3px);
   }
@@ -60,7 +60,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  :is(.study-language-space, .language-card, .test-track-card):hover {
+  :is(.study-language-space, .test-track-card):hover {
     transform: translateY(-2px);
     box-shadow: var(--cutout-lift);
   }
@@ -68,10 +68,10 @@
   .test-map-node:not(.test-map-node--locked):hover .test-node-core > .app-icon {
     transform: translateY(-2px);
   }
-  :is(.study-language-space, .language-card, .test-track-card):hover .culture-art__book {
+  :is(.study-language-space, .test-track-card):hover .culture-art__book {
     transform: translateY(-2px) rotate(-2deg);
   }
-  :is(.study-language-space, .language-card, .test-track-card):hover
+  :is(.study-language-space, .test-track-card):hover
     :is(.culture-art__conversation, .culture-art__hangul) {
     transform: translateY(-3px);
   }
@@ -87,11 +87,11 @@
 }
 
 @media (prefers-reduced-motion: reduce), (update: slow) {
-  :is(.study-language-space, .language-card, .test-track-card, .test-map-node, .test-skill-header,
-      .study-language-space > a, .language-card__action, .test-track-card__footer a,
+  :is(.study-language-space, .test-track-card, .test-map-node, .test-skill-header,
+      .study-language-space > a, .test-track-card__footer a,
       .language-study-jump-nav > button, .language-study-jump-nav > a,
       .test-skill-tabs > button, .test-path-expand),
-  :is(.study-language-space > a, .language-card__action, .test-track-card__footer a) > span,
+  :is(.study-language-space > a, .test-track-card__footer a) > span,
   .language-culture__art, .language-culture__art g,
   .test-path-page .app-icon {
     animation: none !important;

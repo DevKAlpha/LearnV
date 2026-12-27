@@ -59,7 +59,8 @@ describe.each(["es", "en", "ko"] as const)("progressive first visit in %s", (loc
   it("keeps the home action ahead of support, scholarship status and objectives", () => {
     scenario.locale = locale; scenario.qa = false;
     const html = render(<HomePage score={0} progress={{ completedTasks: [] }} toggleTask={() => {}} learning={learning} />);
-    hasOrder(html, ["hero-grid", "home-today", "learning-journey", "alert-card", "objectives-drawer", "quote-card"]);
+    hasOrder(html, ["hero-grid", "home-today", "learning-journey", "alert-card", "quote-card"]);
+    expect(html).not.toContain("objectives-drawer"); // The language goals drawer left Home on 2026-12-27.
     // The generated plan loads lazily inside its section, after the hero.
     expect(html).toContain('id="today-title"');
     const plan = render(<DailyPlanCard ticked={[]} toggle={() => {}} onStatus={() => {}} />);
@@ -100,7 +101,7 @@ describe.each(["es", "en", "ko"] as const)("progressive first visit in %s", (loc
     const panel = render(<LearningJourneyPanel learning={learning} illustrated />);
     expect(profile).toContain(panel);
     expect(panel).toContain(translations[locale].journey.practicedSkills);
-    expect(panel).toContain(translations[locale].journey.privacy);
+    expect(panel).not.toContain("learning-journey__privacy"); // The tracking note left the summary on 2026-12-27.
     expect((profile.match(/class="learning-journey /g) ?? []).length).toBe(1);
     expect((panel.match(/class="app-icon journey-stat-art"/g) ?? []).length).toBe(5);
     expect(panel).toContain('class="journey-cover-art"');

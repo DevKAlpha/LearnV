@@ -72,7 +72,7 @@
 
 :root[data-theme="light"] :is(
   .hero-grid, .cycle-card, .fact-card, .program-card, .source-center,
-  .resource-card, .objectives-drawer, .profile-fields, .profile-cycle,
+  .resource-card, .profile-fields, .profile-cycle,
   .test-path-header, .question-stage, .result-hero, .learning-journey,
   .learning-analysis, .adaptive-resources, .gks-certifications,
   .gks-video-slider, .gks-pathway, .gks-progressive-stage,
@@ -182,7 +182,7 @@
 :root[data-theme="light"] :is(.starter-steps span, .starter-steps i) { color: var(--cobalt); }
 
 :root[data-theme="light"] :is(
-  .study-language-space, .language-study-hero, .test-track-card, .language-card
+  .study-language-space, .language-study-hero, .test-track-card
 ) {
   color: var(--ink);
   -webkit-backdrop-filter: none;
@@ -191,12 +191,12 @@
 
 :root[data-theme="light"] :is(
   .study-language-space--en, .language-study-page--en .language-study-hero,
-  .test-track-card--en, .language-card--english
+  .test-track-card--en
 ) { background: linear-gradient(145deg, #fff0bf, #fffaf1); }
 
 :root[data-theme="light"] :is(
   .study-language-space--ko, .language-study-page--ko .language-study-hero,
-  .test-track-card--ko, .language-card--korean
+  .test-track-card--ko
 ) { background: linear-gradient(145deg, #ffded0, #fff7e7); }
 
 :root[data-theme="light"] :is(.language-study-hero__main p, .study-language-space > p) { color: var(--muted); }
@@ -222,8 +222,7 @@
 :root[data-theme="light"] :is(
   .primary-button, .task-card__open, .quote-card__action,
   .gks-certification-card footer a:last-child:not(:first-child),
-  .study-language-space > a, .resource-card > a, .resource-actions a,
-  .language-card__action, .analysis-highlight a, .adaptive-material > a,
+  .study-language-space > a, .resource-card > a, .resource-actions a, .analysis-highlight a, .adaptive-material > a,
   .interview-entry > a, .interview-next-button,
   .interview-learning-bridge__actions button:last-child, .interview-chat__primary,
   .interview-chat__study-bridge button, .written-entry > a, .app-guide-sections a,
@@ -237,7 +236,7 @@
   color: var(--light-action-text);
 }
 
-:root[data-theme="light"] :is(.primary-button, .quote-card__action, .language-card__action, .resource-card > a) > span {
+:root[data-theme="light"] :is(.primary-button, .quote-card__action, .resource-card > a) > span {
   color: #ffe2a1;
 }
 :root[data-theme="light"] .adaptive-material > a small { color: #ffe2a1; }
