@@ -14,8 +14,12 @@ const source = (file: string) => readFileSync(new URL(file, root), "utf8");
 // when the drawing earns it, and the commit says why. Storybook: 48,747 to 50,462 B on 2026-12-26
 // for the protagonist of journey, drawn from reader's character sheet (+1,715 B); then to 52,964 B
 // for seoul redrawn as a hanok alley, 토픽 and C1 traced on their signs, london's pillar box and the
-// hanok roof of cultural-bridge (+2,502 B).
-const FOLDER_BYTES = { companion: 11_701, "learning-path": 20_252, "path-header": 4_431, "path-motifs": 6_772, stickers: 11_616, storybook: 52_964 } as const;
+// hanok roof of cultural-bridge (+2,502 B); then to 76,653 B for the full redraw of every scene with light,
+// depth and setting: journey in a departure hall with the protagonist re-drawn, desk on a lit wooden desk,
+// garden at golden hour, london at dusk, seoul and topik-bridge lit for the evening, reader's shelves and
+// string lights, hangul-first at a night desk, c1-summit above a sea of clouds, both 320 scenes as books
+// with depth (+23,689 B).
+const FOLDER_BYTES = { companion: 11_701, "learning-path": 20_252, "path-header": 4_431, "path-motifs": 6_772, stickers: 11_616, storybook: 76_653 } as const;
 
 // Silhouette contour at native size, in px: 2,5 is the standard, 3 the large 640 scenes, 2 the
 // small 320 scenes. Only the magpie, an ornament of 72 × 42, goes finer.
