@@ -17,7 +17,8 @@ const dot = (x, y, r = 3.2) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK
 // An eye with a catch-light in the ribbon colour (keeps the 8-colour palette).
 const eye = (x, y, r = 3.2) => `${dot(x, y, r)}<circle cx="${x + r * 0.35}" cy="${y - r * 0.35}" r="${(r * 0.34).toFixed(2)}" fill="${C.ribbon}"/>`;
 const vein = (d) => `<path d="${d}" stroke="${C.leafInk}" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>`;
-const star = (x, y, s = 1) => shape(`M${x} ${y - 10 * s}l${3 * s} ${7 * s} ${7 * s} ${3 * s}-${7 * s} ${3 * s}-${3 * s} ${7 * s}-${3 * s}-${7 * s}-${7 * s}-${3 * s} ${7 * s}-${3 * s}Z`, C.star, 2);
+// Star offsets are rounded to two decimals (Illustration Grammar): 3 × 0.8 is 2.4000000000000004 in floats.
+const star = (x, y, s = 1) => { const [a, b, c] = [3, 7, 10].map((n) => +(n * s).toFixed(2)); return shape(`M${x} ${+(y - c).toFixed(2)}l${a} ${b} ${b} ${a}-${b} ${a}-${a} ${b}-${a}-${b}-${b}-${a} ${b}-${a}Z`, C.star, 2); };
 
 // Depth without new colours: ink at low opacity for shade, the ribbon colour for highlights.
 const body = [
