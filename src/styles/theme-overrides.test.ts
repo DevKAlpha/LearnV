@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
  * theme system drifted. New styles must use the semantic tokens in tokens.css (which follow
  * the active theme) instead. These ceilings may only go down; lower them when you remove some.
  */
-const MAX_DARK_OVERRIDES = 285;
-const MAX_LIGHT_OVERRIDES = 51;
+const MAX_DARK_OVERRIDES = 261;
+const MAX_LIGHT_OVERRIDES = 50;
 
 const dir = new URL("./", import.meta.url);
 // Recursive: route sheets (styles/routes, Phase 9.5) count too.

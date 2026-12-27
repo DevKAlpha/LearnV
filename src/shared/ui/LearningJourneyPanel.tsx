@@ -42,7 +42,6 @@ export function LearningJourneyPanel({ learning, compact = false, illustrated = 
         <div><span>{copy.journey.recommendation}</span><p>{recommendationText}</p></div>
         <Link to={resolveAppRoute(recommendation.route)}>{copy.journey.openRecommendation}<span aria-hidden="true"><AppIcon name="arrow-right" className="app-icon--glyph" /></span></Link>
       </div>
-      {!compact && <p className="learning-journey__privacy"><span aria-hidden="true">⌁</span> {copy.journey.privacy}</p>}
     </section>
   );
 }

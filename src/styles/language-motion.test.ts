@@ -37,6 +37,6 @@ describe("bounded language motion", () => {
     expect(css).toContain('(update: slow)');
     const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
     for (const reset of ["animation: none !important", "transition: none !important", "transform: none !important"]) expect(reduced).toContain(reset);
-    for (const selector of [".language-culture__art", ".test-path-page .app-icon", ".test-skill-tabs > button", ".language-card__action"]) expect(reduced).toContain(selector);
+    for (const selector of [".language-culture__art", ".test-path-page .app-icon", ".test-skill-tabs > button"]) expect(reduced).toContain(selector);
   });
 });

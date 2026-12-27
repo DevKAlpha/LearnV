@@ -237,7 +237,6 @@ export const es = {
     days: "días",
     recommendation: "Siguiente paso recomendado",
     openRecommendation: "Continuar mi ruta",
-    privacy: "La trazabilidad se guarda en este dispositivo y, si inicias sesión, en tu cuenta. No registra respuestas, borradores, audios ni documentos personales.",
     recommendations: {
       begin: "Empieza con una actividad breve. Con ese primer resultado podremos orientarte mejor.",
       english: "Refuerza la habilidad con menor resultado en tu ruta de inglés.",
@@ -341,13 +340,6 @@ export const es = {
     official: "Oficial",
     openResource: "Abrir recurso",
     noResults: "No hay material con estos filtros. Prueba otro idioma o elige Todos los tipos.",
-    objectivesKicker: "Siempre a mano",
-    objectivesTitle: "Objetivos de idioma",
-    objectivesIntro: "Toca para ver la transición TOPIK I → II y las metas de inglés B2–C1.",
-    koreanGoal: "Coreano · TOPIK I → II",
-    englishGoal: "Inglés académico · B2 → C1",
-    reference2026: "NIIED · TOPIK I (1–2) / TOPIK II (3–6)",
-    scoreNote: "TOPIK I evalúa escucha y lectura; TOPIK II añade escritura. Los resultados de LearnV son orientación, no una certificación oficial.",
     method: "Método de uso",
     methodTitle: "Practica, registra, corrige",
     diagnose: "Diagnóstico",
@@ -360,18 +352,6 @@ export const es = {
     reviewText: "Repite después de 2, 7 y 21 días.",
     verifiedOn: "Verificado",
     externalNotice: "Los enlaces abren sitios externos. Comprueba siempre la convocatoria vigente antes de enviar documentos.",
-    bands: {
-      topik: [
-        { label: "Inicio · TOPIK I", score: "Nivel 1–2", note: "Consolidar escucha, lectura y gramática básica" },
-        { label: "Puente · TOPIK II", score: "Nivel 3", note: "Introducir escritura y textos intermedios" },
-        { label: "Meta posterior", score: "Nivel 4 / 5", note: "Avanzar después de dominar el puente" },
-      ],
-      english: [
-        { label: "Punto de partida", score: "B1 / B2", note: "Consolidar precisión, fluidez y vocabulario" },
-        { label: "Meta intermedia", score: "B2", note: "Producción académica independiente" },
-        { label: "Meta principal", score: "C1", note: "Comunicación académica avanzada" },
-      ],
-    },
   },
   written: {
     entryKicker: "Candidatura escrita",
