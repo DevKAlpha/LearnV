@@ -62,7 +62,7 @@ const sceneBytes = (scenes: readonly string[]) => scenes.reduce((total, scene) =
 // Raised again on 2026-12-26 for the illustration grammar pass: 36,000 to 40,000 B for the route scenes
 // (35,982 B with the protagonist redrawn in journey), so seoul and the rest can be redrawn too.
 // Raised a third time on 2026-12-26 for the full redraw with light, depth and setting: 40,000 to 60,000 B
-// for the route scenes (55,144 B measured) and 10,500 to 16,000 B for the milestones (13,641 B).
+// for the route scenes (55,107 B measured) and 10,500 to 16,000 B for the milestones (13,641 B).
 it("keeps all six scene transfers inside their combined size budget", () => {
   const routeScenes = sceneNames.filter((scene) => !milestoneScenes.includes(scene));
   expect(routeScenes).toHaveLength(6);
