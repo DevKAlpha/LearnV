@@ -59,10 +59,12 @@ const milestoneScenes = ["hangul-first", "topik-bridge", "c1-summit"];
 const sceneBytes = (scenes: readonly string[]) => scenes.reduce((total, scene) => total + readFileSync(new URL(`../../public/illustrations/storybook/${scene}.svg`, import.meta.url)).byteLength, 0);
 // Budgets raised on 2026-12-06 for the art quality pass (shading, highlights, detail): 20,000 to 36,000 B
 // for the route scenes (31,081 B measured) and 8,000 to 10,500 B for the milestones (8,994 B). Lazy images.
+// Raised again on 2026-12-26 for the illustration grammar pass: 36,000 to 40,000 B for the route scenes
+// (35,982 B with the protagonist redrawn in journey), so seoul and the rest can be redrawn too.
 it("keeps all six scene transfers inside their combined size budget", () => {
   const routeScenes = sceneNames.filter((scene) => !milestoneScenes.includes(scene));
   expect(routeScenes).toHaveLength(6);
-  expect(sceneBytes(routeScenes)).toBeLessThan(36_000);
+  expect(sceneBytes(routeScenes)).toBeLessThan(40_000);
 });
 it("keeps the milestone volume scenes (loaded only once unlocked) inside their own budget", () => {
   expect(sceneBytes(milestoneScenes)).toBeLessThan(10_500);
