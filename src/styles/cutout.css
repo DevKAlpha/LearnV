@@ -7,7 +7,7 @@
  */
 :where(
   .alert-card, .quote-card, .gks-daily-radar, .gks-pathway, .gks-progressive-stage,
-  .study-start-card, .language-study-hero, .objectives-drawer, .language-card,
+  .study-start-card, .language-study-hero,
   .checklist-progress, .document-route__heading, .profile-score, .profile-fields, .profile-cycle,
   .learning-journey, .learning-analysis, .study-support-drawer, .test-track-card, .interview-hero,
   .interview-learning-bridge, .interview-video, .test-path-header, .question-stage,
@@ -22,7 +22,7 @@
 }
 :is(
   .alert-card, .quote-card, .gks-daily-radar, .gks-pathway, .gks-progressive-stage,
-  .study-start-card, .language-study-hero, .objectives-drawer, .language-card,
+  .study-start-card, .language-study-hero,
   .checklist-progress, .document-route__heading, .profile-score, .profile-fields, .profile-cycle,
   .learning-journey, .learning-analysis, .study-support-drawer, .test-track-card, .interview-hero,
   .interview-learning-bridge, .interview-video, .test-path-header, .question-stage,
