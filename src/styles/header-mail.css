@@ -1,0 +1,56 @@
+/*
+ * Header containers in the backdrop's mail (2026-12-29): the menu, the language group and the theme
+ * and help buttons carry a stamp's perforation (a dotted inner frame, ::before) and an airmail edge
+ * (red and purple stripes inside the bottom of the frame, ::after), from the backdrop's own tokens
+ * (--backdrop-ink, --backdrop-spain, --backdrop-english), so they follow the theme with no override.
+ * Both sit behind the content of their container and take no pointer: they never cover a label, an
+ * icon or the active sticker, and never catch a click. Hidden with forced colours.
+ * The prefix outranks the paper shell (storybook.css) and the daylight fade (light-theme.css), which
+ * switch these pseudo-elements off for their old glass highlight.
+ */
+:root .app-shell.app-shell--storybook :is(.theme-toggle, .app-guide-trigger) { position: relative; }
+:root .app-shell.app-shell--storybook :is(.bottom-nav, .language-switcher, .theme-toggle, .app-guide-trigger) {
+  --mail-inset: 4px;
+  --mail-radius: 11px;
+  isolation: isolate;
+}
+:root .app-shell.app-shell--storybook .language-switcher { --mail-radius: 14px; }
+:root .app-shell.app-shell--storybook :is(.theme-toggle, .app-guide-trigger) { --mail-inset: 3.5px; --mail-radius: 11.5px; }
+
+:root .app-shell.app-shell--storybook :is(.bottom-nav, .language-switcher, .theme-toggle, .app-guide-trigger)::before,
+:root .app-shell.app-shell--storybook :is(.bottom-nav, .language-switcher, .theme-toggle, .app-guide-trigger)::after {
+  position: absolute;
+  z-index: -1;
+  display: block;
+  content: "";
+  opacity: 1;
+  filter: none;
+  pointer-events: none;
+}
+/* The perforation: a dotted frame just inside the border, like the edge of a stamp. */
+:root .app-shell.app-shell--storybook :is(.bottom-nav, .language-switcher, .theme-toggle, .app-guide-trigger)::before {
+  inset: var(--mail-inset);
+  width: auto;
+  height: auto;
+  border: 1.5px dotted var(--backdrop-ink);
+  border-radius: var(--mail-radius);
+  background: none;
+}
+/* The airmail edge: short red and purple dashes on a slant, inside the bottom of the frame. */
+:root .app-shell.app-shell--storybook :is(.bottom-nav, .language-switcher, .theme-toggle, .app-guide-trigger)::after {
+  top: auto;
+  right: calc(var(--mail-inset) + 8px);
+  bottom: calc(var(--mail-inset) + 3px);
+  left: calc(var(--mail-inset) + 8px);
+  width: auto;
+  height: 2.5px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(-55deg,
+    color-mix(in srgb, var(--backdrop-spain) 70%, transparent) 0 7px, transparent 7px 10px,
+    color-mix(in srgb, var(--backdrop-english) 70%, transparent) 10px 17px, transparent 17px 20px);
+}
+
+@media (forced-colors: active) {
+  :root .app-shell.app-shell--storybook :is(.bottom-nav, .language-switcher, .theme-toggle, .app-guide-trigger)::before,
+  :root .app-shell.app-shell--storybook :is(.bottom-nav, .language-switcher, .theme-toggle, .app-guide-trigger)::after { display: none; }
+}
