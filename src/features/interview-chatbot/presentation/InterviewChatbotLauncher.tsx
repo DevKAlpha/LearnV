@@ -101,6 +101,7 @@ export function InterviewChatbotLauncher({
             <Suspense fallback={<div className="interview-chat-loading" role="status"><AppIcon name="sparkle" />{copy.loading}</div>}>
               <InterviewChatPanel
                 onClose={close}
+                launcherRef={triggerRef}
                 prioritySkill={prioritySkill}
                 focusSignal={requestedFocus ?? adaptiveFocus}
               />

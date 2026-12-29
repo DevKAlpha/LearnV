@@ -1,5 +1,5 @@
 import "@/styles/routes/interview-chat-panel.css";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type RefObject } from "react";
 import { useNavigate } from "react-router-dom";
 import { trackLearning } from "@/application/controllers/learningJourneyEvents";
 import type { Locale } from "@/domain/models/i18n";
@@ -26,6 +26,7 @@ import { interviewQuestions, type InterviewQuestion } from "@/infrastructure/dat
 import { recordInterviewScoreLog } from "@/infrastructure/data/interview-score-log";
 import { AppIcon } from "@/shared/ui/AppIcon";
 import { BrandMark } from "@/shared/ui/BrandMark";
+import { aimAtLauncher } from "@/shared/ui/launch-origin";
 import { getMotionScrollBehavior } from "@/shared/ui/motion-preferences";
 import { interview2027, interview2027Copy } from "@/infrastructure/data/interview-2027";
 import { InterviewReportArt, InterviewScene } from "@/shared/ui/InterviewScene";
@@ -43,6 +44,8 @@ type InterviewChatPanelProps = {
   onClose: () => void;
   prioritySkill?: LearningSkill | null;
   focusSignal?: InterviewSignal | null;
+  /** The button that opened the chat: the panel grows out of it (tool-open.css). */
+  launcherRef?: RefObject<HTMLElement | null>;
 };
 
 const SIGNALS: InterviewSignal[] = ["direct", "evidence", "connection", "reflection"];
@@ -65,7 +68,7 @@ function InterviewTimer({ label }: { label: string }) {
   return <time aria-label={label}>{formatTime(seconds)} <small>/ 01:30</small></time>;
 }
 
-export function InterviewChatPanel({ onClose, prioritySkill, focusSignal }: InterviewChatPanelProps) {
+export function InterviewChatPanel({ onClose, prioritySkill, focusSignal, launcherRef }: InterviewChatPanelProps) {
   const navigate = useNavigate();
   const [locale, setLocale] = useState<Locale>("es");
   const [phase, setPhase] = useState<"welcome" | "interview" | "report">("welcome");
@@ -85,6 +88,8 @@ export function InterviewChatPanel({ onClose, prioritySkill, focusSignal }: Inte
   const nextSessionSeedRef = useRef(Math.floor(Date.now() / 1000));
   const activeSessionSeedRef = useRef(0);
   const sessionIdRef = useRef("");
+  // The panel mounts on each opening, so aiming once on mount is enough.
+  useLayoutEffect(() => { aimAtLauncher(panelRef.current, launcherRef?.current ?? null); }, [launcherRef]);
   const copy = interviewChatbotCopy[locale];
   const preparation = interview2027Copy[locale];
   const learningLinkCopy = interviewLearningLinkCopy[locale];
