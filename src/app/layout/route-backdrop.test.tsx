@@ -51,7 +51,7 @@ describe("the route backdrop", () => {
     expect(rules).not.toMatch(/data-theme/);
     expect(rules).not.toMatch(/\b(?:animation|transition)\s*:/);
     expect(rules).toMatch(/\.route-backdrop \{[^}]*color: var\(--backdrop-ink\);/);
-    for (const tint of rules.match(/\.backdrop-tint--[\w-]+ \{[^}]+\}/g) ?? []) expect(tint).toMatch(/fill: color-mix\(in srgb, var\(--[\w-]+\) (?:var\(--backdrop-tint\)|calc\(var\(--backdrop-tint\) \* var\(--backdrop-(?:lift|red-lift)\)\)), transparent\);/);
+    for (const tint of rules.match(/\.backdrop-tint--[\w-]+ \{[^}]+\}/g) ?? []) expect(tint).toMatch(/fill: color-mix\(in srgb, var\(--[\w-]+\) (?:var\(--backdrop-tint\)|calc\(var\(--backdrop-tint\) \* var\(--backdrop-(?:lift|red-lift|purple-lift)\)\)), transparent\);/);
     // Eight tints since the N stamp turned red (2026-12-28).
     expect(rules.match(/\.backdrop-tint--[\w-]+ \{/g)).toHaveLength(8);
   });

@@ -132,14 +132,17 @@
  * Page backdrop (route-backdrop.css, 2026-12-25): the stamps, postmarks and route around the book.
  * Its lines are a faint ink and its fills a tint of each palette colour; at night (dark block, app.css)
  * the ink turns to the seal's light ink and the tint drops so the dark page stays quiet, while
- * yellow and green are lifted (they go brown otherwise) and the Aa stamp turns from sage to purple.
+ * yellow and green are lifted (they go brown otherwise). The Aa stamp is purple in both themes (2026-12-28;
+ * it was sage by day): the daylight palette turns --purple to coral, so by day it keeps the brand's own
+ * purple, and at night it takes the night --purple; a deeper tint, so it reads purple and not lilac.
  * The N stamp is red: the palette's red by day, a lantern red at night, where --hot-pink turns pink.
  */
 :root {
   --backdrop-ink: color-mix(in srgb, var(--ink) 28%, transparent);
   --backdrop-tint: 36%;
   --backdrop-lift: 1;
-  --backdrop-english: var(--green);
+  --backdrop-english: #a663c2;
+  --backdrop-purple-lift: 1.6;
   --backdrop-spain: var(--hot-pink);
   --backdrop-red-lift: 2.2;
 }
