@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ComponentType } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 import { useModal } from "@/shared/ui/useModal";
 import { createPortal } from "react-dom";
 import { useI18n } from "@/application/i18n/I18nContext";
@@ -6,6 +6,7 @@ import { libraryTriggerLabels } from "@/infrastructure/i18n/library-trigger-copy
 import { LibraryEmblem } from "@/shared/ui/LibraryArtwork";
 import "@/styles/library-trigger.css";
 import { AppIcon } from "@/shared/ui/AppIcon";
+import { aimAtLauncher } from "@/shared/ui/launch-origin";
 
 export function LibraryQuickAccess() {
   const { locale } = useI18n();
@@ -30,6 +31,8 @@ export function LibraryQuickAccess() {
   }, [open, Panel, retry]);
 
   useModal({ open, onClose: () => setOpen(false), dialogRef: dialog, initialFocusRef: closeButton, returnFocusRef: trigger });
+  // The library grows out of its button each time it opens (tool-open.css).
+  useLayoutEffect(() => { if (open) aimAtLauncher(dialog.current, trigger.current); }, [open]);
 
   return <div className="library-quick-access">
     <button ref={trigger} className="library-quick-trigger" type="button" title={text.open} aria-label={text.open} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(true)}><LibraryEmblem /></button>
