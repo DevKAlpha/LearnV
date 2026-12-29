@@ -42,8 +42,8 @@ body { isolation: isolate; }
 .backdrop-tint--orange { fill: color-mix(in srgb, var(--orange) var(--backdrop-tint), transparent); }
 .backdrop-tint--hot-pink { fill: color-mix(in srgb, var(--hot-pink) var(--backdrop-tint), transparent); }
 .backdrop-tint--cobalt { fill: color-mix(in srgb, var(--cobalt) var(--backdrop-tint), transparent); }
-/* The Aa stamp: sage by day, beside the warm 한 and N; purple at night, where sage goes grey. */
-.backdrop-tint--english { fill: color-mix(in srgb, var(--backdrop-english) var(--backdrop-tint), transparent); }
+/* The Aa stamp: purple in both themes, beside the warm 한 and the red N (2026-12-28; it was sage by day). */
+.backdrop-tint--english { fill: color-mix(in srgb, var(--backdrop-english) calc(var(--backdrop-tint) * var(--backdrop-purple-lift)), transparent); }
 /* The N stamp is red in both themes (2026-12-28); a deeper tint, so it reads red and not pink. */
 .backdrop-tint--spain { fill: color-mix(in srgb, var(--backdrop-spain) calc(var(--backdrop-tint) * var(--backdrop-red-lift)), transparent); }
 .backdrop-thread { stroke: color-mix(in srgb, var(--pink) calc(var(--backdrop-tint) * 2), transparent); }
