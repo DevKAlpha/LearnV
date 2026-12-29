@@ -1,4 +1,4 @@
-import { memo, useEffect, useId, useRef, useState, type ComponentType } from "react";
+import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 import { useModal } from "@/shared/ui/useModal";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
@@ -8,6 +8,7 @@ import { TaskBoardEmblem } from "@/shared/ui/TaskBoardEmblem";
 import { onLearnvEvent } from "@/infrastructure/events/learnv-events";
 import "@/styles/task-board-trigger.css";
 import { AppIcon } from "@/shared/ui/AppIcon";
+import { aimAtLauncher } from "@/shared/ui/launch-origin";
 
 export const TaskBoardQuickAccess = memo(function TaskBoardQuickAccess() {
   const { locale } = useI18n(); const text = taskBoardTriggerCopy[locale];
@@ -27,6 +28,8 @@ export const TaskBoardQuickAccess = memo(function TaskBoardQuickAccess() {
     return () => { cancelled = true; };
   }, [open, Panel, retry]);
   useModal({ open, onClose: () => setOpen(false), dialogRef: dialog, initialFocusRef: closeButton, returnFocusRef: trigger });
+  // The board grows out of its button each time it opens (tool-open.css).
+  useLayoutEffect(() => { if (open) aimAtLauncher(dialog.current, trigger.current); }, [open]);
   return <div className="task-board-quick-access">
     <button ref={trigger} type="button" className="task-board-trigger" aria-label={text.open} title={text.open} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => { setView("board"); setOpen(true); }}><TaskBoardEmblem /></button>
     {(open || Panel) && createPortal(<div className="task-board-layer" hidden={!open}>

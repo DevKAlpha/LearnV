@@ -4,7 +4,6 @@
   width: min(100%,560px); height: min(92dvh,840px); min-height: 0;
   font-family: var(--font-body); font-size: var(--text-base); -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto;
   background: var(--cream); color: var(--ink); backdrop-filter: none; -webkit-backdrop-filter: none;
-  animation: interview-chat-reveal 160ms ease-out;
 }
 :root[data-theme="dark"] .interview-chat { --ink: #f9f2fa; --muted: #d5c7db; --line: #66536f; --paper: #302638; --cream: #231d29; background: var(--cream); }
 :root .interview-chat-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -70,7 +69,6 @@
 .interview-chat__language-warning button { min-height: 44px; padding: 8px 12px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; font: inherit; cursor: pointer; }
 :root .interview-chat :is(button,a,textarea,summary):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 :root .interview-chat :is(h2,h3,p,span,strong,small,a,summary) { overflow-wrap: anywhere; }
-@keyframes interview-chat-reveal { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 430px) {
   :root .interview-chat { height: 96dvh; }
   :root .interview-chat__header { padding: 10px 12px; gap: 10px; }
@@ -97,5 +95,4 @@
   :root .interview-chat__composer textarea { min-height: 48px; height: 48px; }
   :root .interview-chat__composer button { min-height: 48px; }
 }
-@media (prefers-reduced-motion: reduce) { :root .interview-chat { animation: none; } }
 @media (forced-colors: active) { :root .interview-chat { border: 2px solid CanvasText; } }

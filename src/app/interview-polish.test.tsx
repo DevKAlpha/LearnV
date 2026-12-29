@@ -69,7 +69,9 @@ it("loads typography only with the chat, uses real readable sizes and honours re
   expect(css).toContain("font-size: var(--text-base)");
   expect(readFileSync(new URL("../styles/tokens.css", import.meta.url), "utf8")).toContain("--text-base: 1rem;");
   expect(css).toContain("500 1rem/1.6");
-  expect(css).toContain("prefers-reduced-motion: reduce");
+  // The chat's opening moved to tool-open.css, only under rich motion (2026-12-28): this sheet animates nothing.
+  expect(css).not.toMatch(/animation\s*:/);
+  expect(readFileSync(new URL("../styles/tool-open.css", import.meta.url), "utf8")).toContain(".interview-chat");
   expect(css).toContain("forced-colors: active");
   expect(css).toContain("min-height: 0");
   expect(css).not.toMatch(/scale\(|translateZ|will-change|url\(/);
