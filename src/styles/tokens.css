@@ -133,10 +133,13 @@
  * Its lines are a faint ink and its fills a tint of each palette colour; at night (dark block, app.css)
  * the ink turns to the seal's light ink and the tint drops so the dark page stays quiet, while
  * yellow and green are lifted (they go brown otherwise) and the Aa stamp turns from sage to purple.
+ * The N stamp is red: the palette's red by day, a lantern red at night, where --hot-pink turns pink.
  */
 :root {
   --backdrop-ink: color-mix(in srgb, var(--ink) 28%, transparent);
   --backdrop-tint: 36%;
   --backdrop-lift: 1;
   --backdrop-english: var(--green);
+  --backdrop-spain: var(--hot-pink);
+  --backdrop-red-lift: 2.2;
 }

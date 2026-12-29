@@ -42,18 +42,20 @@ body { isolation: isolate; }
 .backdrop-tint--orange { fill: color-mix(in srgb, var(--orange) var(--backdrop-tint), transparent); }
 .backdrop-tint--hot-pink { fill: color-mix(in srgb, var(--hot-pink) var(--backdrop-tint), transparent); }
 .backdrop-tint--cobalt { fill: color-mix(in srgb, var(--cobalt) var(--backdrop-tint), transparent); }
-/* The Aa stamp: sage by day, beside the warm 한 and Ñ; purple at night, where sage goes grey. */
+/* The Aa stamp: sage by day, beside the warm 한 and N; purple at night, where sage goes grey. */
 .backdrop-tint--english { fill: color-mix(in srgb, var(--backdrop-english) var(--backdrop-tint), transparent); }
+/* The N stamp is red in both themes (2026-12-28); a deeper tint, so it reads red and not pink. */
+.backdrop-tint--spain { fill: color-mix(in srgb, var(--backdrop-spain) calc(var(--backdrop-tint) * var(--backdrop-red-lift)), transparent); }
 .backdrop-thread { stroke: color-mix(in srgb, var(--pink) calc(var(--backdrop-tint) * 2), transparent); }
 
-/* Departure, on the left: airmail edge, 한 stamp and postmark, the route from Spain, the Ñ stamp. */
+/* Departure, on the left: airmail edge, 한 stamp and postmark, the route from Spain, the N stamp. */
 .backdrop-airmail { width: max(150px, 130cqi); }
 .backdrop-airmail--spain { top: 3vh; left: -12px; rotate: -9deg; }
 .backdrop-stamp--han { top: 11vh; left: 14cqi; width: clamp(54px, 46cqi, 104px); rotate: -7deg; }
 .backdrop-postmark { width: clamp(96px, 80cqi, 200px); }
 .backdrop-postmark--spain { top: 28vh; left: 40cqi; rotate: -8deg; }
 .backdrop-route--spain { bottom: 5vh; left: 0; width: calc(100% + 32px); max-height: 56vh; }
-.backdrop-stamp--enye { top: 60vh; left: 46cqi; width: clamp(50px, 40cqi, 92px); rotate: 6deg; }
+.backdrop-stamp--n { top: 60vh; left: 46cqi; width: clamp(50px, 40cqi, 92px); rotate: 6deg; }
 
 /* Arrival, on the right: the norigae, the route landing in Korea, the Aa stamp, postmark, airmail. */
 .backdrop-norigae { top: 0; right: 18cqi; height: clamp(170px, 32vh, 324px); }

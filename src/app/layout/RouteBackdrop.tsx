@@ -3,7 +3,7 @@ import "@/styles/route-backdrop.css";
 
 /*
  * The page backdrop, «Correo de la ruta» (2026-12-25): the margins around the book read as the desk
- * of a journey from Spain to Korea. Stamps of the three languages (한, Ñ, Aa) with their postmarks,
+ * of a journey from Spain to Korea. Stamps of the three languages (한, N, Aa) with their postmarks,
  * a dotted route that leaves Spain on the left, passes behind the book and lands in Korea on the
  * right, a norigae hanging at the arrival and airmail edges. Flat vector geometry in the palette:
  * lines in a faint ink (currentColor, --backdrop-ink) and fills tinted from each colour
@@ -13,11 +13,12 @@ import "@/styles/route-backdrop.css";
 
 const GLYPHS = {
   han: "M14 6H24M6 14H32M19 33a7 7 0 1 0 0-14a7 7 0 1 0 0 14M42 2V38M42 20H50M12 42V56H50",
-  enye: "M10 56V18L40 56V18M10 8q7.5-6 15 0t15 0",
+  // A plain N, centred in the 60-unit glyph box (2026-12-28; it was an Ñ).
+  n: "M14 54V8L44 54V8",
   aa: "M4 56L18 14L32 56M9 42H27M46 55a9 9 0 1 0 0-18a9 9 0 1 0 0 18M55 37V56",
 } as const;
 
-type Tint = "pink" | "yellow" | "orange" | "green" | "hot-pink" | "cobalt" | "english";
+type Tint = "pink" | "yellow" | "orange" | "green" | "hot-pink" | "cobalt" | "english" | "spain";
 const tint = (colour: Tint) => `backdrop-tint backdrop-tint--${colour}`;
 
 /** A perforated stamp: the holes are cut by a mask, the letter is drawn in ink inside a frame. */
@@ -112,7 +113,7 @@ export function RouteBackdrop(): ReactElement {
         <RouteFromSpain />
         <Stamp id="backdrop-stamp-han" glyph="han" colour="pink" />
         <Postmark side="spain" />
-        <Stamp id="backdrop-stamp-enye" glyph="enye" colour="yellow" width={92} height={112} scale={0.9} />
+        <Stamp id="backdrop-stamp-n" glyph="n" colour="spain" width={92} height={112} scale={0.9} />
       </div>
       <div className="route-backdrop__side route-backdrop__side--korea">
         <Norigae />
