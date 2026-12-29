@@ -31,6 +31,7 @@ import { appContextOf } from "@/app/layout/app-context";
 import { startJournalCursor } from "@/app/layout/journal-cursor";
 import "@/styles/learning-floating-tools.css";
 import "@/styles/tool-open.css";
+import "@/styles/header-mail.css";
 
 const SectionTour = lazy(() => import("@/app/layout/SectionTour").then((module) => ({ default: module.SectionTour })));
 // Reminder, favicon, prefetching and the secret word: never worth breaking the app for, so a failed load renders nothing.
