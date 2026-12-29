@@ -20,7 +20,7 @@ describe("the route backdrop", () => {
   });
 
   it("tells the journey: three language stamps, two postmarks, departure and arrival, a norigae", () => {
-    for (const piece of ["backdrop-stamp--han", "backdrop-stamp--enye", "backdrop-stamp--aa", "backdrop-postmark--spain", "backdrop-postmark--korea", "backdrop-route--spain", "backdrop-route--korea", "backdrop-norigae", "backdrop-airmail--spain", "backdrop-airmail--korea"]) {
+    for (const piece of ["backdrop-stamp--han", "backdrop-stamp--n", "backdrop-stamp--aa", "backdrop-postmark--spain", "backdrop-postmark--korea", "backdrop-route--spain", "backdrop-route--korea", "backdrop-norigae", "backdrop-airmail--spain", "backdrop-airmail--korea"]) {
       expect(html.match(new RegExp(`class="[^"]*\\b${piece}\\b`, "g"))).toHaveLength(1);
     }
     const masks = [...html.matchAll(/<mask id="([^"]+)"/g)].map((match) => match[1]);
@@ -51,7 +51,8 @@ describe("the route backdrop", () => {
     expect(rules).not.toMatch(/data-theme/);
     expect(rules).not.toMatch(/\b(?:animation|transition)\s*:/);
     expect(rules).toMatch(/\.route-backdrop \{[^}]*color: var\(--backdrop-ink\);/);
-    for (const tint of rules.match(/\.backdrop-tint--[\w-]+ \{[^}]+\}/g) ?? []) expect(tint).toMatch(/fill: color-mix\(in srgb, var\(--[\w-]+\) (?:var\(--backdrop-tint\)|calc\(var\(--backdrop-tint\) \* var\(--backdrop-lift\)\)), transparent\);/);
-    expect(rules.match(/\.backdrop-tint--[\w-]+ \{/g)).toHaveLength(7);
+    for (const tint of rules.match(/\.backdrop-tint--[\w-]+ \{[^}]+\}/g) ?? []) expect(tint).toMatch(/fill: color-mix\(in srgb, var\(--[\w-]+\) (?:var\(--backdrop-tint\)|calc\(var\(--backdrop-tint\) \* var\(--backdrop-(?:lift|red-lift)\)\)), transparent\);/);
+    // Eight tints since the N stamp turned red (2026-12-28).
+    expect(rules.match(/\.backdrop-tint--[\w-]+ \{/g)).toHaveLength(8);
   });
 });
