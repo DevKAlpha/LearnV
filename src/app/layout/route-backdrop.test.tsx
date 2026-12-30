@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { RouteBackdrop } from "./RouteBackdrop";
+import { BACKDROP_QUERY, RouteBackdrop } from "./RouteBackdrop";
 
 /*
  * The page backdrop, «Correo de la ruta» (2026-12-25): stamps of the three languages, postmarks, a
@@ -26,13 +26,17 @@ describe("the route backdrop", () => {
     const masks = [...html.matchAll(/<mask id="([^"]+)"/g)].map((match) => match[1]);
     expect(masks).toHaveLength(3);
     expect(new Set(masks).size).toBe(3);
+    // Each perforation is one path of holes, not a circle per hole (2026-12-29).
+    expect(html).not.toContain("<circle cx=");
+    expect(html.match(/<mask id="[^"]+"><rect [^>]+><\/rect><path d="(?:M[^"]+a3\.6 3\.6 0 1 0 7\.2 0a3\.6 3\.6 0 1 0-7\.2 0)+" fill="#000"><\/path><\/mask>/g)).toHaveLength(3);
     expect(html.indexOf("route-backdrop__side--spain")).toBeLessThan(html.indexOf("backdrop-stamp--han"));
     expect(html.indexOf("route-backdrop__side--korea")).toBeLessThan(html.indexOf("backdrop-norigae"));
   });
 
-  it("waits for the idle extras, out of the startup bundle", () => {
-    expect(idle).toContain(`import { RouteBackdrop } from "@/app/layout/RouteBackdrop";`);
-    expect(idle).toContain("<RouteBackdrop />");
+  it("waits for the idle extras, out of the startup bundle, and mounts only where it has room", () => {
+    expect(idle).toContain(`import { RouteBackdrop, useBackdropRoom } from "@/app/layout/RouteBackdrop";`);
+    expect(idle).toContain("{backdropRoom && <RouteBackdrop />}");
+    expect(css).toContain(`@media ${BACKDROP_QUERY} {`);
     expect(app).toMatch(/const IdleEnhancements = lazy\(/);
     expect(app).not.toContain("RouteBackdrop");
   });

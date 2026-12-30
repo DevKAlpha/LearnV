@@ -60,18 +60,18 @@
 }
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  :is(.study-language-space, .test-track-card):hover {
+  :where(:root:not([data-scrolling])) :is(.study-language-space, .test-track-card):hover {
     transform: translateY(-2px);
     box-shadow: var(--cutout-lift);
   }
   .test-map-node:hover { transform: none; }
-  .test-map-node:not(.test-map-node--locked):hover .test-node-core > .app-icon {
+  :where(:root:not([data-scrolling])) .test-map-node:not(.test-map-node--locked):hover .test-node-core > .app-icon {
     transform: translateY(-2px);
   }
-  :is(.study-language-space, .test-track-card):hover .culture-art__book {
+  :where(:root:not([data-scrolling])) :is(.study-language-space, .test-track-card):hover .culture-art__book {
     transform: translateY(-2px) rotate(-2deg);
   }
-  :is(.study-language-space, .test-track-card):hover
+  :where(:root:not([data-scrolling])) :is(.study-language-space, .test-track-card):hover
     :is(.culture-art__conversation, .culture-art__hangul) {
     transform: translateY(-3px);
   }

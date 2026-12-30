@@ -73,7 +73,8 @@ export function LanguageRestartModule({ language }: { language: TestLanguage }) 
         <span className="eyebrow">{copy.kicker}</span>
         <span className="learning-restart__level">{copy.level[language]}</span>
       </div>
-      <div className="learning-restart__art"><SceneArt scene={language === "en" ? "reader" : "seoul"} /></div>
+      {/* The cover art is the language page's largest paint on phones: fetch it first, not lazily (2026-12-29). */}
+      <div className="learning-restart__art"><SceneArt scene={language === "en" ? "reader" : "seoul"} eager /></div>
     </div>
     <h2 id={`${id}-title`}>{copy.title[language]}</h2>
     <p className="learning-restart__intro">{copy.intro}</p>

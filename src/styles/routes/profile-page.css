@@ -32,7 +32,8 @@
 .profile-field:last-child { border-bottom: 0; }
 @media (hover: hover) {
   .profile-field:hover { background: color-mix(in srgb, var(--pink) 15%, transparent); }
-  .profile-field:hover > * { transform: translateX(4px); }
+  /* Named children, not `> *`: a universal subject would restyle the whole page each time the scroll gate flips (2026-12-29). */
+  :where(:root:not([data-scrolling])) .profile-field:hover > :is(small, strong) { transform: translateX(4px); }
 }
 .profile-credit {
   width: fit-content;

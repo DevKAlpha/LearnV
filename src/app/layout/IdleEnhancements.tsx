@@ -3,7 +3,7 @@ import { useLocalStore } from "@/application/controllers/useLocalStore";
 import { isLearningQa } from "@/application/qa/qa-learning-scope";
 import { certificationNoticeStore } from "@/infrastructure/data/certification-notice-store";
 import { DynamicFavicon } from "@/app/layout/DynamicFavicon";
-import { RouteBackdrop } from "@/app/layout/RouteBackdrop";
+import { RouteBackdrop, useBackdropRoom } from "@/app/layout/RouteBackdrop";
 import { SecretWords } from "@/app/layout/SecretWords";
 import { RoutePrefetcher } from "@/app/routing/RoutePrefetcher";
 
@@ -23,6 +23,7 @@ const CertificationNoticeAlerts = lazy(() => import("@/app/layout/CertificationN
  */
 export function IdleEnhancements({ readiness }: { readiness: number }): ReactElement | null {
   const notices = useLocalStore(certificationNoticeStore);
+  const backdropRoom = useBackdropRoom();
   // A mark for tests and diagnostics: the idle extras (secret word, prefetching) are listening.
   useEffect(() => {
     document.documentElement.dataset.idleReady = "true";
@@ -33,7 +34,7 @@ export function IdleEnhancements({ readiness }: { readiness: number }): ReactEle
       <RoutePrefetcher />
       <DynamicFavicon readiness={readiness} />
       <SecretWords />
-      <RouteBackdrop />
+      {backdropRoom && <RouteBackdrop />}
       {!isLearningQa && notices.system && <Suspense fallback={null}><CertificationNoticeAlerts /></Suspense>}
     </>
   );
