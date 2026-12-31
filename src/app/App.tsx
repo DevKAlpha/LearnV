@@ -29,6 +29,7 @@ import { FloatingTools } from "@/app/layout/FloatingTools";
 import { afterHeroPaint } from "@/shared/browser/after-hero-paint";
 import { appContextOf } from "@/app/layout/app-context";
 import { startJournalCursor } from "@/app/layout/journal-cursor";
+import { watchScrolling } from "@/shared/ui/scroll-calm";
 import "@/styles/learning-floating-tools.css";
 import "@/styles/tool-open.css";
 import "@/styles/header-mail.css";
@@ -67,6 +68,8 @@ export function App() {
 
   // Story 64: the journal cursor from the first screen, not at idle (journal-cursor.ts).
   useEffect(() => startJournalCursor(), []);
+  // Hover lifts wait while the page scrolls, so cards sliding under a resting mouse do not repaint it (scroll-calm.ts).
+  useEffect(() => watchScrolling(), []);
 
   // Tours and idle extras wait for the first route's cover art to paint (Phase 10.9).
   const firstRouteReady = visuallyReadyRoute !== null;

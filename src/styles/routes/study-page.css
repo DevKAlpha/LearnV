@@ -35,10 +35,10 @@
   .starter-steps i { transition: none; }
 }
 @media (hover: hover) {
-  .starter-steps a:hover { border-color: rgba(255,255,255,0.8); background: rgba(44,18,56,0.52); transform: translateY(-1px); }
+  :where(:root:not([data-scrolling])) .starter-steps a:hover { border-color: rgba(255,255,255,0.8); background: rgba(44,18,56,0.52); transform: translateY(-1px); }
 }
 @media (hover: hover) {
-  .starter-steps a:hover i { transform: translateX(3px); }
+  :where(:root:not([data-scrolling])) .starter-steps a:hover i { transform: translateX(3px); }
 }
 .starter-steps a:active { transform: scale(0.98); }
 .study-language-spaces__grid { display: grid; gap: 16px; margin-top: 20px; }

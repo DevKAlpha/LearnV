@@ -54,7 +54,7 @@
   @media (prefers-reduced-motion: reduce) {
     .adaptive-material { transition: box-shadow 200ms ease; }
   }
-  .adaptive-material:hover {
+  :where(:root:not([data-scrolling])) .adaptive-material:hover {
     transform: translate3d(0, -3px, 0);
     box-shadow: var(--cutout-sm-lift);
   }

@@ -10,7 +10,7 @@
   .interview-hero__facts i { transition: none; }
 }
 @media (hover: hover) {
-  .interview-hero__facts button:hover i { transform: translateY(3px); }
+  :where(:root:not([data-scrolling])) .interview-hero__facts button:hover i { transform: translateY(3px); }
 }
 .interview-learning-bridge__heading { display: flex; align-items: center; gap: 13px; }
 .interview-learning-bridge__icon { display: grid; width: 46px; height: 46px; flex: 0 0 46px; place-items: center; border: 1.5px solid var(--ink); border-radius: 15px; background: var(--yellow); box-shadow: 2px 3px 0 var(--ink); color: var(--ink); }
