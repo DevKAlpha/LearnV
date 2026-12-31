@@ -11,6 +11,27 @@ import { useI18n } from "@/application/i18n/I18nContext";
 import { emitLearnvEvent, onLearnvEvent } from "@/infrastructure/events/learnv-events";
 import { AppIcon, type AppIconName } from "@/shared/ui/AppIcon";
 
+/**
+ * The page-turn cue (page-turn.ts) loads off the startup path. Hover, focus and the press warm it
+ * like the routes, so the click itself plays it: Safari unlocks audio only inside the gesture.
+ */
+let pageTurn: typeof import("@/shared/effects/page-turn") | undefined;
+const loadPageTurn = () => import("@/shared/effects/page-turn").then((module) => (pageTurn = module));
+function warmPageTurn() {
+  if (!pageTurn) void loadPageTurn().catch(() => undefined);
+}
+function turnPage() {
+  if (pageTurn) pageTurn.playPageTurn();
+  else void loadPageTurn().then((module) => module.playPageTurn()).catch(() => undefined);
+}
+
+/** Whether `path` lies inside the nav section that `to` opens (practice tests belong to Study). */
+function inSection(to: string, path: string) {
+  return path === to
+    || (to !== "/" && path.startsWith(`${to}/`))
+    || (to === "/study" && path.startsWith("/tests/"));
+}
+
 export function BottomNav() {
   const { copy } = useI18n();
   const location = useLocation();
@@ -55,9 +76,7 @@ export function BottomNav() {
       style={{ "--nav-item-count": visibleItems.length + Number(showReset) } as CSSProperties}
     >
       {visibleItems.map((item) => {
-        const active = activePath === item.to
-          || (item.to !== "/" && activePath.startsWith(`${item.to}/`))
-          || (item.to === "/study" && activePath.startsWith("/tests/"));
+        const active = inSection(item.to, activePath);
         return (
           <NavLink
           key={item.to}
@@ -71,14 +90,21 @@ export function BottomNav() {
           data-nav={item.icon}
           data-pending={pendingPath === item.to ? "true" : undefined}
           aria-current={active ? "page" : undefined}
-          onFocus={() => preloadAppRoute(item.to)}
-          onPointerEnter={() => preloadAppRoute(item.to)}
+          onFocus={() => { preloadAppRoute(item.to); warmPageTurn(); }}
+          onPointerEnter={() => { preloadAppRoute(item.to); warmPageTurn(); }}
           onPointerDown={(event) => {
             if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
             preloadAppRoute(item.to);
+            warmPageTurn();
             setPendingPath(item.to);
           }}
           onPointerCancel={() => setPendingPath(null)}
+          // The page-turn cue (page-turn.ts): only when this click opens another section. Measured
+          // against the real location, not activePath: the press has already marked this item pending.
+          onClick={(event) => {
+            if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            if (!inSection(item.to, location.pathname)) turnPage();
+          }}
         >
           {active && (
             <span className="nav-active-pill" />
