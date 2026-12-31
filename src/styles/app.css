@@ -703,7 +703,7 @@ html.app-visual-loading {
 
 .alert-card--link:focus-visible .alert-card__arrow { transform: translate(2px, -2px) rotate(8deg); background: white; }
 @media (hover: hover) {
-  .alert-card--link:hover .alert-card__arrow { transform: translate(2px, -2px) rotate(8deg); background: white; }
+  :where(:root:not([data-scrolling])) .alert-card--link:hover .alert-card__arrow { transform: translate(2px, -2px) rotate(8deg); background: white; }
 }
 
 .alert-icon {
@@ -818,7 +818,7 @@ html.app-visual-loading {
 }
 
 @media (hover: hover) {
-  .task-card__open:hover { transform: translateX(2px); box-shadow: 1px 2px 0 var(--yellow); }
+  :where(:root:not([data-scrolling])) .task-card__open:hover { transform: translateX(2px); box-shadow: 1px 2px 0 var(--yellow); }
 }
 
 .home-today {
@@ -895,7 +895,7 @@ html.app-visual-loading {
   .quote-card__action span { transition: none; }
 }
 @media (hover: hover) {
-  .quote-card__action:hover span { transform: translateX(3px); }
+  :where(:root:not([data-scrolling])) .quote-card__action:hover span { transform: translateX(3px); }
 }
 
 .flower-face {
@@ -1357,7 +1357,7 @@ html.app-visual-loading {
 @keyframes language-star { 0% { transform: scale(0) rotate(-60deg); } 60% { transform: scale(1.35) rotate(10deg); } 100% { transform: none; } }
 
 @media (hover: hover) {
-  .language-option:hover { transform: translateY(-1px); }
+  :where(:root:not([data-scrolling])) .language-option:hover { transform: translateY(-1px); }
 }
 .language-option:active { transform: scale(0.94); }
 .language-option small { display: none; }
@@ -2298,7 +2298,7 @@ html[data-theme="dark"] .document-stage > summary > i { border-color: rgba(255,2
   .interview-hero__facts button { transition: box-shadow 180ms ease; }
 }
 @media (hover: hover) {
-  .interview-hero__facts button:hover { transform: translateY(-2px); box-shadow: 2px 5px 0 var(--ink); }
+  :where(:root:not([data-scrolling])) .interview-hero__facts button:hover { transform: translateY(-2px); box-shadow: 2px 5px 0 var(--ink); }
 }
 .interview-learning-bridge { scroll-margin-top: 96px; margin-top: 28px; padding: 16px; border: 2px solid var(--cutout-edge); border-radius: 29px; background: radial-gradient(circle at 100% 0%, rgba(255,213,38,0.34), transparent 34%), linear-gradient(145deg, rgba(226,190,239,0.7), rgba(255,255,255,0.64)); box-shadow: var(--cutout); }
 .interview-learning-bridge__icon .app-icon { width: 24px; height: 24px; }
@@ -2332,7 +2332,7 @@ html[data-theme="dark"] .document-stage > summary > i { border-color: rgba(255,2
   .lite-youtube:hover .lite-youtube__veil { background: linear-gradient(180deg, transparent, rgba(15,10,17,0.62)); }
 }
 @media (hover: hover) {
-  .lite-youtube:hover .lite-youtube__play { background: var(--hot-pink); transform: scale(1.06); }
+  :where(:root:not([data-scrolling])) .lite-youtube:hover .lite-youtube__play { background: var(--hot-pink); transform: scale(1.06); }
 }
 
 :root[data-theme="dark"] :is(.interview-entry, .test-skill-header, .interview-method-grid article, .interview-practice-card, .interview-tip-list article, .interview-video) { background: rgba(31,43,61,0.88); }
@@ -2864,7 +2864,7 @@ html[data-theme="dark"] .document-stage > summary > i { border-color: rgba(255,2
   ) { transition: box-shadow 190ms ease, filter 190ms ease, background 190ms ease; }
   }
 
-  :is(
+  :where(:root:not([data-scrolling])) :is(
     .gks-priority,
     .gks-program-row,
     .study-language-space,
@@ -2884,7 +2884,7 @@ html[data-theme="dark"] .document-stage > summary > i { border-color: rgba(255,2
     filter: saturate(1.04) brightness(1.02);
   }
 
-  :is(.resource-card, .test-track-card, .study-language-space):hover :is(.resource-icon, .test-track-symbol, .study-language-space__top > span) {
+  :where(:root:not([data-scrolling])) :is(.resource-card, .test-track-card, .study-language-space):hover :is(.resource-icon, .test-track-symbol, .study-language-space__top > span) {
     transform: rotate(-3deg) scale(1.055);
   }
 
@@ -2913,7 +2913,7 @@ html[data-theme="dark"] .document-stage > summary > i { border-color: rgba(255,2
   ) { transition: box-shadow 180ms ease, filter 180ms ease; }
   }
 
-  :is(
+  :where(:root:not([data-scrolling])) :is(
     .primary-button,
     .alert-card--link,
     .study-language-space > a,
@@ -3843,7 +3843,7 @@ body :is(
 }
 
 @media (hover: hover) {
-  :root[data-theme="dark"] :is(
+  :root[data-theme="dark"]:where(:not([data-scrolling])) :is(
   .primary-button,
   .task-card__open,
   .quote-card__action,

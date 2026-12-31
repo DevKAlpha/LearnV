@@ -164,7 +164,7 @@
   .gks-priority a span { transition: none; }
 }
 @media (hover: hover) {
-  .gks-priority a:hover span { transform: translateX(3px); }
+  :where(:root:not([data-scrolling])) .gks-priority a:hover span { transform: translateX(3px); }
 }
 .gks-priority-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
 .gks-change-alert {

@@ -1,5 +1,25 @@
-import type { ReactElement } from "react";
+import { useSyncExternalStore, type ReactElement } from "react";
 import "@/styles/route-backdrop.css";
+
+/** The width from which the book leaves margins for the backdrop (route-backdrop.css). */
+export const BACKDROP_QUERY = "(min-width: 900px)";
+
+/**
+ * Whether the backdrop has room to show (2026-12-29). Below 900px it is hidden by the stylesheet
+ * anyway, so it is not mounted there: phones no longer build and keep its ~240 hidden SVG nodes.
+ */
+export function useBackdropRoom(): boolean {
+  return useSyncExternalStore(
+    (change) => {
+      if (typeof window.matchMedia !== "function") return () => {};
+      const media = window.matchMedia(BACKDROP_QUERY);
+      media.addEventListener("change", change);
+      return () => media.removeEventListener("change", change);
+    },
+    () => typeof window.matchMedia === "function" && window.matchMedia(BACKDROP_QUERY).matches,
+    () => false,
+  );
+}
 
 /*
  * The page backdrop, «Correo de la ruta» (2026-12-25): the margins around the book read as the desk
@@ -23,14 +43,17 @@ const tint = (colour: Tint) => `backdrop-tint backdrop-tint--${colour}`;
 
 /** A perforated stamp: the holes are cut by a mask, the letter is drawn in ink inside a frame. */
 function Stamp({ id, glyph, colour, width = 104, height = 128, scale = 1 }: { id: string; glyph: keyof typeof GLYPHS; colour: Tint; width?: number; height?: number; scale?: number }) {
-  const holes: ReactElement[] = [];
-  for (let x = 0; x <= width; x += 10) holes.push(<circle key={`t${x}`} cx={x} cy={0} r={3.6} />, <circle key={`b${x}`} cx={x} cy={height} r={3.6} />);
-  for (let y = 10; y < height; y += 10) holes.push(<circle key={`l${y}`} cx={0} cy={y} r={3.6} />, <circle key={`r${y}`} cx={width} cy={y} r={3.6} />);
+  // The perforation is one path of round holes (2026-12-29; it was 46 circles per stamp): the same
+  // shapes with a fraction of the nodes.
+  const hole = (cx: number, cy: number) => `M${cx - 3.6} ${cy}a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0`;
+  let holes = "";
+  for (let x = 0; x <= width; x += 10) holes += hole(x, 0) + hole(x, height);
+  for (let y = 10; y < height; y += 10) holes += hole(0, y) + hole(width, y);
   const left = (width - 60 * scale) / 2;
   const top = (height - 60 * scale) / 2 - 4;
   return (
     <svg className={`backdrop-stamp backdrop-stamp--${glyph}`} viewBox={`0 0 ${width} ${height}`}>
-      <mask id={id}><rect width={width} height={height} fill="#fff" /><g fill="#000">{holes}</g></mask>
+      <mask id={id}><rect width={width} height={height} fill="#fff" /><path d={holes} fill="#000" /></mask>
       <rect className={tint(colour)} width={width} height={height} mask={`url(#${id})`} />
       <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
         <rect x={9} y={9} width={width - 18} height={height - 18} strokeWidth={1.6} />

@@ -124,7 +124,7 @@
   .answer-option { transition: border 160ms ease, background 160ms ease; }
 }
 @media (hover: hover) {
-  .answer-option:hover { transform: translateY(-1px); }
+  :where(:root:not([data-scrolling])) .answer-option:hover { transform: translateY(-1px); }
 }
 .answer-option input { position: absolute; opacity: 0; pointer-events: none; }
 .answer-option strong { font-size: var(--text-xs); line-height: 1.35; }
