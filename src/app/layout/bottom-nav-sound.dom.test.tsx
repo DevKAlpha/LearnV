@@ -30,9 +30,10 @@ beforeEach(() => {
   vi.mocked(playPageTurn).mockClear();
 });
 
+// Only Inicio and Estudiar: the learning QA build (VITE_APP_SCOPE=learning-qa) shows no other nav items.
 describe("BottomNav page-turn cue", () => {
   it("turns the page when the nav opens another section", async () => {
-    const link = setup("/gks");
+    const link = setup("/");
     fireEvent.pointerDown(link(/estudiar/i), { button: 0 });
     fireEvent.click(link(/estudiar/i));
     await settle();
@@ -41,13 +42,19 @@ describe("BottomNav page-turn cue", () => {
   });
 
   it("stays quiet on the current section, its pages and practice tests", async () => {
-    let link = setup("/gks");
-    fireEvent.click(link(/beca/i));
+    let link = setup("/");
+    fireEvent.click(link(/inicio/i));
     await settle();
     expect(playPageTurn).not.toHaveBeenCalled();
     document.body.innerHTML = "";
 
-    link = setup("/tests/en-a1");
+    link = setup("/study/english");
+    fireEvent.click(link(/estudiar/i));
+    await settle();
+    expect(playPageTurn).not.toHaveBeenCalled();
+    document.body.innerHTML = "";
+
+    link = setup("/tests/en/a1");
     fireEvent.click(link(/estudiar/i));
     await settle();
     expect(playPageTurn).not.toHaveBeenCalled();
@@ -58,8 +65,8 @@ describe("BottomNav page-turn cue", () => {
     // The router leaves modified clicks to the browser; jsdom cannot open a new tab, so stop it here.
     const keepDocument = (event: Event) => event.preventDefault();
     document.addEventListener("click", keepDocument);
-    fireEvent.click(link(/perfil/i), { ctrlKey: true });
-    fireEvent.click(link(/perfil/i), { button: 1 });
+    fireEvent.click(link(/estudiar/i), { ctrlKey: true });
+    fireEvent.click(link(/estudiar/i), { button: 1 });
     document.removeEventListener("click", keepDocument);
     await settle();
     expect(playPageTurn).not.toHaveBeenCalled();
