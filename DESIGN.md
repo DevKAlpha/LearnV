@@ -279,6 +279,12 @@ Formas grandes, redondas y algo artesanas:
 ### Navigation
 - **Móvil:** barra inferior flotante (radio de 26 px, cristal, iconos con etiqueta y elemento activo relleno), por encima de la safe area.
 - **Escritorio** (desde 900 px): chrome superior con la marca del tulipán, enlaces con etiqueta y selector de idioma y tema.
+- **Pase de página (2026-12-31, a petición del responsable):** al abrir otro apartado desde la barra suena un roce de papel suave, para que el oído sepa que cambió el capítulo.
+  - Se sintetiza con Web Audio, sin archivo (`src/shared/effects/page-turn.ts`): grano de papel por una banda que sube al levantar la hoja y un soplo grave al caer.
+  - Va en un chunk diferido de 0,8 KB gzip, fuera del arranque. Se precarga al pasar el puntero, enfocar o pulsar la barra, y suena en el mismo clic, porque Safari solo desbloquea el audio dentro del gesto.
+  - Dura 0,26 s audibles y queda unos 5 dB por debajo del acorde de las celebraciones (unos −36 dBFS RMS).
+  - Suena solo con un clic normal en un apartado distinto del actual. No suena en el apartado activo ni en sus subpáginas (las pruebas cuentan como Estudiar), ni con clics modificados, ni en ningún otro enlace o botón.
+  - No tiene interruptor, porque la web no muestra ajustes de efectos (2026-12-04). El contexto de audio se suspende 0,7 s después de cada pase, y cualquier fallo de audio queda en silencio.
 - **Folio de capítulo** («01 · Capítulo · Inicio») bajo el chrome en todas las páginas, salvo las sesiones de práctica. El número es un sello rojo, al final de la línea se posa la urraca y el mismo número cierra la página al pie (ver Storybook Binding).
 
 ### Sticker (signature)
