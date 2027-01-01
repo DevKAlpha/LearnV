@@ -9,21 +9,8 @@ import {
 } from "@/application/controllers/writtenSimulatorStatus";
 import { useI18n } from "@/application/i18n/I18nContext";
 import { emitLearnvEvent, onLearnvEvent } from "@/infrastructure/events/learnv-events";
+import { playUiSound, warmUiSound } from "@/shared/effects/ui-sound-cue";
 import { AppIcon, type AppIconName } from "@/shared/ui/AppIcon";
-
-/**
- * The page-turn cue (page-turn.ts) loads off the startup path. Hover, focus and the press warm it
- * like the routes, so the click itself plays it: Safari unlocks audio only inside the gesture.
- */
-let pageTurn: typeof import("@/shared/effects/page-turn") | undefined;
-const loadPageTurn = () => import("@/shared/effects/page-turn").then((module) => (pageTurn = module));
-function warmPageTurn() {
-  if (!pageTurn) void loadPageTurn().catch(() => undefined);
-}
-function turnPage() {
-  if (pageTurn) pageTurn.playPageTurn();
-  else void loadPageTurn().then((module) => module.playPageTurn()).catch(() => undefined);
-}
 
 /** Whether `path` lies inside the nav section that `to` opens (practice tests belong to Study). */
 function inSection(to: string, path: string) {
@@ -90,20 +77,20 @@ export function BottomNav() {
           data-nav={item.icon}
           data-pending={pendingPath === item.to ? "true" : undefined}
           aria-current={active ? "page" : undefined}
-          onFocus={() => { preloadAppRoute(item.to); warmPageTurn(); }}
-          onPointerEnter={() => { preloadAppRoute(item.to); warmPageTurn(); }}
+          onFocus={() => { preloadAppRoute(item.to); warmUiSound(); }}
+          onPointerEnter={() => { preloadAppRoute(item.to); warmUiSound(); }}
           onPointerDown={(event) => {
             if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
             preloadAppRoute(item.to);
-            warmPageTurn();
+            warmUiSound();
             setPendingPath(item.to);
           }}
           onPointerCancel={() => setPendingPath(null)}
-          // The page-turn cue (page-turn.ts): only when this click opens another section. Measured
+          // The page-turn cue (ui-sounds.ts): only when this click opens another section. Measured
           // against the real location, not activePath: the press has already marked this item pending.
           onClick={(event) => {
             if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-            if (!inSection(item.to, location.pathname)) turnPage();
+            if (!inSection(item.to, location.pathname)) playUiSound("page-turn");
           }}
         >
           {active && (
