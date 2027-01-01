@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { ThemeToggle } from "@/shared/ui/ThemeToggle";
 import { BrandMark } from "@/shared/ui/BrandMark";
 import { AppGuide } from "@/app/layout/AppGuide";
+import { playUiSound, warmUiSound } from "@/shared/effects/ui-sound-cue";
 
 const options: Array<{ value: Locale; label: string; short: string }> = [
   { value: "es", label: "Español", short: "ES" },
@@ -33,7 +34,13 @@ export function LanguageSwitcher() {
               className={locale === option.value ? "language-option language-option--active" : "language-option"}
               aria-pressed={locale === option.value}
               aria-label={`${option.short} ${option.label}`}
-              onClick={() => setLocale(option.value)}
+              onPointerEnter={warmUiSound}
+              onFocus={warmUiSound}
+              // The seal stamps the new language with its own note (ui-sounds.ts); the current one stays quiet.
+              onClick={() => {
+                if (option.value !== locale) playUiSound(`language-${option.value}`);
+                setLocale(option.value);
+              }}
             >
               <span>{option.short}</span>
               <small>{option.label}</small>
